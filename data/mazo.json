@@ -1,0 +1,5173 @@
+{
+  "version": 1,
+  "generated": "2026-12-05",
+  "trip": {
+    "name": "EUROBARADERO",
+    "members": [
+      "Rapo",
+      "Romi",
+      "Pere",
+      "Ari",
+      "Colton",
+      "Mati",
+      "Uri"
+    ],
+    "settings": {
+      "must_limit_per_city": 3,
+      "match_min_likes": 4,
+      "vote_values": {
+        "no": -1,
+        "igual": 0,
+        "si": 2,
+        "imperdible": 3
+      },
+      "day_start": "08:00",
+      "day_end": "22:30",
+      "duration_classes": {
+        "rapida": "hasta 45 min",
+        "corta": "hasta 2 h 30",
+        "media": "hasta 5 h",
+        "dia": "día entero"
+      }
+    },
+    "cities": [
+      {
+        "id": "londres",
+        "name": "Londres",
+        "currency": "GBP",
+        "base": {
+          "label": "Alojamiento",
+          "address": "9 Queensborough Terrace, London W2 3TB",
+          "lat": 51.5113,
+          "lng": -0.1858,
+          "note": "La noche del 16 se mudan a otro alojamiento (a definir)."
+        },
+        "sunrise": "08:00",
+        "sunset": "16:20",
+        "days": [
+          {
+            "date": "2027-01-13",
+            "weekday": "wed",
+            "kind": "llegada",
+            "hours": 7,
+            "note": "Llegan desde Madrid; hora a confirmar."
+          },
+          {
+            "date": "2027-01-14",
+            "weekday": "thu",
+            "kind": "completo",
+            "hours": 14
+          },
+          {
+            "date": "2027-01-15",
+            "weekday": "fri",
+            "kind": "completo",
+            "hours": 14,
+            "note": "Cambio de guardia a las 11."
+          },
+          {
+            "date": "2027-01-16",
+            "weekday": "sat",
+            "kind": "completo",
+            "hours": 13,
+            "note": "Mudanza de alojamiento. Portobello y tours del Parlamento."
+          },
+          {
+            "date": "2027-01-17",
+            "weekday": "sun",
+            "kind": "salida",
+            "hours": 4,
+            "note": "Salen a Liverpool; hora a confirmar."
+          }
+        ]
+      },
+      {
+        "id": "paris",
+        "name": "París",
+        "currency": "EUR",
+        "base": {
+          "label": "Alojamiento",
+          "address": "32 Avenue de la République, 75011 Paris",
+          "lat": 48.866,
+          "lng": 2.3705
+        },
+        "sunrise": "08:40",
+        "sunset": "17:20",
+        "days": [
+          {
+            "date": "2027-01-19",
+            "weekday": "tue",
+            "kind": "llegada",
+            "hours": 6,
+            "note": "Llegan desde Liverpool vía Londres; hora a confirmar. Cerrados: Louvre, Orangerie, Galerie Dior."
+          },
+          {
+            "date": "2027-01-20",
+            "weekday": "wed",
+            "kind": "completo",
+            "hours": 14,
+            "note": "Louvre abre hasta las 21."
+          },
+          {
+            "date": "2027-01-21",
+            "weekday": "thu",
+            "kind": "completo",
+            "hours": 14,
+            "note": "Orsay abre hasta las 21:45."
+          },
+          {
+            "date": "2027-01-22",
+            "weekday": "fri",
+            "kind": "completo",
+            "hours": 14,
+            "note": "Louvre abre hasta las 21. El 23 salen a Berlín."
+          }
+        ]
+      }
+    ],
+    "zones": {
+      "londres": {
+        "westminster": "Westminster y St James's",
+        "west-end": "West End: Soho, Covent Garden y Trafalgar",
+        "city": "La City y la Torre",
+        "southbank": "South Bank y Borough",
+        "kensington": "Kensington, Knightsbridge y Hyde Park",
+        "notting-hill": "Notting Hill (al lado del alojamiento)",
+        "bloomsbury": "Bloomsbury",
+        "chelsea": "Chelsea",
+        "norte": "Camden, Primrose Hill, Hampstead y Abbey Road",
+        "greenwich": "Greenwich",
+        "windsor": "Windsor (excursión)",
+        "kew": "Kew (afueras)",
+        "oxford": "Oxford (excursión)",
+        "cambridge": "Cambridge (excursión)",
+        "stonehenge": "Stonehenge y Bath (excursión)"
+      },
+      "paris": {
+        "eiffel": "Torre Eiffel, Trocadéro e Inválidos",
+        "champs": "Campos Elíseos y Arco del Triunfo",
+        "louvre": "Louvre, Tuileries y Palais Royal",
+        "opera": "Ópera",
+        "rive-gauche": "Rive Gauche: Orsay, Saint-Germain y Luxemburgo",
+        "cite": "Île de la Cité y Barrio Latino",
+        "marais": "Le Marais (cerca del alojamiento)",
+        "montmartre": "Montmartre",
+        "este": "Père-Lachaise (cerca del alojamiento)",
+        "sur": "Catacumbas (Denfert-Rochereau)",
+        "versalles": "Versalles (excursión)",
+        "mont-saint-michel": "Monte Saint-Michel (excursión)",
+        "normandia": "Normandía (excursión)"
+      }
+    }
+  },
+  "cards": [
+    {
+      "id": "torre-de-londres",
+      "city": "londres",
+      "name": "Torre de Londres",
+      "emoji": "🏰",
+      "tagline": "Castillo medieval con las Joyas de la Corona",
+      "description": "Fortaleza de casi mil años sobre el Támesis: las Joyas de la Corona, los guardias Beefeater y los cuervos. Se puede estar media jornada.",
+      "category": "monumento",
+      "zone": "city",
+      "lat": 51.5081,
+      "lng": -0.0759,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis o £35"
+      },
+      "duration": {
+        "minutes": 180,
+        "class": "media"
+      },
+      "outdoor": false,
+      "time_pref": "manana",
+      "hours": {
+        "default": [
+          "09:00",
+          "16:30"
+        ],
+        "sun": [
+          "10:00",
+          "16:30"
+        ],
+        "mon": [
+          "10:00",
+          "16:30"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": "Conviene sacar la entrada online.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "historia"
+      ],
+      "link": "https://www.hrp.org.uk/tower-of-london/",
+      "image": {
+        "wiki": "Tower_of_London"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "De lo mejor pago de Londres; combina con Tower Bridge y la City."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "afuera",
+          "label": "De afuera, de pasada",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 20,
+            "class": "rapida"
+          },
+          "outdoor": true,
+          "note": "Se ve desde el río y desde Tower Bridge."
+        },
+        {
+          "id": "entrar",
+          "label": "Entrar (Joyas de la Corona)",
+          "price": {
+            "amount": 35,
+            "currency": "GBP",
+            "label": "£35"
+          },
+          "duration": {
+            "minutes": 180,
+            "class": "media"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tower-bridge",
+      "city": "londres",
+      "name": "Tower Bridge",
+      "emoji": "🌉",
+      "tagline": "Cruzarlo gratis o subir a las pasarelas de vidrio",
+      "description": "Cruzar el puente es gratis. La entrada es para subir a las pasarelas con piso de vidrio y ver las salas de máquinas.",
+      "category": "monumento",
+      "zone": "city",
+      "lat": 51.5055,
+      "lng": -0.0754,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis o £13"
+      },
+      "duration": {
+        "minutes": 60,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:30",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok"
+      ],
+      "link": "https://www.towerbridge.org.uk/",
+      "image": {
+        "wiki": "Tower_Bridge"
+      },
+      "hidden": {
+        "ari_rating": "no",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Cruzarlo y sacar la foto alcanza; adentro no es imperdible."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "cruzar",
+          "label": "Cruzarlo y sacar la foto",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 20,
+            "class": "rapida"
+          },
+          "outdoor": true
+        },
+        {
+          "id": "pasarelas",
+          "label": "Subir a las pasarelas de vidrio",
+          "price": {
+            "amount": 13,
+            "currency": "GBP",
+            "label": "£13"
+          },
+          "duration": {
+            "minutes": 60,
+            "class": "corta"
+          }
+        }
+      ]
+    },
+    {
+      "id": "museo-britanico",
+      "city": "londres",
+      "name": "Museo Británico",
+      "emoji": "🏺",
+      "tagline": "Piedra Rosetta, momias y el Partenón",
+      "description": "Uno de los museos más grandes del mundo, gratis: Piedra Rosetta, momias egipcias y esculturas del Partenón. Lo mejor es elegir 3 o 4 salas.",
+      "category": "museo",
+      "zone": "bloomsbury",
+      "lat": 51.5194,
+      "lng": -0.127,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 180,
+        "class": "media"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "17:00"
+        ],
+        "fri": [
+          "10:00",
+          "20:30"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "lluvia-ok"
+      ],
+      "link": "https://www.britishmuseum.org/",
+      "image": {
+        "wiki": "British_Museum"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Gratis y de primer nivel; ideal para un rato de lluvia."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "national-gallery-trafalgar",
+      "city": "londres",
+      "name": "National Gallery y Trafalgar Square",
+      "emoji": "🖼️",
+      "tagline": "Van Gogh, Turner y la plaza más famosa",
+      "description": "Pinacoteca gratis con Los girasoles de Van Gogh, frente a la Columna de Nelson y los leones de Trafalgar Square.",
+      "category": "museo",
+      "zone": "west-end",
+      "lat": 51.5089,
+      "lng": -0.1283,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 120,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ],
+        "fri": [
+          "10:00",
+          "21:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "lluvia-ok"
+      ],
+      "link": "https://www.nationalgallery.org.uk/",
+      "image": {
+        "wiki": "National_Gallery"
+      },
+      "hidden": {
+        "ari_rating": "no",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "La plaza queda de paso sí o sí; el museo, una hora para lo imperdible."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "plaza",
+          "label": "Solo la plaza (Nelson y los leones)",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 20,
+            "class": "rapida"
+          },
+          "outdoor": true
+        },
+        {
+          "id": "museo",
+          "label": "Plaza y museo",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 120,
+            "class": "corta"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tate-modern",
+      "city": "londres",
+      "name": "Tate Modern",
+      "emoji": "🎨",
+      "tagline": "Arte contemporáneo en una vieja usina",
+      "description": "Museo de arte moderno gratis (las muestras temporales se pagan). Tiene un mirador gratis en el piso 10 con vista a St Paul's.",
+      "category": "museo",
+      "zone": "southbank",
+      "lat": 51.5076,
+      "lng": -0.0994,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 120,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "lluvia-ok",
+        "vista"
+      ],
+      "link": "https://www.tate.org.uk/visit/tate-modern",
+      "image": {
+        "wiki": "Tate_Modern"
+      },
+      "hidden": {
+        "ari_rating": "no",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Si no les copa el arte moderno, igual vale el mirador del piso 10."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "mirador",
+          "label": "Solo el mirador del piso 10",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 30,
+            "class": "rapida"
+          }
+        },
+        {
+          "id": "museo",
+          "label": "Recorrer el museo",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 120,
+            "class": "corta"
+          }
+        }
+      ]
+    },
+    {
+      "id": "historia-natural",
+      "city": "londres",
+      "name": "Museo de Historia Natural",
+      "emoji": "🦕",
+      "tagline": "Dinosaurios y una ballena azul en el hall",
+      "description": "Edificio espectacular y gratis, con esqueletos de dinosaurios y una ballena azul colgando del hall principal.",
+      "category": "museo",
+      "zone": "kensington",
+      "lat": 51.4967,
+      "lng": -0.1764,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 150,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "17:50"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "lluvia-ok"
+      ],
+      "link": "https://www.nhm.ac.uk/",
+      "image": {
+        "wiki": "Natural_History_Museum,_London",
+        "file": "Natural History Museum London South Facade 2020 01.jpg"
+      },
+      "hidden": {
+        "ari_rating": "no",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "El hall solo ya vale la foto; queda al lado de Harrods y del V&A."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "hall",
+          "label": "Solo el hall de la ballena",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 30,
+            "class": "rapida"
+          }
+        },
+        {
+          "id": "recorrer",
+          "label": "Recorrerlo",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 150,
+            "class": "corta"
+          }
+        }
+      ]
+    },
+    {
+      "id": "victoria-albert",
+      "city": "londres",
+      "name": "Victoria and Albert Museum",
+      "emoji": "👗",
+      "tagline": "Diseño, moda y artes decorativas",
+      "description": "Museo gratis de diseño y moda, con un patio y un café muy lindos. Queda pegado al de Historia Natural.",
+      "category": "museo",
+      "zone": "kensington",
+      "lat": 51.4966,
+      "lng": -0.1722,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 120,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "17:45"
+        ],
+        "fri": [
+          "10:00",
+          "22:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "lluvia-ok"
+      ],
+      "link": "https://www.vam.ac.uk/",
+      "image": {
+        "wiki": "Victoria_and_Albert_Museum",
+        "file": "Entrance to the Victoria and Albert Museum, Cromwell Road - geograph.org.uk - 6574409.jpg"
+      },
+      "hidden": {
+        "ari_rating": "no",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Para los que les interesa la moda; si no, se puede saltear."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "abadia-westminster",
+      "city": "londres",
+      "name": "Abadía de Westminster",
+      "emoji": "⛪",
+      "tagline": "Coronaciones reales y tumbas de Newton y Darwin",
+      "description": "La iglesia donde se coronan los reyes, con las tumbas de Newton y Darwin. Por fuera se ve gratis; entrar cuesta £30.",
+      "category": "monumento",
+      "zone": "westminster",
+      "lat": 51.4993,
+      "lng": -0.1273,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis o £30"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:30",
+          "15:30"
+        ]
+      },
+      "closed_days": [
+        "sun"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "Los domingos no se visita (solo misas)."
+      ],
+      "tags": [
+        "lluvia-ok",
+        "historia"
+      ],
+      "link": "https://www.westminster-abbey.org/visit-us/",
+      "image": {
+        "wiki": "Westminster_Abbey"
+      },
+      "hidden": {
+        "ari_rating": "no",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Cara si no les interesa la historia; por fuera alcanza."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "afuera",
+          "label": "De afuera",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 15,
+            "class": "rapida"
+          },
+          "outdoor": true,
+          "closed_days": [],
+          "covered_by": "paseo-westminster",
+          "note": "Ya está incluida en el Paseo Westminster."
+        },
+        {
+          "id": "entrar",
+          "label": "Entrar",
+          "price": {
+            "amount": 30,
+            "currency": "GBP",
+            "label": "£30"
+          },
+          "duration": {
+            "minutes": 90,
+            "class": "corta"
+          },
+          "note": "Los domingos no se visita (solo misas)."
+        }
+      ]
+    },
+    {
+      "id": "paseo-westminster",
+      "city": "londres",
+      "name": "Paseo Westminster: de Buckingham al Big Ben",
+      "emoji": "🕰️",
+      "tagline": "Las fotos clásicas, todo a pie y gratis",
+      "description": "Buckingham por fuera, St James's Park, la Abadía, Parliament Square, la cabina roja con el Big Ben atrás y Westminster Bridge.",
+      "category": "paseo",
+      "zone": "westminster",
+      "lat": 51.5007,
+      "lng": -0.1246,
+      "stops": [
+        {
+          "name": "Palacio de Buckingham (por fuera)",
+          "lat": 51.5014,
+          "lng": -0.1419
+        },
+        {
+          "name": "St James's Park",
+          "lat": 51.5025,
+          "lng": -0.1348
+        },
+        {
+          "name": "Abadía de Westminster (por fuera)",
+          "lat": 51.4993,
+          "lng": -0.1273
+        },
+        {
+          "name": "Cabina roja (Parliament St y Great George St)",
+          "lat": 51.5009,
+          "lng": -0.1263
+        },
+        {
+          "name": "Big Ben",
+          "lat": 51.5007,
+          "lng": -0.1246
+        },
+        {
+          "name": "Westminster Bridge y Thames Path",
+          "lat": 51.5008,
+          "lng": -0.1219
+        }
+      ],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 120,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "manana",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "A veces hay cola para la foto en la cabina."
+      ],
+      "tags": [
+        "gratis",
+        "fotos",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Big_Ben",
+        "gallery_wiki": [
+          "Big_Ben",
+          "Buckingham_Palace",
+          "St_James's_Park",
+          "Westminster_Abbey",
+          "Red_telephone_box"
+        ]
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": "Palacio de Westminster y Big Ben: por fuera es gratis",
+        "claude_take": {
+          "verdict": "si",
+          "note": "Imprescindible y gratis; se combina con el cambio de guardia."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "parlamento-tour",
+      "city": "londres",
+      "name": "Parlamento por dentro",
+      "emoji": "🏛️",
+      "tagline": "Las cámaras de los Comunes y los Lores",
+      "description": "Tour con audioguía (£25) o guiado (£32), sobre todo los sábados. Alternativa gratis: ver una sesión desde la galería pública los días que sesiona (lunes a jueves).",
+      "category": "monumento",
+      "zone": "westminster",
+      "lat": 51.4995,
+      "lng": -0.1248,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis, £25 o £32"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [
+        "sat"
+      ],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": true,
+        "note": "Reservar online.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "Los tours son sobre todo los sábados."
+      ],
+      "tags": [
+        "lluvia-ok",
+        "reserva",
+        "historia"
+      ],
+      "link": "https://www.parliament.uk/visiting/",
+      "image": {
+        "wiki": "Palace_of_Westminster"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Los tours son sobre todo los sábados (el 16, día de mudanza); la galería gratis es un buen plan B."
+        }
+      },
+      "checked": true,
+      "variants": [
+        {
+          "id": "galeria",
+          "label": "Ver una sesión desde la galería pública",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 60,
+            "class": "corta"
+          },
+          "only_days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu"
+          ],
+          "note": "Solo los días que sesiona; hay fila y control de seguridad."
+        },
+        {
+          "id": "audioguia",
+          "label": "Tour con audioguía",
+          "price": {
+            "amount": 25,
+            "currency": "GBP",
+            "label": "£25"
+          },
+          "duration": {
+            "minutes": 90,
+            "class": "corta"
+          },
+          "note": "Sábados, con reserva."
+        },
+        {
+          "id": "guiado",
+          "label": "Tour guiado",
+          "price": {
+            "amount": 32,
+            "currency": "GBP",
+            "label": "£32"
+          },
+          "duration": {
+            "minutes": 90,
+            "class": "corta"
+          },
+          "note": "Sábados, con reserva."
+        }
+      ]
+    },
+    {
+      "id": "cambio-de-guardia",
+      "city": "londres",
+      "name": "Cambio de guardia en Buckingham",
+      "emoji": "💂",
+      "tagline": "Bandas, gorros de piel de oso y ceremonia",
+      "description": "Ceremonia gratis frente al Palacio de Buckingham. En enero: lunes, miércoles y viernes a las 11, domingo a las 10. Hay que llegar 30 a 45 minutos antes.",
+      "category": "experiencia",
+      "zone": "westminster",
+      "lat": 51.5014,
+      "lng": -0.1419,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 75,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [
+        {
+          "days": [
+            "mon",
+            "wed",
+            "fri"
+          ],
+          "start": "11:00"
+        },
+        {
+          "days": [
+            "sun"
+          ],
+          "start": "10:00"
+        }
+      ],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "Para ustedes cae el viernes 15 (o el domingo 17 antes de salir).",
+        "Se suspende con lluvia fuerte: chequear esa misma mañana."
+      ],
+      "tags": [
+        "gratis",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Buckingham_Palace"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Gratis y muy de postal; el viernes 15 a las 11."
+        }
+      },
+      "checked": true
+    },
+    {
+      "id": "london-eye",
+      "city": "londres",
+      "name": "London Eye",
+      "emoji": "🎡",
+      "tagline": "La rueda gigante sobre el Támesis",
+      "description": "Una vuelta de 30 minutos con vista a Westminster. Desde £29 online (£39 si la sacan en el día).",
+      "category": "mirador",
+      "zone": "westminster",
+      "lat": 51.5033,
+      "lng": -0.1196,
+      "stops": [],
+      "price": {
+        "amount": 29,
+        "currency": "GBP",
+        "label": "Desde £29 online"
+      },
+      "duration": {
+        "minutes": 60,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": "Online sale más barato.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "vista"
+      ],
+      "link": "https://www.londoneye.com/",
+      "image": {
+        "wiki": "London_Eye"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Cara para 30 minutos; con los miradores gratis tienen una vista parecida."
+        }
+      },
+      "checked": true
+    },
+    {
+      "id": "sky-garden",
+      "city": "londres",
+      "name": "Sky Garden",
+      "emoji": "🌿",
+      "tagline": "Mirador gratis con jardín en el piso 35",
+      "description": "Invernadero con jardín en lo alto de un rascacielos de la City, con vista a la Torre y al Támesis. Gratis, con turno online.",
+      "category": "mirador",
+      "zone": "city",
+      "lat": 51.5113,
+      "lng": -0.0835,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis (con turno)"
+      },
+      "duration": {
+        "minutes": 60,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "atardecer",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ],
+        "sat": [
+          "11:00",
+          "21:00"
+        ],
+        "sun": [
+          "11:00",
+          "21:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": true,
+        "note": "Gratis. Los turnos se liberan los lunes a las 10 (hora de Londres), unas 3 semanas antes.",
+        "hint": "Probablemente el lunes 28/12, cuando ya están en Israel (12:00 allá)."
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "Entre semana cierra a las 18."
+      ],
+      "tags": [
+        "gratis",
+        "reserva",
+        "vista",
+        "lluvia-ok"
+      ],
+      "link": "https://skygarden.london/",
+      "image": {
+        "wiki": "Sky_Garden",
+        "file": "The Sky Garden.jpg"
+      },
+      "hidden": {
+        "ari_rating": "no",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Gratis y al atardecer (16:20) es top; hay que acordarse de reservar."
+        }
+      },
+      "checked": true
+    },
+    {
+      "id": "horizon-22",
+      "city": "londres",
+      "name": "Horizon 22",
+      "emoji": "🏙️",
+      "tagline": "El mirador gratis más alto de Europa",
+      "description": "Piso 58 de un rascacielos de la City, gratis. Conviene reservar, aunque hay algunos lugares sin reserva. Enfrente está The Lookout (8 Bishopsgate), que es parecido.",
+      "category": "mirador",
+      "zone": "city",
+      "lat": 51.5144,
+      "lng": -0.0832,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "atardecer",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": "Gratis; conviene reservar con anticipación.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "reserva",
+        "vista",
+        "lluvia-ok"
+      ],
+      "link": "https://horizon22.co.uk/",
+      "image": {
+        "wiki": "22_Bishopsgate"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Más fácil de conseguir que el Sky Garden; con uno de los dos alcanza."
+        }
+      },
+      "checked": true
+    },
+    {
+      "id": "garden-at-120",
+      "city": "londres",
+      "name": "The Garden at 120",
+      "emoji": "🌳",
+      "tagline": "Terraza con jardín al aire libre, sin reserva",
+      "description": "Jardín en la terraza del piso 15, frente al Sky Garden. Gratis y sin reserva; cierra con mal tiempo.",
+      "category": "mirador",
+      "zone": "city",
+      "lat": 51.5118,
+      "lng": -0.08,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 30,
+        "class": "rapida"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "Cierra con mal tiempo."
+      ],
+      "tags": [
+        "gratis",
+        "vista",
+        "exterior"
+      ],
+      "link": "https://fen-court.com/garden-at-120/",
+      "image": {
+        "wiki": "120_Fenchurch_Street",
+        "file": "The Garden 120 Fenchurch Street (2).jpg"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "De pasada si están por la zona: son 15 minutos."
+        }
+      },
+      "checked": true
+    },
+    {
+      "id": "one-new-change",
+      "city": "londres",
+      "name": "Terraza de One New Change",
+      "emoji": "🔭",
+      "tagline": "La cúpula de St Paul's de frente",
+      "description": "Terraza gratis en lo alto de un shopping, con la cúpula de la catedral de St Paul's enfrente. Sin reserva.",
+      "category": "mirador",
+      "zone": "city",
+      "lat": 51.5137,
+      "lng": -0.096,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 30,
+        "class": "rapida"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "vista",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "One_New_Change"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Solo si pasan por St Paul's."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "leadenhall",
+      "city": "londres",
+      "name": "Leadenhall Market y Royal Exchange",
+      "emoji": "🧙",
+      "tagline": "El mercado victoriano de Harry Potter",
+      "description": "Mercado techado del siglo XIX que aparece en Harry Potter. A 2 minutos está el Royal Exchange, la vieja bolsa, hoy con locales de lujo.",
+      "category": "paseo",
+      "zone": "city",
+      "lat": 51.5128,
+      "lng": -0.0835,
+      "stops": [
+        {
+          "name": "Leadenhall Market",
+          "lat": 51.5128,
+          "lng": -0.0835
+        },
+        {
+          "name": "Royal Exchange",
+          "lat": 51.5136,
+          "lng": -0.0886
+        }
+      ],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 30,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "Mejor entre semana: el finde la City está muerta y cierran los locales."
+      ],
+      "tags": [
+        "gratis",
+        "harry-potter",
+        "fotos"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Leadenhall_Market",
+        "gallery_wiki": [
+          "Leadenhall_Market",
+          "Royal_Exchange,_London"
+        ]
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "A 5 minutos del Sky Garden y del Horizon 22: se combinan."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "globe",
+      "city": "londres",
+      "name": "Shakespeare's Globe",
+      "emoji": "🎭",
+      "tagline": "El teatro de Shakespeare, parados a £5",
+      "description": "En enero las funciones son en la sala techada e iluminada con velas. Hay lugares parados a £5, pero son pocos y se agotan. Alternativa: el tour del teatro (£25).",
+      "category": "experiencia",
+      "zone": "southbank",
+      "lat": 51.5081,
+      "lng": -0.0972,
+      "stops": [],
+      "price": {
+        "amount": 5,
+        "currency": "GBP",
+        "label": "£5 parados o tour £25"
+      },
+      "duration": {
+        "minutes": 150,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "noche",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": true,
+        "note": "Reservar apenas salgan las funciones de enero.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "Los lugares a £5 son unos 50 por función."
+      ],
+      "tags": [
+        "reserva",
+        "lluvia-ok",
+        "noche"
+      ],
+      "link": "https://www.shakespearesglobe.com/",
+      "image": {
+        "wiki": "Shakespeare's_Globe"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Experiencia única si consiguen los de £5; ojo que es en inglés antiguo."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "obra",
+          "label": "Ver una obra, parados",
+          "price": {
+            "amount": 5,
+            "currency": "GBP",
+            "label": "£5"
+          },
+          "duration": {
+            "minutes": 150,
+            "class": "corta"
+          },
+          "time_pref": "noche",
+          "note": "Unos 50 lugares por función y se agotan. Es en inglés antiguo."
+        },
+        {
+          "id": "tour",
+          "label": "Tour del teatro",
+          "price": {
+            "amount": 25,
+            "currency": "GBP",
+            "label": "£25"
+          },
+          "duration": {
+            "minutes": 60,
+            "class": "corta"
+          },
+          "time_pref": "cualquiera"
+        }
+      ]
+    },
+    {
+      "id": "borough-market",
+      "city": "londres",
+      "name": "Borough Market",
+      "emoji": "🧀",
+      "tagline": "El mercado de comida más famoso de Londres",
+      "description": "Mercado cubierto con puestos de quesos, pan y comida callejera, al lado del London Bridge. Entrar es gratis.",
+      "category": "mercado",
+      "zone": "southbank",
+      "lat": 51.5055,
+      "lng": -0.091,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "17:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "lluvia-ok"
+      ],
+      "link": "https://boroughmarket.org.uk/",
+      "image": {
+        "wiki": "Borough_Market"
+      },
+      "hidden": {
+        "ari_rating": "no",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Para pasear y picar algo; combina con la Tate y el Globe."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "west-end",
+      "city": "londres",
+      "name": "Covent Garden, Soho, Chinatown y Carnaby",
+      "emoji": "🎪",
+      "tagline": "El centro: artistas callejeros, tiendas y luces",
+      "description": "Covent Garden con sus artistas callejeros, Chinatown, Carnaby Street y las pantallas inmersivas gratis de Outernet. Se recorre todo a pie.",
+      "category": "barrio",
+      "zone": "west-end",
+      "lat": 51.5117,
+      "lng": -0.124,
+      "stops": [
+        {
+          "name": "Covent Garden",
+          "lat": 51.5117,
+          "lng": -0.124
+        },
+        {
+          "name": "Chinatown",
+          "lat": 51.5115,
+          "lng": -0.1312
+        },
+        {
+          "name": "Carnaby Street",
+          "lat": 51.5128,
+          "lng": -0.1388
+        },
+        {
+          "name": "Outernet",
+          "lat": 51.516,
+          "lng": -0.1305
+        }
+      ],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 150,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "noche",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "compras",
+        "noche"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Covent_Garden",
+        "gallery_wiki": [
+          "Covent_Garden",
+          "Chinatown,_London",
+          "Carnaby_Street",
+          "Outernet_London"
+        ]
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Es el centro; de noche, con las luces, está muy bueno."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "oxford-street",
+      "city": "londres",
+      "name": "Oxford Street y Selfridges",
+      "emoji": "🛍️",
+      "tagline": "La calle comercial más grande, en rebajas",
+      "description": "Kilómetros de tiendas y la gran tienda Selfridges. En enero hay rebajas. Mucha gente.",
+      "category": "compras",
+      "zone": "west-end",
+      "lat": 51.5144,
+      "lng": -0.1527,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 120,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "21:00"
+        ],
+        "sun": [
+          "12:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "compras",
+        "lluvia-ok"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Oxford_Street"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Solo si quieren comprar."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "harrods",
+      "city": "londres",
+      "name": "Harrods",
+      "emoji": "🎩",
+      "tagline": "La tienda de lujo, con el famoso Food Hall",
+      "description": "Tienda de lujo en Knightsbridge. El Food Hall vale la pena aunque no compren nada.",
+      "category": "compras",
+      "zone": "kensington",
+      "lat": 51.4994,
+      "lng": -0.1632,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 60,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "21:00"
+        ],
+        "sun": [
+          "11:30",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "lujo",
+        "lluvia-ok"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Harrods"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Por el Food Hall; queda al lado del Museo de Historia Natural."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "lillywhites",
+      "city": "londres",
+      "name": "Lillywhites",
+      "emoji": "👟",
+      "tagline": "Zapatillas y ropa deportiva baratas",
+      "description": "Tienda de deportes de varios pisos en Piccadilly Circus, con buenos precios y liquidaciones.",
+      "category": "compras",
+      "zone": "west-end",
+      "lat": 51.5099,
+      "lng": -0.134,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "compras",
+        "lluvia-ok"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Lillywhites"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Si alguien busca zapatillas, sí."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "boots-superdrug",
+      "city": "londres",
+      "name": "Boots y Superdrug",
+      "emoji": "💄",
+      "tagline": "Maquillaje barato y farmacia",
+      "description": "Cadenas tipo Farmacity grande, hay en todos lados. Ojo: la marca e.l.f. se vende sobre todo en Superdrug, no en Boots.",
+      "category": "compras",
+      "zone": "west-end",
+      "lat": 51.5098,
+      "lng": -0.135,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 30,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": true,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "compras",
+        "lluvia-ok"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Boots_(company)",
+        "file": "Boots, Oxford Street, with Christmas lights - geograph.org.uk - 5619753.jpg"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Para lo práctico; se hace de pasada en cualquier lado."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "notting-hill",
+      "city": "londres",
+      "name": "Notting Hill y Portobello Road",
+      "emoji": "🏘️",
+      "tagline": "Casitas de colores y la feria de antigüedades",
+      "description": "Casas de colores, el mercado de Portobello (antigüedades los sábados, incluida una galería en el 69 con relojes vintage) y Westbourne Grove para un café. Queda a 15 minutos a pie del alojamiento.",
+      "category": "barrio",
+      "zone": "notting-hill",
+      "lat": 51.5155,
+      "lng": -0.2052,
+      "stops": [
+        {
+          "name": "Westbourne Grove",
+          "lat": 51.515,
+          "lng": -0.196
+        },
+        {
+          "name": "Chelsea Galleries (69 Portobello Rd)",
+          "lat": 51.5125,
+          "lng": -0.2027
+        },
+        {
+          "name": "Portobello Road Market",
+          "lat": 51.5155,
+          "lng": -0.2052
+        }
+      ],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 150,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "manana",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [
+        "sat"
+      ],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "El sábado es el 16, día de mudanza de alojamiento."
+      ],
+      "tags": [
+        "gratis",
+        "fotos",
+        "compras",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Portobello_Road_Market",
+        "gallery_wiki": [
+          "Portobello_Road_Market",
+          "Notting_Hill",
+          "Westbourne_Grove"
+        ]
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": "Gratis; mejor sábado",
+        "claude_take": {
+          "verdict": "si",
+          "note": "Lo tienen al lado del alojamiento; el sábado es el día."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "camden",
+      "city": "londres",
+      "name": "Camden Market",
+      "emoji": "🎸",
+      "tagline": "Mercado alternativo, vintage y comida callejera",
+      "description": "Laberinto de puestos, ropa vintage y comida de todo el mundo junto al canal. Ahí está la estatua de Amy Winehouse.",
+      "category": "barrio",
+      "zone": "norte",
+      "lat": 51.5413,
+      "lng": -0.1466,
+      "stops": [
+        {
+          "name": "Camden Lock",
+          "lat": 51.5413,
+          "lng": -0.1466
+        },
+        {
+          "name": "Estatua de Amy Winehouse",
+          "lat": 51.542,
+          "lng": -0.149
+        }
+      ],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 120,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "compras"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Camden_Market",
+        "gallery_wiki": [
+          "Camden_Market",
+          "Camden_Lock",
+          "Regent's_Canal"
+        ]
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Muy de Londres; combina con Primrose Hill."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "primrose-hill",
+      "city": "londres",
+      "name": "Primrose Hill",
+      "emoji": "⛰️",
+      "tagline": "Colina con vista gratis al skyline",
+      "description": "Parque con una de las mejores vistas de Londres, a 15 minutos caminando de Camden.",
+      "category": "parque",
+      "zone": "norte",
+      "lat": 51.5394,
+      "lng": -0.1608,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": true,
+      "time_pref": "atardecer",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "vista",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Primrose_Hill"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Ideal al atardecer, después de Camden."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "hampstead",
+      "city": "londres",
+      "name": "Hampstead y Parliament Hill",
+      "emoji": "🌲",
+      "tagline": "Barrio con aire de pueblo y un parque enorme",
+      "description": "Barrio elegante con calles de pueblo y el parque Hampstead Heath, con vista a Londres desde Parliament Hill.",
+      "category": "barrio",
+      "zone": "norte",
+      "lat": 51.5566,
+      "lng": -0.178,
+      "stops": [
+        {
+          "name": "Hampstead (pueblo)",
+          "lat": 51.5566,
+          "lng": -0.178
+        },
+        {
+          "name": "Parliament Hill",
+          "lat": 51.5597,
+          "lng": -0.1605
+        }
+      ],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 150,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "vista",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Hampstead_Heath",
+        "gallery_wiki": [
+          "Hampstead_Heath",
+          "Hampstead",
+          "Parliament_Hill,_London"
+        ]
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Lindo, pero queda lejos y en enero está pelado."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "abbey-road",
+      "city": "londres",
+      "name": "Abbey Road",
+      "emoji": "🎵",
+      "tagline": "La senda peatonal del disco de los Beatles",
+      "description": "Cruzar la senda de la tapa del disco. Gratis y rápido; hay que tener paciencia con los autos.",
+      "category": "foto",
+      "zone": "norte",
+      "lat": 51.532,
+      "lng": -0.1778,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 30,
+        "class": "rapida"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "fotos",
+        "beatles",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Abbey_Road_Studios",
+        "file": "Abbey Road Zebra.jpg"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Rápido y gratis; tiene más sentido con Liverpool en el viaje."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "hyde-park",
+      "city": "londres",
+      "name": "Hyde Park y Kensington Gardens",
+      "emoji": "🦢",
+      "tagline": "El gran parque, pegado al alojamiento",
+      "description": "Lagos, cisnes, el Palacio de Kensington y la estatua de Peter Pan. Empieza a una cuadra del alojamiento.",
+      "category": "parque",
+      "zone": "kensington",
+      "lat": 51.5073,
+      "lng": -0.1657,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": true,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Hyde_Park,_London"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Lo cruzan para ir a Kensington; no hace falta dedicarle un rato aparte."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "chelsea-saatchi",
+      "city": "londres",
+      "name": "Chelsea: King's Road y Saatchi Gallery",
+      "emoji": "🖌️",
+      "tagline": "Barrio elegante y arte contemporáneo gratis",
+      "description": "La calle de tiendas de Chelsea y la Saatchi Gallery, de arte contemporáneo y entrada gratis.",
+      "category": "barrio",
+      "zone": "chelsea",
+      "lat": 51.4906,
+      "lng": -0.1589,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Saatchi_Gallery"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Si a la Tate Modern le dicen que no, esto tampoco."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "barco-tamesis",
+      "city": "londres",
+      "name": "Barco por el Támesis (Uber Boat)",
+      "emoji": "⛴️",
+      "tagline": "Transporte y paseo a la vez",
+      "description": "Los barcos Uber Boat se pagan con la tarjeta (contactless). De Westminster a Tower Bridge o hasta Greenwich por el río.",
+      "category": "paseo",
+      "zone": "westminster",
+      "lat": 51.5017,
+      "lng": -0.1234,
+      "stops": [
+        {
+          "name": "Westminster Pier",
+          "lat": 51.5017,
+          "lng": -0.1234
+        },
+        {
+          "name": "Tower Pier",
+          "lat": 51.5069,
+          "lng": -0.0794
+        },
+        {
+          "name": "Greenwich Pier",
+          "lat": 51.4835,
+          "lng": -0.0095
+        }
+      ],
+      "price": {
+        "amount": 7,
+        "currency": "GBP",
+        "label": "≈ £7 el tramo (aprox.)"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "vista",
+        "transporte"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Thames_Clippers"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Úsenlo para ir a Greenwich o a la Torre, en vez de un crucero turístico."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "free-walking-tour-londres",
+      "city": "londres",
+      "name": "Free walking tour",
+      "emoji": "🚶",
+      "tagline": "Recorrido guiado a la gorra",
+      "description": "Tour a pie de 2 a 3 horas con guía; se paga con propina y suele haber en español. Sirve para arrancar el primer día.",
+      "category": "experiencia",
+      "zone": "westminster",
+      "lat": 51.501,
+      "lng": -0.13,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "GBP",
+        "label": "Propina (≈ £10 sugerido)"
+      },
+      "duration": {
+        "minutes": 150,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "exterior"
+      ],
+      "link": "https://www.freetoursbyfoot.com/london-tours/",
+      "image": {
+        "wiki": "Parliament_Square"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Buen arranque para entender la ciudad."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "unseen-tour",
+      "city": "londres",
+      "name": "Unseen Tours",
+      "emoji": "🧭",
+      "tagline": "Londres contado por gente que vivió en la calle",
+      "description": "Recorridos guiados por personas que estuvieron en situación de calle, con historias que no salen en las guías. Es en inglés.",
+      "category": "experiencia",
+      "zone": "southbank",
+      "lat": 51.505,
+      "lng": -0.0865,
+      "stops": [],
+      "price": {
+        "amount": 15,
+        "currency": "GBP",
+        "label": "≈ £15 (verificar)"
+      },
+      "duration": {
+        "minutes": 120,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": true,
+        "note": "Reservar en la web.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "reserva",
+        "exterior"
+      ],
+      "link": "https://unseentours.org.uk/",
+      "image": {
+        "wiki": "South_Bank"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Distinto y con causa, pero es en inglés."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "greenwich",
+      "city": "londres",
+      "name": "Greenwich",
+      "emoji": "🌐",
+      "tagline": "El meridiano, el Cutty Sark y vista desde la colina",
+      "description": "Barrio a orillas del río con el meridiano, el barco Cutty Sark (£18) y un parque con vista a la City. Se puede ir en barco.",
+      "category": "excursion",
+      "zone": "greenwich",
+      "lat": 51.4826,
+      "lng": -0.0096,
+      "stops": [],
+      "price": {
+        "amount": 18,
+        "currency": "GBP",
+        "label": "Parque gratis; Cutty Sark £18"
+      },
+      "duration": {
+        "minutes": 240,
+        "class": "media"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": "30 min en DLR o en barco.",
+      "warnings": [],
+      "tags": [
+        "vista",
+        "exterior"
+      ],
+      "link": "https://www.rmg.co.uk/",
+      "image": {
+        "wiki": "Cutty_Sark",
+        "gallery_wiki": [
+          "Cutty_Sark",
+          "Greenwich_Park",
+          "Royal_Observatory,_Greenwich"
+        ]
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Linda media jornada, sobre todo yendo en barco."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "parque",
+          "label": "Parque y la vista a la City",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 180,
+            "class": "media"
+          }
+        },
+        {
+          "id": "cutty-sark",
+          "label": "Con el barco Cutty Sark",
+          "price": {
+            "amount": 18,
+            "currency": "GBP",
+            "label": "£18"
+          },
+          "duration": {
+            "minutes": 240,
+            "class": "media"
+          }
+        }
+      ]
+    },
+    {
+      "id": "windsor",
+      "city": "londres",
+      "name": "Castillo de Windsor",
+      "emoji": "👑",
+      "tagline": "El castillo habitado más antiguo del mundo",
+      "description": "Residencia de la familia real a 50 minutos en tren. Entrada £35 más tren (unos £15 ida y vuelta).",
+      "category": "excursion",
+      "zone": "windsor",
+      "lat": 51.4839,
+      "lng": -0.6044,
+      "stops": [],
+      "price": {
+        "amount": 50,
+        "currency": "GBP",
+        "label": "Tren ~£15, castillo £35"
+      },
+      "duration": {
+        "minutes": 300,
+        "class": "media"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "16:15"
+        ]
+      },
+      "closed_days": [
+        "tue",
+        "wed"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": "Conviene sacar la entrada online.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": "Tren desde Paddington (combinación en Slough) o Waterloo, unos 50 min.",
+      "warnings": [
+        "Cierra martes y miércoles."
+      ],
+      "tags": [
+        "historia",
+        "lluvia-ok"
+      ],
+      "link": "https://www.rct.uk/visit/windsor-castle",
+      "image": {
+        "wiki": "Windsor_Castle"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Se come medio día largo; solo jueves, viernes o sábado."
+        }
+      },
+      "checked": true,
+      "variants": [
+        {
+          "id": "afuera",
+          "label": "El pueblo y el castillo por fuera",
+          "price": {
+            "amount": 15,
+            "currency": "GBP",
+            "label": "Solo el tren (~£15)"
+          },
+          "duration": {
+            "minutes": 180,
+            "class": "media"
+          },
+          "closed_days": []
+        },
+        {
+          "id": "entrar",
+          "label": "Entrar al castillo",
+          "price": {
+            "amount": 50,
+            "currency": "GBP",
+            "label": "£35 + tren"
+          },
+          "duration": {
+            "minutes": 300,
+            "class": "media"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kew",
+      "city": "londres",
+      "name": "Kew Gardens",
+      "emoji": "🌺",
+      "tagline": "Jardín botánico con invernaderos victorianos",
+      "description": "Jardín botánico enorme con invernaderos gigantes. En enero lo mejor está bajo techo.",
+      "category": "excursion",
+      "zone": "kew",
+      "lat": 51.4787,
+      "lng": -0.2956,
+      "stops": [],
+      "price": {
+        "amount": 22,
+        "currency": "GBP",
+        "label": "£22 (en invierno suele ser menos)"
+      },
+      "duration": {
+        "minutes": 210,
+        "class": "media"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "15:30"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": "30 min en metro o tren.",
+      "warnings": [],
+      "tags": [
+        "exterior"
+      ],
+      "link": "https://www.kew.org/",
+      "image": {
+        "wiki": "Kew_Gardens"
+      },
+      "hidden": {
+        "ari_rating": "meh",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "no",
+          "note": "En enero pierde mucho."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "oxford",
+      "city": "londres",
+      "name": "Oxford",
+      "emoji": "🎓",
+      "tagline": "Ciudad universitaria y el comedor de Harry Potter",
+      "description": "Día de excursión: colleges, la biblioteca Bodleian y el comedor de Christ Church (Harry Potter). Tren o bus ~£30 ida y vuelta, 1 h.",
+      "category": "excursion",
+      "zone": "oxford",
+      "lat": 51.752,
+      "lng": -1.2577,
+      "stops": [],
+      "price": {
+        "amount": 30,
+        "currency": "GBP",
+        "label": "~£30 ida y vuelta"
+      },
+      "duration": {
+        "minutes": 480,
+        "class": "dia"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": "El bus Oxford Tube para en Notting Hill Gate y Marble Arch, cerca del alojamiento.",
+      "warnings": [],
+      "tags": [
+        "harry-potter",
+        "exterior"
+      ],
+      "link": "https://www.visit-oxford.org/",
+      "image": {
+        "wiki": "Oxford",
+        "gallery_wiki": [
+          "Oxford",
+          "Radcliffe_Camera",
+          "Christ_Church,_Oxford"
+        ]
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Hermoso, pero es un día entero de los 4 que tienen."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "cambridge",
+      "city": "londres",
+      "name": "Cambridge",
+      "emoji": "🚣",
+      "tagline": "Colleges y paseo en bote por el río",
+      "description": "Ciudad universitaria con colleges y el clásico paseo en bote (punting). Tren ~£25 ida y vuelta, 50 min.",
+      "category": "excursion",
+      "zone": "cambridge",
+      "lat": 52.2053,
+      "lng": 0.1218,
+      "stops": [],
+      "price": {
+        "amount": 25,
+        "currency": "GBP",
+        "label": "~£25 ida y vuelta"
+      },
+      "duration": {
+        "minutes": 480,
+        "class": "dia"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": "Tren desde King's Cross o Liverpool Street.",
+      "warnings": [],
+      "tags": [
+        "exterior"
+      ],
+      "link": "https://www.visitcambridge.org/",
+      "image": {
+        "wiki": "Cambridge",
+        "gallery_wiki": [
+          "Cambridge",
+          "King's_College_Chapel,_Cambridge",
+          "Punt_(boat)"
+        ]
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "no",
+          "note": "Si van a una ciudad universitaria, que sea una: Oxford queda más a mano."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "stonehenge-bath",
+      "city": "londres",
+      "name": "Stonehenge y Bath",
+      "emoji": "🗿",
+      "tagline": "Tour de día: las piedras y la ciudad romana",
+      "description": "Excursión de unas 10 horas con tour organizado: Stonehenge y las termas romanas de Bath.",
+      "category": "excursion",
+      "zone": "stonehenge",
+      "lat": 51.1789,
+      "lng": -1.8262,
+      "stops": [],
+      "price": {
+        "amount": 90,
+        "currency": "GBP",
+        "label": "Tour ~£90"
+      },
+      "duration": {
+        "minutes": 600,
+        "class": "dia"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": true,
+        "note": "Tour organizado.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "exterior",
+        "reserva"
+      ],
+      "link": "https://www.english-heritage.org.uk/visit/places/stonehenge/",
+      "image": {
+        "wiki": "Stonehenge",
+        "gallery_wiki": [
+          "Stonehenge",
+          "Roman_Baths_(Bath)",
+          "Bath,_Somerset"
+        ]
+      },
+      "hidden": {
+        "ari_rating": "no",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "no",
+          "note": "Mucho tiempo y plata para 4 días."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "torre-eiffel-subir",
+      "city": "paris",
+      "name": "Torre Eiffel",
+      "emoji": "🗼",
+      "tagline": "Verla, subir al 2° piso o llegar a la cima",
+      "description": "Precios desde el 11/1/2027. Tarifa joven (12 a 24 años): €12,10 al 2° piso y €18,90 a la cima. Adultos: €24,10 y €37,70. Por escalera al 2° piso, €15,20.",
+      "category": "monumento",
+      "zone": "eiffel",
+      "lat": 48.8584,
+      "lng": 2.2945,
+      "stops": [],
+      "price": {
+        "amount": 12.1,
+        "currency": "EUR",
+        "label": "Gratis, €12,10 o €18,90"
+      },
+      "duration": {
+        "minutes": 120,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "atardecer",
+      "hours": {
+        "default": [
+          "09:30",
+          "23:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": "Online, con anticipación: se agota.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "reserva",
+        "vista"
+      ],
+      "link": "https://www.toureiffel.paris/",
+      "image": {
+        "wiki": "Eiffel_Tower"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": "Verla desde afuera seguro, subir no sé",
+        "claude_take": {
+          "verdict": "si",
+          "note": "Con la tarifa joven sale la mitad de lo que decía el Excel; al atardecer (17:20)."
+        }
+      },
+      "checked": true,
+      "variants": [
+        {
+          "id": "afuera",
+          "label": "Verla de afuera",
+          "price": {
+            "amount": 0,
+            "currency": "EUR",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 30,
+            "class": "rapida"
+          },
+          "outdoor": true,
+          "covered_by": "circuito-torre",
+          "note": "Las mejores fotos están en el Circuito de fotos con la Torre."
+        },
+        {
+          "id": "segundo",
+          "label": "Subir al 2° piso",
+          "price": {
+            "amount": 12.1,
+            "currency": "EUR",
+            "label": "€12,10 joven"
+          },
+          "duration": {
+            "minutes": 120,
+            "class": "corta"
+          }
+        },
+        {
+          "id": "cima",
+          "label": "Subir hasta la cima",
+          "price": {
+            "amount": 18.9,
+            "currency": "EUR",
+            "label": "€18,90 joven"
+          },
+          "duration": {
+            "minutes": 150,
+            "class": "corta"
+          }
+        }
+      ]
+    },
+    {
+      "id": "circuito-torre",
+      "city": "paris",
+      "name": "Circuito de fotos con la Torre Eiffel",
+      "emoji": "📸",
+      "tagline": "Trocadéro, Bir-Hakeim y la Rue de Buenos Aires",
+      "description": "Las fotos clásicas, todo a pie y gratis: Trocadéro, el Pont de Bir-Hakeim (el de Inception), Av. de New York, la Rue de Buenos Aires, el Champ de Mars y Place de l'Alma. De noche la torre brilla 5 minutos cada hora en punto.",
+      "category": "paseo",
+      "zone": "eiffel",
+      "lat": 48.8616,
+      "lng": 2.2893,
+      "stops": [
+        {
+          "name": "Trocadéro / Palais de Chaillot",
+          "lat": 48.8616,
+          "lng": 2.2893
+        },
+        {
+          "name": "Pont de Bir-Hakeim",
+          "lat": 48.8556,
+          "lng": 2.2874
+        },
+        {
+          "name": "Rue de Buenos Aires",
+          "lat": 48.8574,
+          "lng": 2.2915
+        },
+        {
+          "name": "Champ de Mars",
+          "lat": 48.8556,
+          "lng": 2.2986
+        },
+        {
+          "name": "Avenue de New York",
+          "lat": 48.862,
+          "lng": 2.296
+        },
+        {
+          "name": "Place de l'Alma",
+          "lat": 48.8644,
+          "lng": 2.3011
+        }
+      ],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 150,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "manana",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "fotos",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Palais_de_Chaillot",
+        "gallery_wiki": [
+          "Palais_de_Chaillot",
+          "Pont_de_Bir-Hakeim",
+          "Champ_de_Mars",
+          "Avenue_de_New-York"
+        ]
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": "Verla desde afuera seguro",
+        "claude_take": {
+          "verdict": "si",
+          "note": "Imprescindible; temprano (amanece 8:40) está vacío."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "louvre",
+      "city": "paris",
+      "name": "Museo del Louvre",
+      "emoji": "🖼️",
+      "tagline": "La Gioconda, la Venus de Milo y la pirámide",
+      "description": "El museo más visitado del mundo. €32 para no europeos. Abre hasta las 21 los miércoles y viernes. Cierra los martes.",
+      "category": "museo",
+      "zone": "louvre",
+      "lat": 48.8606,
+      "lng": 2.3376,
+      "stops": [],
+      "price": {
+        "amount": 32,
+        "currency": "EUR",
+        "label": "Gratis de afuera o €32"
+      },
+      "duration": {
+        "minutes": 270,
+        "class": "media"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:00",
+          "18:00"
+        ],
+        "wed": [
+          "09:00",
+          "21:00"
+        ],
+        "fri": [
+          "09:00",
+          "21:00"
+        ]
+      },
+      "closed_days": [
+        "tue"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": true,
+        "note": "Sacar turno online.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "Cierra los martes: justo el día que llegan a París."
+      ],
+      "tags": [
+        "reserva",
+        "lluvia-ok"
+      ],
+      "link": "https://www.louvre.fr/",
+      "image": {
+        "wiki": "Louvre"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Imprescindible; miércoles o viernes a la noche hay menos gente."
+        }
+      },
+      "checked": true,
+      "variants": [
+        {
+          "id": "afuera",
+          "label": "La pirámide y el patio, de afuera",
+          "price": {
+            "amount": 0,
+            "currency": "EUR",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 30,
+            "class": "rapida"
+          },
+          "outdoor": true,
+          "closed_days": []
+        },
+        {
+          "id": "express",
+          "label": "Entrar a lo imperdible (Gioconda, Venus, Victoria)",
+          "price": {
+            "amount": 32,
+            "currency": "EUR",
+            "label": "€32"
+          },
+          "duration": {
+            "minutes": 120,
+            "class": "corta"
+          }
+        },
+        {
+          "id": "fondo",
+          "label": "Entrar a fondo",
+          "price": {
+            "amount": 32,
+            "currency": "EUR",
+            "label": "€32"
+          },
+          "duration": {
+            "minutes": 270,
+            "class": "media"
+          }
+        }
+      ]
+    },
+    {
+      "id": "orsay",
+      "city": "paris",
+      "name": "Museo de Orsay",
+      "emoji": "🎨",
+      "tagline": "Impresionistas en una vieja estación de tren",
+      "description": "Monet, Van Gogh y Renoir en una estación reconvertida, con el reloj gigante. Cierra los lunes; los jueves abre hasta tarde.",
+      "category": "museo",
+      "zone": "rive-gauche",
+      "lat": 48.86,
+      "lng": 2.3266,
+      "stops": [],
+      "price": {
+        "amount": 16,
+        "currency": "EUR",
+        "label": "€16"
+      },
+      "duration": {
+        "minutes": 150,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:30",
+          "18:00"
+        ],
+        "thu": [
+          "09:30",
+          "21:45"
+        ]
+      },
+      "closed_days": [
+        "mon"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": "Conviene sacar turno online.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok"
+      ],
+      "link": "https://www.musee-orsay.fr/",
+      "image": {
+        "wiki": "Musée_d'Orsay"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Si hacen un solo museo además del Louvre, que sea este."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "notre-dame",
+      "city": "paris",
+      "name": "Notre-Dame",
+      "emoji": "⛪",
+      "tagline": "Restaurada y reabierta, entrada gratis",
+      "description": "La catedral reabrió restaurada. Entrar es gratis, con un turno opcional que se libera 48 h antes; subir a las torres cuesta €16.",
+      "category": "monumento",
+      "zone": "cite",
+      "lat": 48.853,
+      "lng": 2.3499,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis (torres €16)"
+      },
+      "duration": {
+        "minutes": 60,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "07:50",
+          "19:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": "Turno gratis opcional, se libera 48 h antes.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "lluvia-ok"
+      ],
+      "link": "https://www.notredamedeparis.fr/",
+      "image": {
+        "wiki": "Notre-Dame_de_Paris"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Imprescindible y gratis; combina con la Sainte-Chapelle."
+        }
+      },
+      "checked": true,
+      "variants": [
+        {
+          "id": "entrar",
+          "label": "Entrar",
+          "price": {
+            "amount": 0,
+            "currency": "EUR",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 60,
+            "class": "corta"
+          }
+        },
+        {
+          "id": "torres",
+          "label": "Entrar y subir a las torres",
+          "price": {
+            "amount": 16,
+            "currency": "EUR",
+            "label": "€16"
+          },
+          "duration": {
+            "minutes": 120,
+            "class": "corta"
+          },
+          "note": "Las torres se reservan aparte."
+        }
+      ]
+    },
+    {
+      "id": "sainte-chapelle",
+      "city": "paris",
+      "name": "Sainte-Chapelle",
+      "emoji": "🌈",
+      "tagline": "La capilla de los vitrales",
+      "description": "Capilla gótica con paredes enteras de vitrales; impresionante en un día de sol. €22 para no europeos.",
+      "category": "monumento",
+      "zone": "cite",
+      "lat": 48.8554,
+      "lng": 2.345,
+      "stops": [],
+      "price": {
+        "amount": 22,
+        "currency": "EUR",
+        "label": "€22"
+      },
+      "duration": {
+        "minutes": 75,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:00",
+          "17:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": "Conviene sacar turno online.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok"
+      ],
+      "link": "https://www.sainte-chapelle.fr/",
+      "image": {
+        "wiki": "Sainte-Chapelle"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "De lo más lindo de París; a 5 minutos de Notre-Dame."
+        }
+      },
+      "checked": true
+    },
+    {
+      "id": "arco-terraza",
+      "city": "paris",
+      "name": "Arco del Triunfo",
+      "emoji": "🏛️",
+      "tagline": "La vista de las 12 avenidas desde arriba",
+      "description": "Vista de las 12 avenidas que salen de la plaza. Por fuera se ve gratis en el paseo de los Campos Elíseos.",
+      "category": "monumento",
+      "zone": "champs",
+      "lat": 48.8738,
+      "lng": 2.295,
+      "stops": [],
+      "price": {
+        "amount": 16,
+        "currency": "EUR",
+        "label": "Gratis o €16"
+      },
+      "duration": {
+        "minutes": 60,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "atardecer",
+      "hours": {
+        "default": [
+          "10:00",
+          "22:30"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "vista"
+      ],
+      "link": "https://www.paris-arc-de-triomphe.fr/",
+      "image": {
+        "wiki": "Arc_de_Triomphe"
+      },
+      "hidden": {
+        "ari_rating": "no",
+        "ari_note": "Verlo de afuera sí, entrar no",
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Al atardecer la vista es muy buena; si suben a la Torre, con uno alcanza."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "afuera",
+          "label": "De afuera",
+          "price": {
+            "amount": 0,
+            "currency": "EUR",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 15,
+            "class": "rapida"
+          },
+          "outdoor": true,
+          "covered_by": "champs-elysees",
+          "note": "Ya está en el paseo de los Campos Elíseos."
+        },
+        {
+          "id": "subir",
+          "label": "Subir a la terraza",
+          "price": {
+            "amount": 16,
+            "currency": "EUR",
+            "label": "€16"
+          },
+          "duration": {
+            "minutes": 60,
+            "class": "corta"
+          }
+        }
+      ]
+    },
+    {
+      "id": "versalles",
+      "city": "paris",
+      "name": "Palacio de Versalles",
+      "emoji": "👑",
+      "tagline": "El palacio de Luis XIV y la Galería de los Espejos",
+      "description": "Excursión de medio día largo en RER C (unos 40 min). En enero el palacio sale €25 para no europeos y los jardines son gratis (sin fuentes). Cierra los lunes.",
+      "category": "excursion",
+      "zone": "versalles",
+      "lat": 48.8049,
+      "lng": 2.1204,
+      "stops": [],
+      "price": {
+        "amount": 25,
+        "currency": "EUR",
+        "label": "€25 palacio (jardines gratis)"
+      },
+      "duration": {
+        "minutes": 360,
+        "class": "dia"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:00",
+          "17:30"
+        ]
+      },
+      "closed_days": [
+        "mon"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": true,
+        "note": "Sacar turno online.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": "RER C, unos 40 min.",
+      "warnings": [],
+      "tags": [
+        "reserva",
+        "lluvia-ok",
+        "historia"
+      ],
+      "link": "https://www.chateauversailles.fr/",
+      "image": {
+        "wiki": "Palace_of_Versailles",
+        "gallery_wiki": [
+          "Palace_of_Versailles",
+          "Hall_of_Mirrors",
+          "Gardens_of_Versailles"
+        ]
+      },
+      "hidden": {
+        "ari_rating": "no",
+        "ari_note": "Verlo de afuera sí, entrar no",
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Impresionante, pero con 3 días y medio en París se come uno entero."
+        }
+      },
+      "checked": true,
+      "variants": [
+        {
+          "id": "jardines",
+          "label": "Solo los jardines",
+          "price": {
+            "amount": 0,
+            "currency": "EUR",
+            "label": "Gratis (más el RER)"
+          },
+          "duration": {
+            "minutes": 180,
+            "class": "media"
+          },
+          "outdoor": true,
+          "closed_days": []
+        },
+        {
+          "id": "palacio",
+          "label": "Palacio y jardines",
+          "price": {
+            "amount": 25,
+            "currency": "EUR",
+            "label": "€25"
+          },
+          "duration": {
+            "minutes": 360,
+            "class": "dia"
+          }
+        }
+      ]
+    },
+    {
+      "id": "montmartre",
+      "city": "paris",
+      "name": "Montmartre y Sacré-Cœur",
+      "emoji": "🎨",
+      "tagline": "El barrio de los pintores, en la colina",
+      "description": "Callecitas, la Place du Tertre y la basílica con vista a todo París. Para no subir las escaleras hay funicular, que se paga con el boleto de metro.",
+      "category": "barrio",
+      "zone": "montmartre",
+      "lat": 48.8867,
+      "lng": 2.3431,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 180,
+        "class": "media"
+      },
+      "outdoor": true,
+      "time_pref": "manana",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "vista",
+        "fotos",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Sacré-Cœur,_Paris",
+        "gallery_wiki": [
+          "Sacré-Cœur,_Paris",
+          "Montmartre",
+          "Place_du_Tertre"
+        ]
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Imprescindible; temprano hay menos gente."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "marais",
+      "city": "paris",
+      "name": "Le Marais",
+      "emoji": "🏘️",
+      "tagline": "Barrio histórico con tiendas y la Place des Vosges",
+      "description": "Uno de los barrios más lindos: la Place des Vosges, tiendas, galerías y la rue des Rosiers. Queda a 15 minutos a pie del alojamiento.",
+      "category": "barrio",
+      "zone": "marais",
+      "lat": 48.8571,
+      "lng": 2.359,
+      "stops": [
+        {
+          "name": "Rue des Rosiers",
+          "lat": 48.8571,
+          "lng": 2.359
+        },
+        {
+          "name": "Place des Vosges",
+          "lat": 48.8556,
+          "lng": 2.3655
+        }
+      ],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 180,
+        "class": "media"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "compras"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Le_Marais",
+        "gallery_wiki": [
+          "Le_Marais",
+          "Place_des_Vosges",
+          "Rue_des_Rosiers"
+        ]
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Lo tienen cerca del alojamiento; ideal para una tarde."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "luxemburgo",
+      "city": "paris",
+      "name": "Jardín de Luxemburgo",
+      "emoji": "🌳",
+      "tagline": "El jardín más lindo de París, junto al Senado",
+      "description": "Jardín con palacio, la fuente Médicis y estatuas, al lado del Panteón. En enero está pelado.",
+      "category": "parque",
+      "zone": "rive-gauche",
+      "lat": 48.8462,
+      "lng": 2.3372,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 60,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Jardin_du_Luxembourg"
+      },
+      "hidden": {
+        "ari_rating": "no",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Lindo para cruzarlo camino al Panteón; en invierno no le dedicaría mucho."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "saint-germain",
+      "city": "paris",
+      "name": "Boulevard Saint-Germain",
+      "emoji": "☕",
+      "tagline": "Los cafés históricos de la Rive Gauche",
+      "description": "El boulevard de los cafés literarios: Café de Flore y Les Deux Magots (caros, pero un café se puede), la iglesia de Saint-Germain y librerías.",
+      "category": "paseo",
+      "zone": "rive-gauche",
+      "lat": 48.854,
+      "lng": 2.333,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Boulevard_Saint-Germain"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Combina con el Jardín de Luxemburgo y el Orsay."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "champs-elysees",
+      "city": "paris",
+      "name": "Campos Elíseos y Place de la Concorde",
+      "emoji": "🛍️",
+      "tagline": "La avenida más famosa, del Arco a la Concorde",
+      "description": "Caminar los Campos Elíseos con el Arco de fondo, pasar por la tienda insignia de Louis Vuitton y llegar a la Place de la Concorde con el obelisco.",
+      "category": "paseo",
+      "zone": "champs",
+      "lat": 48.8698,
+      "lng": 2.3078,
+      "stops": [
+        {
+          "name": "Arco del Triunfo (por fuera)",
+          "lat": 48.8738,
+          "lng": 2.295
+        },
+        {
+          "name": "Louis Vuitton Champs-Élysées",
+          "lat": 48.8716,
+          "lng": 2.3003
+        },
+        {
+          "name": "Place de la Concorde",
+          "lat": 48.8656,
+          "lng": 2.3212
+        }
+      ],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "atardecer",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "compras",
+        "fotos"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Champs-Élysées",
+        "gallery_wiki": [
+          "Champs-Élysées",
+          "Arc_de_Triomphe",
+          "Place_de_la_Concorde"
+        ]
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "De pasada sí o sí; al atardecer, con el Arco iluminado."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "avenue-montaigne",
+      "city": "paris",
+      "name": "Avenue Montaigne: Dior y las casas de moda",
+      "emoji": "💎",
+      "tagline": "Vidrieras de lujo a dos cuadras de los Campos Elíseos",
+      "description": "La avenida de las grandes casas de moda, con la tienda insignia de Dior en el número 30. Para mirar vidrieras.",
+      "category": "compras",
+      "zone": "champs",
+      "lat": 48.8664,
+      "lng": 2.3045,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "lujo"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Avenue_Montaigne"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "De pasada si van a los Campos Elíseos; entrar solo si a alguien le interesa."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "galerie-dior",
+      "city": "paris",
+      "name": "La Galerie Dior",
+      "emoji": "👗",
+      "tagline": "El museo de Dior: vestidos, bocetos y perfumes",
+      "description": "El museo de la casa Dior. €14, con turno obligatorio. Cierra los martes.",
+      "category": "museo",
+      "zone": "champs",
+      "lat": 48.8668,
+      "lng": 2.304,
+      "stops": [],
+      "price": {
+        "amount": 14,
+        "currency": "EUR",
+        "label": "€14"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [
+        "tue"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": true,
+        "note": "Turno obligatorio online.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "reserva",
+        "lujo",
+        "lluvia-ok"
+      ],
+      "link": "https://www.galeriedior.com/",
+      "image": {
+        "wiki": "Avenue_Montaigne"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Muy lindo si les gusta la moda; si no, no vale la pena."
+        }
+      },
+      "checked": true
+    },
+    {
+      "id": "orangerie",
+      "city": "paris",
+      "name": "Museo de l'Orangerie",
+      "emoji": "🪷",
+      "tagline": "Los Nenúfares de Monet en salas ovaladas",
+      "description": "Museo chico en las Tuileries con los Nenúfares gigantes de Monet. Se ve en una hora y media. Cierra los martes.",
+      "category": "museo",
+      "zone": "louvre",
+      "lat": 48.8638,
+      "lng": 2.3227,
+      "stops": [],
+      "price": {
+        "amount": 12.5,
+        "currency": "EUR",
+        "label": "€12,50"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [
+        "tue"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": "Conviene sacar turno online.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok"
+      ],
+      "link": "https://www.musee-orangerie.fr/",
+      "image": {
+        "wiki": "Musée_de_l'Orangerie"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Si hacen Louvre y Orsay, quizás es demasiado museo."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "catacumbas",
+      "city": "paris",
+      "name": "Catacumbas de París",
+      "emoji": "💀",
+      "tagline": "Túneles con los huesos de seis millones de personas",
+      "description": "Recorrido subterráneo entre paredes de calaveras. Se agota: hay que reservar. Cierra los lunes.",
+      "category": "experiencia",
+      "zone": "sur",
+      "lat": 48.8338,
+      "lng": 2.3324,
+      "stops": [],
+      "price": {
+        "amount": 29,
+        "currency": "EUR",
+        "label": "€29"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:45",
+          "20:30"
+        ]
+      },
+      "closed_days": [
+        "mon"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": true,
+        "note": "Reservar online con anticipación: se agota.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "reserva",
+        "lluvia-ok"
+      ],
+      "link": "https://www.catacombes.paris.fr/",
+      "image": {
+        "wiki": "Catacombs_of_Paris"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Distinto a todo lo demás; reservar apenas se pueda."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "panteon",
+      "city": "paris",
+      "name": "Panteón",
+      "emoji": "🏛️",
+      "tagline": "Victor Hugo, Marie Curie y el péndulo de Foucault",
+      "description": "Templo neoclásico con la cripta de los grandes de Francia y el péndulo de Foucault. Al lado del Jardín de Luxemburgo.",
+      "category": "monumento",
+      "zone": "rive-gauche",
+      "lat": 48.8462,
+      "lng": 2.3464,
+      "stops": [],
+      "price": {
+        "amount": 13,
+        "currency": "EUR",
+        "label": "€13"
+      },
+      "duration": {
+        "minutes": 75,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok",
+        "historia"
+      ],
+      "link": "https://www.paris-pantheon.fr/",
+      "image": {
+        "wiki": "Panthéon"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Interesante pero no imprescindible; combina con Luxemburgo."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "pere-lachaise",
+      "city": "paris",
+      "name": "Cementerio Père-Lachaise",
+      "emoji": "🪦",
+      "tagline": "Las tumbas de Jim Morrison, Oscar Wilde y Chopin",
+      "description": "Cementerio enorme y arbolado, con tumbas famosas. Gratis y a 15 minutos a pie del alojamiento.",
+      "category": "experiencia",
+      "zone": "este",
+      "lat": 48.8614,
+      "lng": 2.3933,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "08:00",
+          "17:30"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Père_Lachaise_Cemetery"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Lo tienen al lado del alojamiento; buen plan de mañana."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "mont-saint-michel",
+      "city": "paris",
+      "name": "Monte Saint-Michel",
+      "emoji": "🏰",
+      "tagline": "La abadía en una isla, excursión de día entero",
+      "description": "Abadía medieval sobre un islote en Normandía. Son unas 4 horas de ida: un día entero. Costo a cotizar (tour, o tren más bus).",
+      "category": "excursion",
+      "zone": "mont-saint-michel",
+      "lat": 48.6361,
+      "lng": -1.5115,
+      "stops": [],
+      "price": {
+        "amount": null,
+        "currency": "EUR",
+        "label": "Día entero, a cotizar"
+      },
+      "duration": {
+        "minutes": 720,
+        "class": "dia"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": "Unas 4 h de ida.",
+      "warnings": [],
+      "tags": [
+        "exterior",
+        "historia"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Mont-Saint-Michel"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "no",
+          "note": "Hermoso, pero con 3 días y medio en París no entra."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "normandia",
+      "city": "paris",
+      "name": "Normandía: playas del Desembarco",
+      "emoji": "🎖️",
+      "tagline": "Las playas del Día D, excursión de día entero",
+      "description": "Excursión de día entero a las playas del Desembarco y el cementerio americano. Unas 3 horas de ida.",
+      "category": "excursion",
+      "zone": "normandia",
+      "lat": 49.3696,
+      "lng": -0.8811,
+      "stops": [],
+      "price": {
+        "amount": null,
+        "currency": "EUR",
+        "label": "Día entero, a cotizar"
+      },
+      "duration": {
+        "minutes": 720,
+        "class": "dia"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": "Unas 3 h de ida.",
+      "warnings": [],
+      "tags": [
+        "exterior",
+        "historia"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Omaha_Beach"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "no",
+          "note": "Mismo problema que el Monte: no entra."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "free-walking-tour-paris",
+      "city": "paris",
+      "name": "Free walking tour",
+      "emoji": "🚶",
+      "tagline": "Recorrido guiado a la gorra",
+      "description": "Tour a pie con guía; se paga con propina y suele haber en español. Sirve para arrancar el día de llegada.",
+      "category": "experiencia",
+      "zone": "cite",
+      "lat": 48.8534,
+      "lng": 2.3434,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Propina (≈ €10 sugerido)"
+      },
+      "duration": {
+        "minutes": 150,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Pont_Neuf"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Bueno para el martes de llegada, con el Louvre cerrado."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "le-caveau",
+      "city": "paris",
+      "name": "Le Caveau de la Huchette",
+      "emoji": "🎷",
+      "tagline": "Sótano de jazz y swing",
+      "description": "Club de jazz en una cava medieval del Barrio Latino, donde la gente baila swing. Abre a la noche.",
+      "category": "noche",
+      "zone": "cite",
+      "lat": 48.8528,
+      "lng": 2.3462,
+      "stops": [],
+      "price": {
+        "amount": 15,
+        "currency": "EUR",
+        "label": "≈ €15 (verificar)"
+      },
+      "duration": {
+        "minutes": 120,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "noche",
+      "hours": {
+        "default": [
+          "21:00",
+          "02:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "noche",
+        "lluvia-ok"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Caveau_de_la_Huchette",
+        "file": "Caveau de la Huchette, 5 rue de la Huchette, Paris 5e.jpg"
+      },
+      "hidden": {
+        "ari_rating": "si",
+        "ari_note": "Ari puso 'Le Caveau': asumimos que es el Caveau de la Huchette (confirmar)",
+        "claude_take": {
+          "verdict": "si",
+          "note": "Gran plan nocturno, distinto a todo lo demás."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "opera-garnier",
+      "city": "paris",
+      "name": "Ópera Garnier",
+      "emoji": "🎭",
+      "tagline": "El interior más impresionante de París",
+      "description": "Escalera de mármol, foyer dorado y el techo de Chagall. €25 para no europeos (€20 de 13 a 25 años). A veces cierran la sala por ensayos.",
+      "category": "monumento",
+      "zone": "opera",
+      "lat": 48.872,
+      "lng": 2.3316,
+      "stops": [],
+      "price": {
+        "amount": 20,
+        "currency": "EUR",
+        "label": "€20 (13 a 25 años) / €25"
+      },
+      "duration": {
+        "minutes": 75,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "17:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": "Conviene sacar la entrada online.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok"
+      ],
+      "link": "https://www.operadeparis.fr/visites/palais-garnier",
+      "image": {
+        "wiki": "Palais_Garnier"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "De lo mejor de la lista de Juli."
+        }
+      },
+      "checked": true,
+      "variants": [
+        {
+          "id": "afuera",
+          "label": "De afuera",
+          "price": {
+            "amount": 0,
+            "currency": "EUR",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 15,
+            "class": "rapida"
+          },
+          "outdoor": true
+        },
+        {
+          "id": "entrar",
+          "label": "Entrar",
+          "price": {
+            "amount": 20,
+            "currency": "EUR",
+            "label": "€20 (13 a 25 años)"
+          },
+          "duration": {
+            "minutes": 75,
+            "class": "corta"
+          }
+        }
+      ]
+    },
+    {
+      "id": "galeries-lafayette",
+      "city": "paris",
+      "name": "Galeries Lafayette",
+      "emoji": "🛍️",
+      "tagline": "Cúpula de vidrio y terraza gratis con vista",
+      "description": "La tienda con la cúpula art nouveau y una terraza gratis con vista a la Ópera y la Torre. Del 6/1 al 2/2 hay rebajas. Línea 3 directa desde el alojamiento.",
+      "category": "compras",
+      "zone": "opera",
+      "lat": 48.8738,
+      "lng": 2.332,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 60,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "20:30"
+        ],
+        "sun": [
+          "11:00",
+          "20:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "vista",
+        "compras",
+        "lluvia-ok"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Galeries_Lafayette"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "La cúpula y la terraza no cuestan nada."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "bnf-salle-ovale",
+      "city": "paris",
+      "name": "Biblioteca Nacional: Salle Ovale",
+      "emoji": "📚",
+      "tagline": "Sala de lectura ovalada, gratis y poco conocida",
+      "description": "Sala de lectura del siglo XIX con techo de vidrio, en la sede Richelieu, al lado del Palais Royal. Gratis. Cierra los lunes; el martes abre hasta las 20.",
+      "category": "museo",
+      "zone": "louvre",
+      "lat": 48.8675,
+      "lng": 2.3388,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ],
+        "tue": [
+          "10:00",
+          "20:00"
+        ]
+      },
+      "closed_days": [
+        "mon"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "lluvia-ok"
+      ],
+      "link": "https://www.bnf.fr/fr/la-salle-ovale",
+      "image": {
+        "wiki": "Bibliothèque_nationale_de_France"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Joya escondida; les salva el martes con el Louvre cerrado."
+        }
+      },
+      "checked": true
+    },
+    {
+      "id": "palais-royal",
+      "city": "paris",
+      "name": "Palais Royal",
+      "emoji": "🏛️",
+      "tagline": "Patio de columnas a rayas y jardín",
+      "description": "Patio con las columnas blancas y negras de Buren y un jardín tranquilo, a 2 minutos del Louvre. Gratis.",
+      "category": "paseo",
+      "zone": "louvre",
+      "lat": 48.8638,
+      "lng": 2.337,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 30,
+        "class": "rapida"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "fotos",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Palais-Royal"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Gratis, 20 minutos y pegado al Louvre."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "tuileries",
+      "city": "paris",
+      "name": "Jardín de las Tuileries",
+      "emoji": "🌳",
+      "tagline": "El jardín entre el Louvre y la Concorde",
+      "description": "Jardín clásico que une el Louvre con la Place de la Concorde. Desde el Pont Royal se cruza al Orsay.",
+      "category": "parque",
+      "zone": "louvre",
+      "lat": 48.8635,
+      "lng": 2.3275,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": true,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Tuileries_Garden"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Es el camino natural entre el Louvre y la Concorde."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "vendome-ritz",
+      "city": "paris",
+      "name": "Place Vendôme y el Ritz",
+      "emoji": "💍",
+      "tagline": "La plaza de las joyerías y el hotel más famoso",
+      "description": "Plaza con la columna de bronce, joyerías de lujo y el Ritz. Tomar algo en el Ritz es carísimo; Le Comptoir (rue Cambon) vende su pastelería a un precio razonable.",
+      "category": "paseo",
+      "zone": "louvre",
+      "lat": 48.8675,
+      "lng": 2.3294,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 30,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "lujo",
+        "fotos"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Place_Vendôme"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "De pasada, a 5 minutos de las Tuileries."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "hotel-de-la-marine",
+      "city": "paris",
+      "name": "Hôtel de la Marine",
+      "emoji": "🏛️",
+      "tagline": "Salones del siglo XVIII sobre la Concorde",
+      "description": "Antiguo depósito de muebles reales, con salones restaurados y una loggia con vista a la Concorde.",
+      "category": "museo",
+      "zone": "louvre",
+      "lat": 48.8661,
+      "lng": 2.3226,
+      "stops": [],
+      "price": {
+        "amount": 17,
+        "currency": "EUR",
+        "label": "≈ €17 (verificar)"
+      },
+      "duration": {
+        "minutes": 75,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Hôtel_de_la_Marine"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Lindo, pero antes iría a la Ópera Garnier."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "invalides",
+      "city": "paris",
+      "name": "Los Inválidos y la tumba de Napoleón",
+      "emoji": "⚔️",
+      "tagline": "Cúpula dorada, Napoleón y museo militar",
+      "description": "Complejo con la tumba de Napoleón bajo la cúpula dorada y el Museo del Ejército. Por fuera se ve gratis.",
+      "category": "museo",
+      "zone": "eiffel",
+      "lat": 48.8561,
+      "lng": 2.3126,
+      "stops": [],
+      "price": {
+        "amount": 17,
+        "currency": "EUR",
+        "label": "≈ €17 (verificar)"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok",
+        "historia"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Les_Invalides"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "depende",
+          "note": "Si no les interesa la historia militar, verlo de afuera alcanza."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "afuera",
+          "label": "De afuera (la cúpula dorada)",
+          "price": {
+            "amount": 0,
+            "currency": "EUR",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 20,
+            "class": "rapida"
+          },
+          "outdoor": true
+        },
+        {
+          "id": "entrar",
+          "label": "Entrar a la tumba y al museo",
+          "price": {
+            "amount": 17,
+            "currency": "EUR",
+            "label": "≈ €17"
+          },
+          "duration": {
+            "minutes": 90,
+            "class": "corta"
+          }
+        }
+      ]
+    },
+    {
+      "id": "parc-monceau",
+      "city": "paris",
+      "name": "Parc Monceau",
+      "emoji": "🍃",
+      "tagline": "Parque elegante rodeado de mansiones",
+      "description": "Parque de estilo inglés, a unos 20 minutos a pie del Arco. En enero está pelado.",
+      "category": "parque",
+      "zone": "champs",
+      "lat": 48.8797,
+      "lng": 2.3091,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Parc_Monceau"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "no",
+          "note": "Solo si sobra tiempo."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "paseo-sena",
+      "city": "paris",
+      "name": "Paseo por el Sena",
+      "emoji": "🌉",
+      "tagline": "La costanera entre Notre-Dame y el Louvre",
+      "description": "Los puestos de libros, el Pont Neuf, el Pont des Arts y la vista de la Île de la Cité. Mejor al atardecer.",
+      "category": "paseo",
+      "zone": "cite",
+      "lat": 48.8566,
+      "lng": 2.3412,
+      "stops": [
+        {
+          "name": "Notre-Dame",
+          "lat": 48.853,
+          "lng": 2.3499
+        },
+        {
+          "name": "Pont Neuf",
+          "lat": 48.8566,
+          "lng": 2.3412
+        },
+        {
+          "name": "Pont des Arts",
+          "lat": 48.8583,
+          "lng": 2.3375
+        }
+      ],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 60,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "atardecer",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "fotos",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Pont_Neuf",
+        "gallery_wiki": [
+          "Pont_Neuf",
+          "Pont_des_Arts",
+          "Bouquiniste"
+        ]
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Gratis y muy París; al atardecer (17:20)."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "crucero-sena",
+      "city": "paris",
+      "name": "Crucero por el Sena de noche",
+      "emoji": "🚢",
+      "tagline": "Una hora por el río con todo iluminado",
+      "description": "Paseo de 1 hora en barco, ideal de noche. El común ronda €20 (verificar); con cena va de €59 a más de €114.",
+      "category": "experiencia",
+      "zone": "eiffel",
+      "lat": 48.8637,
+      "lng": 2.3048,
+      "stops": [],
+      "price": {
+        "amount": 20,
+        "currency": "EUR",
+        "label": "≈ €20 (con cena desde €59)"
+      },
+      "duration": {
+        "minutes": 75,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "noche",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": null,
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "noche",
+        "vista"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Bateaux_Mouches"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "El común de noche sí; el de cena no lo vale."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "comun",
+          "label": "Crucero común",
+          "price": {
+            "amount": 20,
+            "currency": "EUR",
+            "label": "≈ €20"
+          },
+          "duration": {
+            "minutes": 75,
+            "class": "corta"
+          }
+        },
+        {
+          "id": "cena",
+          "label": "Crucero con cena",
+          "price": {
+            "amount": 59,
+            "currency": "EUR",
+            "label": "Desde €59"
+          },
+          "duration": {
+            "minutes": 150,
+            "class": "corta"
+          }
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "name": "Centre Pompidou",
+      "city": "paris",
+      "reason": "Cerrado por obras hasta 2030."
+    },
+    {
+      "name": "Museo Yves Saint Laurent",
+      "city": "paris",
+      "reason": "Cerrado por renovación hasta el otoño europeo de 2027."
+    },
+    {
+      "name": "Rue des Bulles",
+      "city": "paris",
+      "reason": "Instalación navideña que dura solo diciembre."
+    },
+    {
+      "name": "Generator Hostel",
+      "city": "paris",
+      "reason": "Es un hostel, no una actividad."
+    },
+    {
+      "name": "The Lookout (8 Bishopsgate)",
+      "city": "londres",
+      "reason": "Casi igual al Horizon 22, que está enfrente; quedó mencionado en esa carta."
+    },
+    {
+      "name": "Girafe (restaurante)",
+      "city": "paris",
+      "reason": "Comida: fuera de esta etapa."
+    },
+    {
+      "name": "Ladurée (macarons)",
+      "city": "paris",
+      "reason": "Comida: fuera de esta etapa."
+    },
+    {
+      "name": "La Pistacherie",
+      "city": "paris",
+      "reason": "Comida: fuera de esta etapa."
+    },
+    {
+      "name": "Starbucks de Boulevard des Capucines",
+      "city": "paris",
+      "reason": "Comida: fuera de esta etapa."
+    },
+    {
+      "name": "Whole Foods, Planet Organic y farmers markets",
+      "city": "londres",
+      "reason": "Comida: fuera de esta etapa."
+    },
+    {
+      "name": "'Museo del lub'",
+      "city": "paris",
+      "reason": "No se pudo descifrar; preguntarle a Juli."
+    },
+    {
+      "name": "'Chelsa londres montesa'",
+      "city": "londres",
+      "reason": "No se pudo descifrar; quedó Chelsea como carta."
+    }
+  ]
+}

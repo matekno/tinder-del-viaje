@@ -1,0 +1,103 @@
+"use client";
+
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+const MEMBER_KEY = "viaje:member";
+const ADMIN_KEY = "viaje:admin";
+
+function subscribe(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("viaje:member", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("viaje:member", callback);
+  };
+}
+
+// undefined = todavía no sabemos (render del servidor), null = no eligió
+export function useMember(): string | null | undefined {
+  return useSyncExternalStore(
+    subscribe,
+    () => localStorage.getItem(MEMBER_KEY),
+    () => undefined,
+  );
+}
+
+export function setMember(name: string | null) {
+  if (name) {
+    localStorage.setItem(MEMBER_KEY, name);
+    document.cookie = `member=${encodeURIComponent(name)}; path=/; max-age=31536000; samesite=lax`;
+  } else {
+    localStorage.removeItem(MEMBER_KEY);
+    document.cookie = "member=; path=/; max-age=0";
+  }
+  window.dispatchEvent(new Event("viaje:member"));
+}
+
+export function getAdminKey() {
+  return localStorage.getItem(ADMIN_KEY);
+}
+
+export function setAdminKey(key: string | null) {
+  if (key) localStorage.setItem(ADMIN_KEY, key);
+  else localStorage.removeItem(ADMIN_KEY);
+}
+
+export async function getJSON<T>(url: string): Promise<T> {
+  const res = await fetch(url, { cache: "no-store" });
+  const data = await res.json();
+  if (!res.ok) throw Object.assign(new Error(data.error || "Error"), { status: res.status });
+  return data as T;
+}
+
+export async function sendJSON<T>(url: string, method: string, payload: unknown, admin = false): Promise<T> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (admin) headers["x-admin-key"] = getAdminKey() || "";
+  const res = await fetch(url, { method, headers, body: JSON.stringify(payload) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error || "Error"), { status: res.status });
+  return data as T;
+}
+
+// Pide la clave de admin la primera vez y la guarda.
+export async function ensureAdmin(): Promise<boolean> {
+  let key = getAdminKey();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (!key) key = window.prompt("Clave de admin") || "";
+    if (!key) return false;
+    const res = await fetch("/api/admin/check", { method: "POST", headers: { "x-admin-key": key } });
+    if (res.ok) {
+      setAdminKey(key);
+      return true;
+    }
+    const data = await res.json().catch(() => ({}));
+    alert(data.error || "Clave incorrecta");
+    setAdminKey(null);
+    key = null;
+  }
+  return false;
+}
+
+export function usePolling<T>(url: string | null, ms: number) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<(Error & { status?: number }) | null>(null);
+  useEffect(() => {
+    if (!url) return;
+    let alive = true;
+    const tick = () =>
+      getJSON<T>(url)
+        .then((d) => {
+          if (!alive) return;
+          setData(d);
+          setError(null);
+        })
+        .catch((e) => alive && setError(e));
+    tick();
+    const id = ms > 0 ? setInterval(tick, ms) : null;
+    return () => {
+      alive = false;
+      if (id) clearInterval(id);
+    };
+  }, [url, ms]);
+  return { data, error, setData };
+}

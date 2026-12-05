@@ -1,0 +1,130 @@
+export type CityId = "londres" | "paris";
+export type VoteValue = "no" | "igual" | "si" | "imperdible";
+export type DecisionStatus = "va" | "quizas" | "nofue";
+export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+
+export type Price = { amount: number | null; currency: string; label: string };
+export type Duration = { minutes: number; class: "rapida" | "corta" | "media" | "dia" };
+export type Hours = { default: [string, string] } & Partial<Record<Weekday, [string, string]>>;
+
+export type Variant = {
+  id: string;
+  label: string;
+  price: Price;
+  duration: Duration;
+  note?: string;
+  outdoor?: boolean;
+  closed_days?: Weekday[];
+  only_days?: Weekday[];
+  time_pref?: string;
+  covered_by?: string;
+};
+
+export type Hidden = {
+  ari_rating: string | null;
+  ari_note: string | null;
+  claude_take: { verdict: string; note: string } | null;
+};
+
+export type Card = {
+  id: string;
+  city: CityId;
+  name: string;
+  emoji: string;
+  tagline: string;
+  description: string;
+  category: string;
+  zone: string;
+  lat: number;
+  lng: number;
+  stops: { name: string; lat: number; lng: number }[];
+  price: Price;
+  duration: Duration;
+  outdoor: boolean;
+  time_pref: string;
+  hours: Hours | null;
+  closed_days: Weekday[];
+  only_days: Weekday[];
+  preferred_days: Weekday[];
+  slots: { days: Weekday[]; start: string }[];
+  booking: { required: boolean; note: string | null; hint: string | null } | null;
+  flexible_location: boolean;
+  travel_note: string | null;
+  warnings: string[];
+  tags: string[];
+  link: string | null;
+  image: { wiki: string | null; url?: string | null; gallery?: string[] };
+  variants?: Variant[];
+  hidden?: Hidden;
+  checked: boolean;
+};
+
+export type CityDay = { date: string; weekday: Weekday; kind: string; hours: number; note?: string };
+
+export type City = {
+  id: CityId;
+  name: string;
+  currency: string;
+  base: { label: string; address: string; lat: number; lng: number; note?: string };
+  sunrise: string;
+  sunset: string;
+  days: CityDay[];
+};
+
+export type Trip = {
+  name: string;
+  members: string[];
+  settings: {
+    must_limit_per_city: number;
+    match_min_likes: number;
+    vote_values: Record<VoteValue, number>;
+    day_start: string;
+    day_end: string;
+  };
+  cities: City[];
+  zones: Record<CityId, Record<string, string>>;
+};
+
+export type Station = { id: string; name: string; lat: number; lng: number; lines: string[]; zones: string[] };
+export type Line = { name: string; color: string; dark?: boolean };
+export type Transport = {
+  lines: Record<CityId, Record<string, Line>>;
+  stations: Record<CityId, Station[]>;
+  access: Record<CityId, Record<string, string>>;
+};
+
+export type MyVote = { value: VoteValue; variant: string | null };
+
+export type Category = "total" | "match" | "subgrupo" | "capricho" | "descartada";
+
+export type CardResult = {
+  card: Card;
+  counts: Record<VoteValue, number>;
+  likes: number;
+  score: number;
+  musts: string[];
+  likers: string[];
+  noVotes: number;
+  variants: { id: string; label: string; count: number; names: string[] }[];
+  topVariant: string | null;
+  category: Category;
+};
+
+export type Results = {
+  city: CityId;
+  cityName: string;
+  currency: string;
+  totalVotes: number;
+  likePct: number;
+  cards: CardResult[];
+  matches: CardResult[];
+  ranking: CardResult[];
+  subgrupos: CardResult[];
+  caprichos: CardResult[];
+  cementerio: CardResult[];
+  numbers: { cost: number; matchMinutes: number; availableHours: number; matches: number };
+  affinity: { pairs: { a: string; b: string; sim: number }[]; best: { a: string; b: string; sim: number } | null; worst: { a: string; b: string; sim: number } | null };
+  ari: { nonMatches: CardResult[]; sisDescartadas: CardResult[]; claude: { name: string; verdict: string; note: string }[] };
+};
+
+export type Decision = { status: DecisionStatus; variant: string | null };

@@ -1,0 +1,1194 @@
+{
+  "lines": {
+    "londres": {
+      "central": {
+        "name": "Central",
+        "color": "#DC241F"
+      },
+      "circle": {
+        "name": "Circle",
+        "color": "#FFD329",
+        "dark": true
+      },
+      "district": {
+        "name": "District",
+        "color": "#007D32"
+      },
+      "jubilee": {
+        "name": "Jubilee",
+        "color": "#A1A5A7",
+        "dark": true
+      },
+      "northern": {
+        "name": "Northern",
+        "color": "#1A1A1A"
+      },
+      "piccadilly": {
+        "name": "Piccadilly",
+        "color": "#0019A8"
+      },
+      "bakerloo": {
+        "name": "Bakerloo",
+        "color": "#B26300"
+      },
+      "victoria": {
+        "name": "Victoria",
+        "color": "#039BE5"
+      },
+      "hammersmith": {
+        "name": "Hammersmith & City",
+        "color": "#F3A9BB",
+        "dark": true
+      },
+      "elizabeth": {
+        "name": "Elizabeth",
+        "color": "#6950A1"
+      },
+      "dlr": {
+        "name": "DLR",
+        "color": "#00AFAD"
+      },
+      "overground": {
+        "name": "Overground",
+        "color": "#EE7C0E"
+      },
+      "tren": {
+        "name": "Tren",
+        "color": "#4B5563"
+      },
+      "barco": {
+        "name": "Uber Boat",
+        "color": "#1F6FB2"
+      }
+    },
+    "paris": {
+      "m1": {
+        "name": "1",
+        "color": "#FFCD00",
+        "dark": true
+      },
+      "m2": {
+        "name": "2",
+        "color": "#003CA6"
+      },
+      "m3": {
+        "name": "3",
+        "color": "#837902"
+      },
+      "m4": {
+        "name": "4",
+        "color": "#CF009E"
+      },
+      "m5": {
+        "name": "5",
+        "color": "#FF7E2E"
+      },
+      "m6": {
+        "name": "6",
+        "color": "#6ECA97",
+        "dark": true
+      },
+      "m7": {
+        "name": "7",
+        "color": "#FA9ABA",
+        "dark": true
+      },
+      "m8": {
+        "name": "8",
+        "color": "#E19BDF",
+        "dark": true
+      },
+      "m9": {
+        "name": "9",
+        "color": "#B6BD00",
+        "dark": true
+      },
+      "m10": {
+        "name": "10",
+        "color": "#C9910D"
+      },
+      "m11": {
+        "name": "11",
+        "color": "#704B1C"
+      },
+      "m12": {
+        "name": "12",
+        "color": "#007852"
+      },
+      "m14": {
+        "name": "14",
+        "color": "#62259D"
+      },
+      "rerA": {
+        "name": "RER A",
+        "color": "#E3051C"
+      },
+      "rerB": {
+        "name": "RER B",
+        "color": "#5291CE"
+      },
+      "rerC": {
+        "name": "RER C",
+        "color": "#F5A800",
+        "dark": true
+      },
+      "tren": {
+        "name": "Tren",
+        "color": "#4B5563"
+      }
+    }
+  },
+  "stations": {
+    "londres": [
+      {
+        "id": "queensway",
+        "name": "Queensway",
+        "wiki": "Queensway_tube_station",
+        "lat": 51.5104,
+        "lng": -0.1872,
+        "lines": [
+          "central"
+        ],
+        "zones": [
+          "base"
+        ]
+      },
+      {
+        "id": "bayswater",
+        "name": "Bayswater",
+        "wiki": "Bayswater_tube_station",
+        "lat": 51.512,
+        "lng": -0.188,
+        "lines": [
+          "circle",
+          "district"
+        ],
+        "zones": [
+          "base"
+        ]
+      },
+      {
+        "id": "paddington",
+        "name": "Paddington",
+        "wiki": "London_Paddington_station",
+        "lat": 51.5173,
+        "lng": -0.1774,
+        "lines": [
+          "elizabeth",
+          "bakerloo",
+          "circle",
+          "district",
+          "hammersmith",
+          "tren"
+        ],
+        "zones": [
+          "base",
+          "windsor",
+          "oxford",
+          "stonehenge"
+        ]
+      },
+      {
+        "id": "westminster",
+        "name": "Westminster",
+        "wiki": "Westminster_tube_station",
+        "lat": 51.501,
+        "lng": -0.125,
+        "lines": [
+          "jubilee",
+          "district",
+          "circle"
+        ],
+        "zones": [
+          "westminster"
+        ]
+      },
+      {
+        "id": "st-jamess-park",
+        "name": "St James's Park",
+        "wiki": "St_James's_Park_tube_station",
+        "lat": 51.4994,
+        "lng": -0.1344,
+        "lines": [
+          "district",
+          "circle"
+        ],
+        "zones": [
+          "westminster"
+        ]
+      },
+      {
+        "id": "green-park",
+        "name": "Green Park",
+        "wiki": "Green_Park_tube_station",
+        "lat": 51.5067,
+        "lng": -0.1428,
+        "lines": [
+          "jubilee",
+          "piccadilly",
+          "victoria"
+        ],
+        "zones": [
+          "westminster"
+        ]
+      },
+      {
+        "id": "westminster-pier",
+        "name": "Westminster Pier",
+        "wiki": "Westminster_Millennium_Pier",
+        "lat": 51.5019,
+        "lng": -0.1232,
+        "lines": [
+          "barco"
+        ],
+        "zones": [
+          "westminster"
+        ]
+      },
+      {
+        "id": "bond-street",
+        "name": "Bond Street",
+        "wiki": "Bond_Street_station",
+        "lat": 51.514,
+        "lng": -0.15,
+        "lines": [
+          "central",
+          "jubilee",
+          "elizabeth"
+        ],
+        "zones": [
+          "west-end"
+        ]
+      },
+      {
+        "id": "oxford-circus",
+        "name": "Oxford Circus",
+        "wiki": "Oxford_Circus_tube_station",
+        "lat": 51.5152,
+        "lng": -0.1416,
+        "lines": [
+          "central",
+          "victoria",
+          "bakerloo"
+        ],
+        "zones": [
+          "west-end"
+        ]
+      },
+      {
+        "id": "piccadilly-circus",
+        "name": "Piccadilly Circus",
+        "wiki": "Piccadilly_Circus_tube_station",
+        "lat": 51.5101,
+        "lng": -0.134,
+        "lines": [
+          "bakerloo",
+          "piccadilly"
+        ],
+        "zones": [
+          "west-end"
+        ]
+      },
+      {
+        "id": "leicester-square",
+        "name": "Leicester Square",
+        "wiki": "Leicester_Square_tube_station",
+        "lat": 51.5114,
+        "lng": -0.1281,
+        "lines": [
+          "northern",
+          "piccadilly"
+        ],
+        "zones": [
+          "west-end"
+        ]
+      },
+      {
+        "id": "charing-cross",
+        "name": "Charing Cross",
+        "wiki": "Charing_Cross_tube_station",
+        "lat": 51.5081,
+        "lng": -0.1247,
+        "lines": [
+          "northern",
+          "bakerloo"
+        ],
+        "zones": [
+          "west-end"
+        ]
+      },
+      {
+        "id": "tottenham-court-road",
+        "name": "Tottenham Court Road",
+        "wiki": "Tottenham_Court_Road_station",
+        "lat": 51.5162,
+        "lng": -0.1309,
+        "lines": [
+          "central",
+          "northern",
+          "elizabeth"
+        ],
+        "zones": [
+          "west-end",
+          "bloomsbury"
+        ]
+      },
+      {
+        "id": "holborn",
+        "name": "Holborn",
+        "wiki": "Holborn_tube_station",
+        "lat": 51.5174,
+        "lng": -0.1201,
+        "lines": [
+          "central",
+          "piccadilly"
+        ],
+        "zones": [
+          "bloomsbury"
+        ]
+      },
+      {
+        "id": "russell-square",
+        "name": "Russell Square",
+        "wiki": "Russell_Square_tube_station",
+        "lat": 51.5231,
+        "lng": -0.1244,
+        "lines": [
+          "piccadilly"
+        ],
+        "zones": [
+          "bloomsbury"
+        ]
+      },
+      {
+        "id": "st-pauls",
+        "name": "St Paul's",
+        "wiki": "St_Paul's_tube_station",
+        "lat": 51.5148,
+        "lng": -0.0975,
+        "lines": [
+          "central"
+        ],
+        "zones": [
+          "city"
+        ]
+      },
+      {
+        "id": "bank",
+        "name": "Bank",
+        "wiki": "Bank_and_Monument_stations",
+        "lat": 51.513,
+        "lng": -0.088,
+        "lines": [
+          "central",
+          "northern",
+          "dlr"
+        ],
+        "zones": [
+          "city"
+        ]
+      },
+      {
+        "id": "tower-hill",
+        "name": "Tower Hill",
+        "wiki": "Tower_Hill_tube_station",
+        "lat": 51.5099,
+        "lng": -0.0765,
+        "lines": [
+          "district",
+          "circle"
+        ],
+        "zones": [
+          "city"
+        ]
+      },
+      {
+        "id": "london-bridge",
+        "name": "London Bridge",
+        "wiki": "London_Bridge_station",
+        "lat": 51.5044,
+        "lng": -0.0857,
+        "lines": [
+          "jubilee",
+          "northern",
+          "tren"
+        ],
+        "zones": [
+          "southbank"
+        ]
+      },
+      {
+        "id": "southwark",
+        "name": "Southwark",
+        "wiki": "Southwark_tube_station",
+        "lat": 51.5039,
+        "lng": -0.105,
+        "lines": [
+          "jubilee"
+        ],
+        "zones": [
+          "southbank"
+        ]
+      },
+      {
+        "id": "south-kensington",
+        "name": "South Kensington",
+        "wiki": "South_Kensington_tube_station",
+        "lat": 51.4941,
+        "lng": -0.1738,
+        "lines": [
+          "district",
+          "circle",
+          "piccadilly"
+        ],
+        "zones": [
+          "kensington"
+        ]
+      },
+      {
+        "id": "knightsbridge",
+        "name": "Knightsbridge",
+        "wiki": "Knightsbridge_tube_station",
+        "lat": 51.5017,
+        "lng": -0.1608,
+        "lines": [
+          "piccadilly"
+        ],
+        "zones": [
+          "kensington"
+        ]
+      },
+      {
+        "id": "lancaster-gate",
+        "name": "Lancaster Gate",
+        "wiki": "Lancaster_Gate_tube_station",
+        "lat": 51.5118,
+        "lng": -0.1755,
+        "lines": [
+          "central"
+        ],
+        "zones": [
+          "kensington"
+        ]
+      },
+      {
+        "id": "high-street-kensington",
+        "name": "High Street Kensington",
+        "wiki": "High_Street_Kensington_tube_station",
+        "lat": 51.5008,
+        "lng": -0.1925,
+        "lines": [
+          "district",
+          "circle"
+        ],
+        "zones": [
+          "kensington"
+        ]
+      },
+      {
+        "id": "notting-hill-gate",
+        "name": "Notting Hill Gate",
+        "wiki": "Notting_Hill_Gate_tube_station",
+        "lat": 51.509,
+        "lng": -0.197,
+        "lines": [
+          "central",
+          "district",
+          "circle"
+        ],
+        "zones": [
+          "notting-hill"
+        ]
+      },
+      {
+        "id": "ladbroke-grove",
+        "name": "Ladbroke Grove",
+        "wiki": "Ladbroke_Grove_tube_station",
+        "lat": 51.5172,
+        "lng": -0.2106,
+        "lines": [
+          "hammersmith",
+          "circle"
+        ],
+        "zones": [
+          "notting-hill"
+        ]
+      },
+      {
+        "id": "sloane-square",
+        "name": "Sloane Square",
+        "wiki": "Sloane_Square_tube_station",
+        "lat": 51.4925,
+        "lng": -0.1566,
+        "lines": [
+          "district",
+          "circle"
+        ],
+        "zones": [
+          "chelsea"
+        ]
+      },
+      {
+        "id": "camden-town",
+        "name": "Camden Town",
+        "wiki": "Camden_Town_tube_station",
+        "lat": 51.5394,
+        "lng": -0.1427,
+        "lines": [
+          "northern"
+        ],
+        "zones": [
+          "norte"
+        ]
+      },
+      {
+        "id": "chalk-farm",
+        "name": "Chalk Farm",
+        "wiki": "Chalk_Farm_tube_station",
+        "lat": 51.5442,
+        "lng": -0.1533,
+        "lines": [
+          "northern"
+        ],
+        "zones": [
+          "norte"
+        ]
+      },
+      {
+        "id": "hampstead",
+        "name": "Hampstead",
+        "wiki": "Hampstead_tube_station",
+        "lat": 51.5569,
+        "lng": -0.1783,
+        "lines": [
+          "northern"
+        ],
+        "zones": [
+          "norte"
+        ]
+      },
+      {
+        "id": "st-johns-wood",
+        "name": "St John's Wood",
+        "wiki": "St_John's_Wood_tube_station",
+        "lat": 51.5347,
+        "lng": -0.1742,
+        "lines": [
+          "jubilee"
+        ],
+        "zones": [
+          "norte"
+        ]
+      },
+      {
+        "id": "cutty-sark",
+        "name": "Cutty Sark",
+        "wiki": "Cutty_Sark_DLR_station",
+        "lat": 51.4815,
+        "lng": -0.0103,
+        "lines": [
+          "dlr"
+        ],
+        "zones": [
+          "greenwich"
+        ]
+      },
+      {
+        "id": "greenwich-pier",
+        "name": "Greenwich Pier",
+        "wiki": "Greenwich_Pier",
+        "lat": 51.484,
+        "lng": -0.0094,
+        "lines": [
+          "barco"
+        ],
+        "zones": [
+          "greenwich"
+        ]
+      },
+      {
+        "id": "kew-gardens",
+        "name": "Kew Gardens",
+        "wiki": "Kew_Gardens_station",
+        "lat": 51.477,
+        "lng": -0.285,
+        "lines": [
+          "district",
+          "overground"
+        ],
+        "zones": [
+          "kew"
+        ]
+      },
+      {
+        "id": "windsor-central",
+        "name": "Windsor & Eton Central",
+        "wiki": "Windsor_&_Eton_Central_railway_station",
+        "lat": 51.483,
+        "lng": -0.61,
+        "lines": [
+          "tren"
+        ],
+        "zones": [
+          "windsor"
+        ]
+      },
+      {
+        "id": "oxford-station",
+        "name": "Oxford",
+        "wiki": "Oxford_railway_station",
+        "lat": 51.7534,
+        "lng": -1.2703,
+        "lines": [
+          "tren"
+        ],
+        "zones": [
+          "oxford"
+        ]
+      },
+      {
+        "id": "kings-cross",
+        "name": "King's Cross",
+        "wiki": "London_King's_Cross_railway_station",
+        "lat": 51.531,
+        "lng": -0.1233,
+        "lines": [
+          "tren"
+        ],
+        "zones": [
+          "cambridge"
+        ]
+      },
+      {
+        "id": "cambridge-station",
+        "name": "Cambridge",
+        "wiki": "Cambridge_railway_station",
+        "lat": 52.1942,
+        "lng": 0.1375,
+        "lines": [
+          "tren"
+        ],
+        "zones": [
+          "cambridge"
+        ]
+      },
+      {
+        "id": "bath-spa",
+        "name": "Bath Spa",
+        "wiki": "Bath_Spa_railway_station",
+        "lat": 51.3775,
+        "lng": -2.3564,
+        "lines": [
+          "tren"
+        ],
+        "zones": [
+          "stonehenge"
+        ]
+      }
+    ],
+    "paris": [
+      {
+        "id": "parmentier",
+        "name": "Parmentier",
+        "wiki": "Parmentier_station",
+        "lat": 48.8653,
+        "lng": 2.3744,
+        "lines": [
+          "m3"
+        ],
+        "zones": [
+          "base"
+        ]
+      },
+      {
+        "id": "oberkampf",
+        "name": "Oberkampf",
+        "wiki": "Oberkampf_station",
+        "lat": 48.8635,
+        "lng": 2.3703,
+        "lines": [
+          "m5",
+          "m9"
+        ],
+        "zones": [
+          "base"
+        ]
+      },
+      {
+        "id": "republique",
+        "name": "République",
+        "wiki": "République_station",
+        "lat": 48.8675,
+        "lng": 2.3638,
+        "lines": [
+          "m3",
+          "m5",
+          "m8",
+          "m9",
+          "m11"
+        ],
+        "zones": [
+          "base"
+        ]
+      },
+      {
+        "id": "trocadero",
+        "name": "Trocadéro",
+        "wiki": "Trocadéro_station",
+        "lat": 48.8633,
+        "lng": 2.2871,
+        "lines": [
+          "m6",
+          "m9"
+        ],
+        "zones": [
+          "eiffel"
+        ]
+      },
+      {
+        "id": "bir-hakeim",
+        "name": "Bir-Hakeim",
+        "wiki": "Bir-Hakeim_station",
+        "lat": 48.8539,
+        "lng": 2.2893,
+        "lines": [
+          "m6"
+        ],
+        "zones": [
+          "eiffel"
+        ]
+      },
+      {
+        "id": "ecole-militaire",
+        "name": "École Militaire",
+        "wiki": "École_Militaire_station",
+        "lat": 48.8551,
+        "lng": 2.3067,
+        "lines": [
+          "m8"
+        ],
+        "zones": [
+          "eiffel"
+        ]
+      },
+      {
+        "id": "la-tour-maubourg",
+        "name": "La Tour-Maubourg",
+        "wiki": "La_Tour-Maubourg_station",
+        "lat": 48.8577,
+        "lng": 2.3104,
+        "lines": [
+          "m8"
+        ],
+        "zones": [
+          "eiffel"
+        ]
+      },
+      {
+        "id": "etoile",
+        "name": "Charles de Gaulle–Étoile",
+        "wiki": "Charles_de_Gaulle–Étoile_station",
+        "lat": 48.8739,
+        "lng": 2.295,
+        "lines": [
+          "m1",
+          "m2",
+          "m6",
+          "rerA"
+        ],
+        "zones": [
+          "champs"
+        ]
+      },
+      {
+        "id": "franklin-roosevelt",
+        "name": "Franklin D. Roosevelt",
+        "wiki": "Franklin_D._Roosevelt_station",
+        "lat": 48.869,
+        "lng": 2.3099,
+        "lines": [
+          "m1",
+          "m9"
+        ],
+        "zones": [
+          "champs"
+        ]
+      },
+      {
+        "id": "concorde",
+        "name": "Concorde",
+        "wiki": "Concorde_station",
+        "lat": 48.8654,
+        "lng": 2.3211,
+        "lines": [
+          "m1",
+          "m8",
+          "m12"
+        ],
+        "zones": [
+          "champs",
+          "louvre"
+        ]
+      },
+      {
+        "id": "monceau",
+        "name": "Monceau",
+        "wiki": "Monceau_station",
+        "lat": 48.88,
+        "lng": 2.3083,
+        "lines": [
+          "m2"
+        ],
+        "zones": [
+          "champs"
+        ]
+      },
+      {
+        "id": "palais-royal",
+        "name": "Palais Royal–Musée du Louvre",
+        "wiki": "Palais_Royal–Musée_du_Louvre_station",
+        "lat": 48.8626,
+        "lng": 2.3366,
+        "lines": [
+          "m1",
+          "m7"
+        ],
+        "zones": [
+          "louvre"
+        ]
+      },
+      {
+        "id": "tuileries",
+        "name": "Tuileries",
+        "wiki": "Tuileries_station",
+        "lat": 48.8645,
+        "lng": 2.3296,
+        "lines": [
+          "m1"
+        ],
+        "zones": [
+          "louvre"
+        ]
+      },
+      {
+        "id": "pyramides",
+        "name": "Pyramides",
+        "wiki": "Pyramides_station",
+        "lat": 48.8659,
+        "lng": 2.3347,
+        "lines": [
+          "m7",
+          "m14"
+        ],
+        "zones": [
+          "louvre"
+        ]
+      },
+      {
+        "id": "opera",
+        "name": "Opéra",
+        "wiki": "Opéra_station",
+        "lat": 48.871,
+        "lng": 2.3317,
+        "lines": [
+          "m3",
+          "m7",
+          "m8"
+        ],
+        "zones": [
+          "opera"
+        ]
+      },
+      {
+        "id": "chaussee-dantin",
+        "name": "Chaussée d'Antin–La Fayette",
+        "wiki": "Chaussée_d'Antin–La_Fayette_station",
+        "lat": 48.8731,
+        "lng": 2.3339,
+        "lines": [
+          "m7",
+          "m9"
+        ],
+        "zones": [
+          "opera"
+        ]
+      },
+      {
+        "id": "saint-germain",
+        "name": "Saint-Germain-des-Prés",
+        "wiki": "Saint-Germain-des-Prés_station",
+        "lat": 48.8539,
+        "lng": 2.3333,
+        "lines": [
+          "m4"
+        ],
+        "zones": [
+          "rive-gauche"
+        ]
+      },
+      {
+        "id": "odeon",
+        "name": "Odéon",
+        "wiki": "Odéon_station",
+        "lat": 48.8519,
+        "lng": 2.3389,
+        "lines": [
+          "m4",
+          "m10"
+        ],
+        "zones": [
+          "rive-gauche"
+        ]
+      },
+      {
+        "id": "musee-dorsay",
+        "name": "Musée d'Orsay",
+        "wiki": "Musée_d'Orsay_station",
+        "lat": 48.8606,
+        "lng": 2.3256,
+        "lines": [
+          "rerC"
+        ],
+        "zones": [
+          "rive-gauche"
+        ]
+      },
+      {
+        "id": "solferino",
+        "name": "Solférino",
+        "wiki": "Solférino_station",
+        "lat": 48.8582,
+        "lng": 2.3232,
+        "lines": [
+          "m12"
+        ],
+        "zones": [
+          "rive-gauche"
+        ]
+      },
+      {
+        "id": "luxembourg",
+        "name": "Luxembourg",
+        "wiki": "Luxembourg_station",
+        "lat": 48.8462,
+        "lng": 2.3398,
+        "lines": [
+          "rerB"
+        ],
+        "zones": [
+          "rive-gauche"
+        ]
+      },
+      {
+        "id": "cite",
+        "name": "Cité",
+        "wiki": "Cité_station",
+        "lat": 48.8553,
+        "lng": 2.3464,
+        "lines": [
+          "m4"
+        ],
+        "zones": [
+          "cite"
+        ]
+      },
+      {
+        "id": "saint-michel",
+        "name": "Saint-Michel–Notre-Dame",
+        "wiki": "Saint-Michel_station",
+        "lat": 48.8533,
+        "lng": 2.3445,
+        "lines": [
+          "m4",
+          "rerB",
+          "rerC"
+        ],
+        "zones": [
+          "cite"
+        ]
+      },
+      {
+        "id": "saint-paul",
+        "name": "Saint-Paul",
+        "wiki": "Saint-Paul_station",
+        "lat": 48.8552,
+        "lng": 2.3608,
+        "lines": [
+          "m1"
+        ],
+        "zones": [
+          "marais"
+        ]
+      },
+      {
+        "id": "chemin-vert",
+        "name": "Chemin Vert",
+        "wiki": "Chemin_Vert_station",
+        "lat": 48.8568,
+        "lng": 2.3683,
+        "lines": [
+          "m8"
+        ],
+        "zones": [
+          "marais"
+        ]
+      },
+      {
+        "id": "rambuteau",
+        "name": "Rambuteau",
+        "wiki": "Rambuteau_station",
+        "lat": 48.8612,
+        "lng": 2.3534,
+        "lines": [
+          "m11"
+        ],
+        "zones": [
+          "marais"
+        ]
+      },
+      {
+        "id": "anvers",
+        "name": "Anvers",
+        "wiki": "Anvers_station",
+        "lat": 48.883,
+        "lng": 2.3448,
+        "lines": [
+          "m2"
+        ],
+        "zones": [
+          "montmartre"
+        ]
+      },
+      {
+        "id": "abbesses",
+        "name": "Abbesses",
+        "wiki": "Abbesses_station",
+        "lat": 48.8848,
+        "lng": 2.3387,
+        "lines": [
+          "m12"
+        ],
+        "zones": [
+          "montmartre"
+        ]
+      },
+      {
+        "id": "pere-lachaise",
+        "name": "Père Lachaise",
+        "wiki": "Père_Lachaise_station",
+        "lat": 48.8629,
+        "lng": 2.3874,
+        "lines": [
+          "m2",
+          "m3"
+        ],
+        "zones": [
+          "este"
+        ]
+      },
+      {
+        "id": "gambetta",
+        "name": "Gambetta",
+        "wiki": "Gambetta_station",
+        "lat": 48.8649,
+        "lng": 2.3985,
+        "lines": [
+          "m3"
+        ],
+        "zones": [
+          "este"
+        ]
+      },
+      {
+        "id": "denfert",
+        "name": "Denfert-Rochereau",
+        "wiki": "Denfert-Rochereau_station",
+        "lat": 48.8338,
+        "lng": 2.3324,
+        "lines": [
+          "m4",
+          "m6",
+          "rerB"
+        ],
+        "zones": [
+          "sur"
+        ]
+      },
+      {
+        "id": "versailles-rg",
+        "name": "Versailles Château Rive Gauche",
+        "wiki": "Versailles_Château–Rive_Gauche_station",
+        "lat": 48.8008,
+        "lng": 2.1293,
+        "lines": [
+          "rerC"
+        ],
+        "zones": [
+          "versalles"
+        ]
+      },
+      {
+        "id": "montparnasse",
+        "name": "Gare Montparnasse",
+        "wiki": "Gare_Montparnasse",
+        "lat": 48.84,
+        "lng": 2.3186,
+        "lines": [
+          "tren"
+        ],
+        "zones": [
+          "mont-saint-michel"
+        ]
+      },
+      {
+        "id": "saint-lazare",
+        "name": "Gare Saint-Lazare",
+        "wiki": "Gare_Saint-Lazare",
+        "lat": 48.8769,
+        "lng": 2.3244,
+        "lines": [
+          "tren"
+        ],
+        "zones": [
+          "normandia"
+        ]
+      }
+    ]
+  },
+  "access": {
+    "londres": {
+      "base": "Queensway (Central) y Bayswater (Circle y District) a 3 minutos. Paddington a 15 minutos caminando.",
+      "westminster": "Circle desde Bayswater hasta St James's Park o Westminster, directo (~20 min).",
+      "west-end": "Central desde Queensway hasta Bond Street, Oxford Circus o Tottenham Court Road, directo (~10 min).",
+      "city": "Central desde Queensway hasta St Paul's o Bank, directo (~20 min).",
+      "southbank": "Central hasta Bond Street y Jubilee hasta Southwark o London Bridge (~25 min).",
+      "kensington": "Circle desde Bayswater hasta South Kensington (~10 min), o caminando por Hyde Park (~30 min).",
+      "notting-hill": "Caminando (~15 min), o Central una parada hasta Notting Hill Gate.",
+      "bloomsbury": "Central desde Queensway hasta Tottenham Court Road o Holborn, directo (~15 min).",
+      "chelsea": "Circle desde Bayswater hasta Sloane Square, directo (~15 min).",
+      "norte": "Central hasta Tottenham Court Road y Northern hasta Camden Town o Hampstead (~30 min). Para Abbey Road: Jubilee hasta St John's Wood.",
+      "greenwich": "Elizabeth desde Paddington hasta Canary Wharf y DLR hasta Cutty Sark (~40 min), o Uber Boat por el río desde Westminster.",
+      "windsor": "Tren desde Paddington con cambio en Slough (~50 min).",
+      "kew": "District con cambio en Earl's Court hasta Kew Gardens (~40 min).",
+      "oxford": "Tren desde Paddington (~1 h) o el bus Oxford Tube.",
+      "cambridge": "Tren desde King's Cross (~50 min). King's Cross queda a 15 min en Circle desde Paddington.",
+      "stonehenge": "Tour organizado que sale del centro. Bath solo: tren desde Paddington (~1 h 30)."
+    },
+    "paris": {
+      "base": "Parmentier (línea 3) y Oberkampf (5 y 9) a 3 minutos. République (3, 5, 8, 9 y 11) a 8 minutos caminando.",
+      "eiffel": "Línea 9 desde Oberkampf hasta Trocadéro, directo (~30 min), o línea 8 desde République hasta École Militaire.",
+      "champs": "Línea 9 desde Oberkampf hasta Franklin D. Roosevelt, directo (~20 min).",
+      "louvre": "Línea 11 desde République hasta Hôtel de Ville y línea 1 hasta Palais Royal (~20 min).",
+      "opera": "Línea 3 desde Parmentier hasta Opéra, directo (~15 min), o línea 9 hasta Chaussée d'Antin.",
+      "rive-gauche": "Línea 3 hasta Réaumur–Sébastopol y línea 4 hasta Saint-Germain-des-Prés u Odéon (~25 min).",
+      "cite": "Línea 3 hasta Réaumur–Sébastopol y línea 4 hasta Cité (~20 min), o caminando (~35 min).",
+      "marais": "Caminando (~15 min).",
+      "montmartre": "Línea 5 desde Oberkampf hasta Stalingrad y línea 2 hasta Anvers (~25 min); después el funicular.",
+      "este": "Línea 3 desde Parmentier hasta Père Lachaise, directo (~5 min), o caminando (~15 min).",
+      "sur": "Línea 3 hasta Réaumur–Sébastopol y línea 4 hasta Denfert-Rochereau (~35 min).",
+      "versalles": "RER C hasta Versailles Château Rive Gauche (~40 min desde Saint-Michel o Invalides).",
+      "mont-saint-michel": "Tren desde Montparnasse a Rennes (~1 h 30) y bus (~1 h 10), o tour organizado.",
+      "normandia": "Tren desde Saint-Lazare a Bayeux o Caen (~2 h 30) y tour local, o tour organizado desde París."
+    }
+  }
+}

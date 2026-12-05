@@ -1,0 +1,60 @@
+# EUROBARADERO: el Tinder del viaje
+
+App web para que los 7 del viaje voten, en secreto y desde el celu, qué hacer en Londres y París. Después, en la tele, se revelan los resultados con una presentación, se decide en "la mesa" qué va de verdad y se mira todo en un mapa.
+
+- **Celu** (`/`): cada uno elige quién es (sin PIN), swipea las cartas de cada ciudad y puede cambiar sus votos en "Mis votos" hasta que se revele.
+- **Tele** (`/tv`): tutorial, lobby con el progreso en vivo (solo cuántas cartas votó cada uno, nunca qué), revelado con clave de admin, presentación, mesa de decisión y mapa.
+- **Regla de oro:** antes del revelado ninguna pantalla ni endpoint muestra votos de otros. `/api/results` y `/api/decisions` dan 403 hasta que se revela la ciudad.
+
+## Cómo se vota
+
+| Gesto | Voto | Puntos |
+| --- | --- | --- |
+| ← izquierda | No me interesa | -1 |
+| ↓ abajo | Me da igual | 0 |
+| → derecha | Sí | +2 |
+| ↑ arriba | Imperdible (máx. 3 por ciudad) | +3 |
+
+Algunas cartas tienen opciones (ver de afuera, entrar, subir...). Al dar Sí o Imperdible aparece "¿Cómo querés hacer X?" y se guarda la opción elegida.
+
+Categorías del resultado: match total (los 7), match (4 o más likes), subgrupo (2 o 3), capricho (1 solo, con imperdible) y cementerio.
+
+## Desarrollo
+
+Requiere Node 24 o más nuevo.
+
+```bash
+npm install
+echo "ADMIN_KEY=una-clave" > .env.local
+npm run dev
+```
+
+- Celu: http://localhost:3000
+- Tele: http://localhost:3000/tv (`/tv?lobby` saltea el tutorial)
+
+La base SQLite se crea sola en `data/db/viaje.sqlite` la primera vez que se abre (o en `DATABASE_PATH`).
+
+### Scripts
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run fotos` | Busca en Wikipedia/Wikimedia Commons la foto de cada carta y la guarda en `data/fotos.json` (ya viene generado). |
+| `npm run seed` | Vuelve a cargar las cartas del mazo en la base. No borra votos. Igual se hace solo cuando cambian `mazo.json` o `fotos.json`. |
+| `npm run simular` | Inventa votos de los 7 para probar. Con `-- --revelar` además revela las dos ciudades. No corre con `NODE_ENV=production` (salvo `--forzar`). |
+
+### Datos
+
+- `data/mazo.json`: viaje, integrantes, ciudades, zonas y cartas (con sus opciones).
+- `data/fotos.json`: fotos resueltas por `npm run fotos`. Para forzar una foto puntual, poné `image.file` con el nombre de un archivo de Commons en la carta.
+- `data/transporte.json`: estaciones, líneas y "cómo llegar desde el alojamiento" para el mapa.
+
+### Estructura
+
+- `src/app`: páginas (celu, `/tv`) y API (`src/app/api`).
+- `src/lib/db.ts`: SQLite (cartas, votos, estado, decisiones).
+- `src/lib/results.ts`: el cálculo de resultados.
+- `src/components/map`: el mapa (Leaflet + OpenStreetMap).
+
+## Deploy
+
+Ver [DEPLOY.md](DEPLOY.md). Es un solo contenedor con un volumen para la base.
