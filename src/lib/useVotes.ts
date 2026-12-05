@@ -40,6 +40,26 @@ export function useVotes(member: string | null | undefined, city: CityId) {
     };
   }, [member, city]);
 
+  // Si alguien suma una carta mientras votás, aparece sola al final (y si se revela, se cierra la votación).
+  useEffect(() => {
+    if (!member) return;
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+      getJSON<{ revealed: boolean; cards: Card[] }>(`/api/cards?city=${city}`)
+        .then((c) => {
+          setCards((prev) => (prev && JSON.stringify(prev) === JSON.stringify(c.cards) ? prev : c.cards));
+          setRevealed(c.revealed);
+        })
+        .catch(() => {});
+    };
+    const timer = setInterval(refresh, 20000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [member, city]);
+
   const retry = useRef<() => void>(() => {});
   const flush = useCallback(async () => {
     if (flushing.current || !member) return;

@@ -54,7 +54,7 @@ docker rm -f tinder-del-viaje
 # y el mismo docker run de arriba
 ```
 
-Los votos quedan en el volumen. Si cambió `data/mazo.json`, las cartas se actualizan solas al arrancar: los votos existentes se conservan y las cartas que se sacaron quedan inactivas.
+Los votos quedan en el volumen. Si cambió `data/mazo.json`, las cartas se actualizan solas al arrancar: los votos existentes se conservan y las cartas que se sacaron quedan inactivas. Las cartas agregadas desde la app también están en el volumen y no se tocan.
 
 ## Backup
 
@@ -67,7 +67,7 @@ docker cp tinder-del-viaje:/data/backup.sqlite ./viaje-backup.sqlite
 
 ## Empezar de cero
 
-Desde la tele (`/tv?lobby`, menú ⚙️) se pueden borrar los votos de una ciudad o de todas. También por API:
+Desde la tele (`/tv?lobby`, menú ⚙️) se pueden borrar los votos de una ciudad o de todas. Borrar votos no saca las cartas agregadas desde la app: esas se sacan en ⚙️ > Cartas agregadas. También por API:
 
 ```bash
 curl -X POST https://<dominio>/api/admin/reset -H "x-admin-key: la-clave" -H "Content-Type: application/json" -d '{}'

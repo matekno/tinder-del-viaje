@@ -3,6 +3,7 @@
 App web para que los 7 del viaje voten, en secreto y desde el celu, qué hacer en Londres y París. Después, en la tele, se revelan los resultados con una presentación, se decide en "la mesa" qué va de verdad y se mira todo en un mapa.
 
 - **Celu** (`/`): cada uno elige quién es (sin PIN), swipea las cartas de cada ciudad y puede cambiar sus votos en "Mis votos" hasta que se revele.
+- **Agregar cartas** (`/agregar/londres`, `/agregar/paris`): si falta algo, cualquiera la suma desde el celu (nombre, qué es, descripción, zona, precio y duración). Aparece al final de la pila de todos y no se guarda quién la agregó. Se puede editar o sacar solo desde el celu que la creó; el admin las saca desde la tele (⚙️ > Cartas agregadas).
 - **Tele** (`/tv`): tutorial, lobby con el progreso en vivo (solo cuántas cartas votó cada uno, nunca qué), revelado con clave de admin, presentación, mesa de decisión y mapa.
 - **Regla de oro:** antes del revelado ninguna pantalla ni endpoint muestra votos de otros. `/api/results` y `/api/decisions` dan 403 hasta que se revela la ciudad.
 
@@ -47,6 +48,7 @@ La base SQLite se crea sola en `data/db/viaje.sqlite` la primera vez que se abre
 - `data/mazo.json`: viaje, integrantes, ciudades, zonas y cartas (con sus opciones).
 - `data/fotos.json`: fotos resueltas por `npm run fotos`. Para forzar una foto puntual, poné `image.file` con el nombre de un archivo de Commons en la carta.
 - `data/transporte.json`: estaciones, líneas y "cómo llegar desde el alojamiento" para el mapa.
+- Las cartas agregadas desde la app viven solo en la base (no en `mazo.json`). En el mapa van al centro de su zona.
 
 ### Estructura
 

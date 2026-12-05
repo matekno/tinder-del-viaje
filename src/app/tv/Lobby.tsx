@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { Qr } from "@/components/tv/Qr";
-import { ensureAdmin, sendJSON, usePolling } from "@/lib/client";
-import type { CityId, Trip } from "@/lib/types";
+import { ensureAdmin, getJSON, sendJSON, usePolling } from "@/lib/client";
+import type { Card, CityId, Trip } from "@/lib/types";
 import { CITY_FLAGS, CITY_NAMES, memberColor } from "@/lib/ui";
 
 type Progress = { total: Record<CityId, number>; members: Record<string, Record<CityId, number>>; revealed: Record<CityId, boolean> };
@@ -17,6 +17,8 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
   const { data, setData } = usePolling<Progress>("/api/progress", 3000);
   const [justDone, setJustDone] = useState<string[]>([]);
   const [menu, setMenu] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [extras, setExtras] = useState<Card[] | null>(null);
   const prev = useRef<Progress | null>(null);
 
   // Animación chica cuando alguien termina una ciudad
@@ -24,6 +26,11 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
     if (!data) return;
     const before = prev.current;
     if (before) {
+      for (const c of trip.cities)
+        if ((data.total[c.id] ?? 0) > (before.total[c.id] ?? 0)) {
+          setNotice(`✨ Se sumó una carta nueva a ${c.name}`);
+          setTimeout(() => setNotice(null), 6000);
+        }
       for (const m of trip.members)
         for (const c of trip.cities) {
           const t = data.total[c.id];
@@ -52,15 +59,29 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
     setMenu(false);
   }
 
+  async function openExtras() {
+    setMenu(false);
+    const lists = await Promise.all(trip.cities.map((c) => getJSON<{ cards: Card[] }>(`/api/cards?city=${c.id}`)));
+    setExtras(lists.flatMap((l) => l.cards.filter((c) => c.custom)));
+  }
+
+  async function removeExtra(card: Card) {
+    if (!window.confirm(`¿Sacar "${card.name}" de ${CITY_NAMES[card.city]}? Los votos que tenga dejan de contar.`)) return;
+    if (!(await ensureAdmin())) return;
+    await sendJSON("/api/cards", "DELETE", { id: card.id }, true);
+    setExtras((list) => (list ?? []).filter((c) => c.id !== card.id));
+  }
+
   const finished = (c: CityId) => (data ? trip.members.filter((m) => data.members[m][c] >= data.total[c]).length : 0);
 
   return (
-    <div className="flex h-full flex-col px-[100px] py-[70px]">
+    <div className="relative flex h-full flex-col px-[100px] py-[70px]">
       <div className="flex items-start justify-between">
         <div>
           <div className="text-[30px] font-bold uppercase tracking-[0.3em] text-accent">{trip.name}</div>
           <h1 className="mt-2 font-display text-[96px] font-extrabold leading-none">Votando…</h1>
           <p className="mt-4 text-[34px] text-white/60">Acá solo se ve cuántas cartas va cada uno. Nada de votos.</p>
+          <p className="mt-2 text-[28px] text-white/40">¿Falta algo? Desde el celu se pueden agregar cartas: van al final de la pila de todos.</p>
         </div>
         <Qr size={220} />
       </div>
@@ -126,6 +147,9 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
                   Borrar votos de {c.name}
                 </button>
               ))}
+              <button onClick={openExtras} className="block w-full border-t border-line px-7 py-5 text-left hover:bg-white/5">
+                ✨ Cartas agregadas
+              </button>
               <button onClick={() => reset()} className="block w-full border-t border-line px-7 py-5 text-left font-bold text-no hover:bg-white/5">
                 Borrar todos los votos
               </button>
@@ -133,6 +157,49 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
           )}
         </div>
       </div>
+
+      <AnimatePresence>
+        {notice && (
+          <motion.div
+            className="pointer-events-none absolute left-1/2 top-[60px] -translate-x-1/2 rounded-full bg-accent px-12 py-5 font-display text-[40px] font-extrabold shadow-2xl"
+            initial={{ y: -40, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -40, opacity: 0 }}
+          >
+            {notice}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {extras && (
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/70" onClick={() => setExtras(null)}>
+          <div className="max-h-[820px] w-[1100px] overflow-y-auto rounded-[40px] border border-line bg-surface p-12" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-[56px] font-extrabold">✨ Cartas agregadas</h2>
+              <button onClick={() => setExtras(null)} className="rounded-2xl bg-white/10 px-7 py-4 text-[28px] font-semibold">
+                Cerrar
+              </button>
+            </div>
+            {extras.length === 0 && <p className="mt-8 text-[32px] text-white/60">Todavía nadie agregó cartas.</p>}
+            <ul className="mt-8 space-y-4">
+              {extras.map((c) => (
+                <li key={c.id} className="flex items-center gap-6 rounded-3xl bg-white/5 px-8 py-5 text-[30px]">
+                  <span className="text-[48px]">{c.emoji}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-bold">{c.name}</div>
+                    <div className="truncate text-[24px] text-white/50">
+                      {CITY_FLAGS[c.city]} {CITY_NAMES[c.city]} · {trip.zones[c.city][c.zone] ?? c.zone} · {c.price.label}
+                    </div>
+                  </div>
+                  <button onClick={() => removeExtra(c)} className="rounded-2xl bg-no/15 px-7 py-4 text-[26px] font-semibold text-no">
+                    Sacar
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

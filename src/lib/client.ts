@@ -34,6 +34,24 @@ export function setMember(name: string | null) {
   window.dispatchEvent(new Event("viaje:member"));
 }
 
+// Cartas que agregué desde este celu: id -> código para poder editarlas. El servidor no sabe de quién son.
+const MY_CARDS_KEY = "viaje:mis-cartas";
+
+export function getMyCardTokens(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(MY_CARDS_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+export function setMyCardToken(id: string, token: string | null) {
+  const all = getMyCardTokens();
+  if (token) all[id] = token;
+  else delete all[id];
+  localStorage.setItem(MY_CARDS_KEY, JSON.stringify(all));
+}
+
 export function getAdminKey() {
   return localStorage.getItem(ADMIN_KEY);
 }

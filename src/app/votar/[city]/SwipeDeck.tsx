@@ -146,7 +146,11 @@ export function SwipeDeck({ trip, city }: { trip: Trip; city: CityId }) {
     if (member === null) router.replace("/");
   }, [member, router]);
 
-  const order = useMemo(() => (cards && member ? shuffled(cards, `${member}:${city}`) : []), [cards, member, city]);
+  // El mazo se mezcla distinto para cada uno; las cartas agregadas desde la app van al final, en el orden en que se sumaron.
+  const order = useMemo(
+    () => (cards && member ? [...shuffled(cards.filter((c) => !c.custom), `${member}:${city}`), ...cards.filter((c) => c.custom)] : []),
+    [cards, member, city],
+  );
   const pending = order.filter((c) => !votes[c.id]);
   const current = order.find((c) => c.id === forcedTop && !votes[c.id]) || pending[0] || null;
   const next = pending.find((c) => c.id !== current?.id) || null;
@@ -258,6 +262,9 @@ export function SwipeDeck({ trip, city }: { trip: Trip; city: CityId }) {
               </Link>
               <Link href={`/votar/${other}`} className="mt-3 w-full rounded-2xl bg-accent py-3 font-bold">
                 Ir a {CITY_NAMES[other]}
+              </Link>
+              <Link href={`/agregar/${city}`} className="mt-5 text-sm font-semibold text-accent">
+                ＋ ¿Falta algo? Agregá una carta
               </Link>
             </div>
           )}

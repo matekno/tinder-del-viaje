@@ -26,6 +26,11 @@ export function CardFront({ card, zones }: { card: Card; zones: Zones }) {
           {variants} opciones
         </div>
       )}
+      {card.custom && (
+        <div className="absolute left-3 top-3 rounded-full bg-black/45 px-3 py-1 text-xs font-bold text-white shadow-lg backdrop-blur">
+          ✨ La sumó el grupo
+        </div>
+      )}
       <div className="absolute inset-x-0 bottom-0 p-5">
         {hasPhoto && <div className="mb-1 text-3xl">{card.emoji}</div>}
         <h2 className="font-display text-[1.9rem] font-extrabold leading-[1.05] tracking-tight">{card.name}</h2>
@@ -148,7 +153,11 @@ export function CardBack({ card, zones }: { card: Card; zones: Zones }) {
           {card.price.label} · {minutesLabel(card.duration.minutes)}
         </p>
         <p className="mt-1 text-xs text-muted">
-          {card.checked ? "Precio y días verificados en diciembre de 2026." : "Precio y horarios aproximados."}
+          {card.custom
+            ? "La agregó alguien del grupo desde la app: precio y duración aproximados."
+            : card.checked
+              ? "Precio y días verificados en diciembre de 2026."
+              : "Precio y horarios aproximados."}
         </p>
       </Section>
 

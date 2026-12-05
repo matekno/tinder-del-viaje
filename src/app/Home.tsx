@@ -7,7 +7,7 @@ import { Avatar } from "@/components/Avatar";
 import { PhoneHeader } from "@/components/PhoneHeader";
 import { getJSON, setMember, useMember } from "@/lib/client";
 import type { CityId, MyVote, Trip } from "@/lib/types";
-import { CITY_FLAGS, memberColor } from "@/lib/ui";
+import { CITY_FLAGS, cx, memberColor } from "@/lib/ui";
 
 type Progress = { total: Record<CityId, number>; members: Record<string, Record<CityId, number>>; revealed: Record<CityId, boolean> };
 
@@ -104,8 +104,16 @@ function Cities({ trip, member }: { trip: Trip; member: string }) {
                   Mapa
                 </Link>
                 {!revealed && done > 0 && (
-                  <Link href={`/mis-votos/${c.id}`} className="col-span-3 rounded-2xl bg-white/5 py-2.5 text-center text-sm font-semibold">
+                  <Link href={`/mis-votos/${c.id}`} className="rounded-2xl bg-white/5 py-2.5 text-center text-sm font-semibold">
                     Mis votos
+                  </Link>
+                )}
+                {!revealed && (
+                  <Link
+                    href={`/agregar/${c.id}`}
+                    className={cx("rounded-2xl bg-white/5 py-2.5 text-center text-sm font-semibold", done > 0 ? "col-span-2" : "col-span-3")}
+                  >
+                    ＋ Agregar una carta
                   </Link>
                 )}
               </div>

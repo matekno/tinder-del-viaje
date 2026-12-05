@@ -57,6 +57,8 @@ export type Card = {
   variants?: Variant[];
   hidden?: Hidden;
   checked: boolean;
+  // Agregada desde la app (va al final de la pila de todos).
+  custom?: boolean;
 };
 
 export type CityDay = { date: string; weekday: Weekday; kind: string; hours: number; note?: string };

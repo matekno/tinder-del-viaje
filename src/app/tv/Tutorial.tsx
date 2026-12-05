@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Avatar";
 import { CardBack, CardFront } from "@/components/CardFace";
 import { Qr } from "@/components/tv/Qr";
 import { SlideDeck, stop } from "@/components/tv/SlideDeck";
+import { cardFromExtra } from "@/lib/extra";
 import type { Trip } from "@/lib/types";
 import { CATEGORY, VOTES, cx, minutesLabel } from "@/lib/ui";
 import type { Samples } from "./TvHome";
@@ -221,6 +222,22 @@ function MustsSlide({ trip }: { trip: Trip }) {
 }
 
 export function Tutorial({ trip, samples, onEnd }: { trip: Trip; samples: Samples; onEnd: () => void }) {
+  const sampleExtra = cardFromExtra(
+    "ejemplo",
+    "londres",
+    "GBP",
+    {
+      name: "Pub con música en vivo",
+      description: "Pintas y una banda tocando en un pub viejo del Soho. Para cerrar algún día.",
+      category: "noche",
+      zone: "west-end",
+      priceKind: "monto",
+      amount: 8,
+      duration: "corta",
+      link: "",
+    },
+    [0, 0],
+  );
   const slides = [
     <div key="portada" className="relative flex h-full items-center justify-between px-[140px]">
       <div className="absolute inset-0 -z-0 opacity-30" style={{ background: "radial-gradient(circle at 20% 30%, #ff6b3d55, transparent 50%), radial-gradient(circle at 80% 80%, #7c3aed55, transparent 50%)" }} />
@@ -282,6 +299,22 @@ export function Tutorial({ trip, samples, onEnd }: { trip: Trip; samples: Sample
         </Title>
       }
       right={<div className="text-[320px] leading-none">↩️</div>}
+    />,
+
+    <Split
+      key="agregar"
+      left={
+        <Title kicker="Paso 7" sub="Desde el inicio, en Agregar una carta: nombre, qué es, descripción, zona, precio y duración. Aparece al final de la pila de todos y no dice quién la sumó.">
+          ¿Falta algo? Agregalo
+        </Title>
+      }
+      right={
+        <Phone>
+          <div className="absolute inset-2">
+            <CardFront card={sampleExtra} zones={trip.zones} />
+          </div>
+        </Phone>
+      }
     />,
 
     <Split

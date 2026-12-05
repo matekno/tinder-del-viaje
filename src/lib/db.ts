@@ -79,14 +79,59 @@ export function seed(conn: Database.Database, force = false) {
 
 // ---------- Cartas ----------
 
+// Primero las del mazo (por id) y al final las agregadas desde la app, en el orden en que se sumaron.
 export function getCards(city: CityId): Card[] {
-  const rows = db().prepare("SELECT data FROM cards WHERE city = ? AND active = 1 ORDER BY id").all(city) as { data: string }[];
+  const rows = db()
+    .prepare(
+      `SELECT data FROM cards WHERE city = ? AND active = 1
+       ORDER BY created_by IS NOT NULL, CASE WHEN created_by IS NULL THEN id END, sort_seed, id`,
+    )
+    .all(city) as { data: string }[];
   return rows.map((r) => JSON.parse(r.data) as Card);
 }
 
 export function getCard(id: string): Card | null {
   const row = db().prepare("SELECT data FROM cards WHERE id = ? AND active = 1").get(id) as { data: string } | undefined;
   return row ? (JSON.parse(row.data) as Card) : null;
+}
+
+// ---------- Cartas agregadas desde la app ----------
+// created_by guarda "app:" + el hash de un código que solo tiene el celu que la creó (para poder editarla).
+// Nunca guarda quién fue.
+
+export function addExtraCard(card: Card, owner: string) {
+  db()
+    .prepare("INSERT INTO cards (id, city, data, sort_seed, created_by, active) VALUES (?, ?, ?, ?, ?, 1)")
+    .run(card.id, card.city, JSON.stringify(card), Date.now(), owner);
+}
+
+export function updateExtraCard(card: Card) {
+  db().prepare("UPDATE cards SET data = ? WHERE id = ? AND created_by IS NOT NULL AND active = 1").run(JSON.stringify(card), card.id);
+}
+
+export function getExtraOwner(id: string): string | null {
+  const row = db().prepare("SELECT created_by FROM cards WHERE id = ? AND active = 1 AND created_by IS NOT NULL").get(id) as
+    | { created_by: string }
+    | undefined;
+  return row?.created_by ?? null;
+}
+
+export function countExtraCards(city: CityId) {
+  const row = db().prepare("SELECT COUNT(*) AS n FROM cards WHERE city = ? AND active = 1 AND created_by IS NOT NULL").get(city) as { n: number };
+  return row.n;
+}
+
+export function cardIdExists(id: string) {
+  return !!db().prepare("SELECT 1 FROM cards WHERE id = ?").get(id);
+}
+
+// Queda inactiva: los votos no se borran pero dejan de contar.
+export function removeExtraCard(id: string) {
+  const conn = db();
+  conn.transaction(() => {
+    conn.prepare("UPDATE cards SET active = 0 WHERE id = ? AND created_by IS NOT NULL").run(id);
+    conn.prepare("DELETE FROM decisions WHERE card_id = ?").run(id);
+  })();
 }
 
 export function publicCard(card: Card, revealed: boolean): Card {

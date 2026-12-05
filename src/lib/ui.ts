@@ -72,7 +72,8 @@ export function minutesLabel(m: number) {
 export function money(amount: number, currency: string) {
   const symbol = currency === "GBP" ? "£" : currency === "EUR" ? "€" : currency + " ";
   const n = Math.round(amount * 100) / 100;
-  return symbol + n.toLocaleString("es-AR", { maximumFractionDigits: 2 });
+  const decimals = Number.isInteger(n) ? 0 : 2;
+  return symbol + n.toLocaleString("es-AR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
 export function zoneName(zones: Record<CityId, Record<string, string>>, card: Card) {

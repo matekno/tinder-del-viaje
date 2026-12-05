@@ -416,6 +416,7 @@ function CardPanel({ card, ctx }: { card: Card; ctx: PanelCtx }) {
           {card.emoji} {card.name}
         </h2>
         <p className="text-sm text-muted">{card.tagline}</p>
+        {card.custom && <p className="mt-1 text-xs text-white/50">✨ La sumó el grupo. El punto es aproximado: el centro de la zona.</p>}
       </div>
       <div className="flex flex-wrap gap-1.5 text-xs">
         {eff.label && <span className="rounded-full bg-accent/20 px-2.5 py-1 font-semibold text-accent">{eff.label}</span>}
