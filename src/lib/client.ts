@@ -8,9 +8,11 @@ const ADMIN_KEY = "viaje:admin";
 function subscribe(callback: () => void) {
   window.addEventListener("storage", callback);
   window.addEventListener("viaje:member", callback);
+  window.addEventListener("viaje:admin", callback);
   return () => {
     window.removeEventListener("storage", callback);
     window.removeEventListener("viaje:member", callback);
+    window.removeEventListener("viaje:admin", callback);
   };
 }
 
@@ -59,6 +61,16 @@ export function getAdminKey() {
 export function setAdminKey(key: string | null) {
   if (key) localStorage.setItem(ADMIN_KEY, key);
   else localStorage.removeItem(ADMIN_KEY);
+  window.dispatchEvent(new Event("viaje:admin"));
+}
+
+// Si este navegador tiene guardada la clave de admin.
+export function useIsAdmin(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => !!localStorage.getItem(ADMIN_KEY),
+    () => false,
+  );
 }
 
 export async function getJSON<T>(url: string): Promise<T> {

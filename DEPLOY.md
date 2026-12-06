@@ -7,7 +7,7 @@ Un solo contenedor (Next.js standalone, Node 26) con la base SQLite en un volume
 | Qué | Valor |
 | --- | --- |
 | Puerto | `3000` (HTTP) |
-| Variable `ADMIN_KEY` | **Obligatoria.** Clave para revelar, borrar votos y marcar la mesa. Sin ella no funciona ningún botón de admin. Generar una larga, por ejemplo `openssl rand -base64 24`. |
+| Variable `ADMIN_KEY` | **Obligatoria.** Clave para revelar, borrar votos y marcar la mesa. Sin ella no funciona ningún botón de admin. Generar una larga, por ejemplo `openssl rand -base64 24`. En la tele se carga desde ⚙️ > Entrar como admin y queda guardada en ese navegador. |
 | Volumen | `/data` (adentro queda `viaje.sqlite`). Sin volumen, los votos se pierden al recrear el contenedor. |
 | Health check | `GET /api/progress` responde 200 |
 

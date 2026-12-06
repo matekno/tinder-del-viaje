@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { Qr } from "@/components/tv/Qr";
-import { ensureAdmin, getJSON, sendJSON, usePolling } from "@/lib/client";
+import { ensureAdmin, getJSON, sendJSON, setAdminKey, useIsAdmin, usePolling } from "@/lib/client";
 import type { Card, CityId, Trip } from "@/lib/types";
-import { CITY_FLAGS, CITY_NAMES, memberColor } from "@/lib/ui";
+import { CITY_FLAGS, CITY_NAMES, cx, memberColor } from "@/lib/ui";
 
 type Progress = { total: Record<CityId, number>; members: Record<string, Record<CityId, number>>; revealed: Record<CityId, boolean> };
 
@@ -19,6 +19,7 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
   const [menu, setMenu] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [extras, setExtras] = useState<Card[] | null>(null);
+  const admin = useIsAdmin();
   const prev = useRef<Progress | null>(null);
 
   // Animación chica cuando alguien termina una ciudad
@@ -59,6 +60,23 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
     setMenu(false);
   }
 
+  function flash(text: string) {
+    setNotice(text);
+    setTimeout(() => setNotice(null), 4000);
+  }
+
+  // Solo verifica y guarda la clave: no revela ni borra nada.
+  async function login() {
+    setMenu(false);
+    if (await ensureAdmin()) flash("🔑 Listo: estás como admin");
+  }
+
+  function logout() {
+    setMenu(false);
+    setAdminKey(null);
+    flash("🔒 Saliste de admin");
+  }
+
   async function openExtras() {
     setMenu(false);
     const lists = await Promise.all(trip.cities.map((c) => getJSON<{ cards: Card[] }>(`/api/cards?city=${c.id}`)));
@@ -72,21 +90,22 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
     setExtras((list) => (list ?? []).filter((c) => c.id !== card.id));
   }
 
+  const anyRevealed = trip.cities.some((c) => data?.revealed[c.id]);
   const finished = (c: CityId) => (data ? trip.members.filter((m) => data.members[m][c] >= data.total[c]).length : 0);
 
   return (
-    <div className="relative flex h-full flex-col px-[100px] py-[70px]">
+    <div className="relative flex h-full flex-col px-[100px] py-[48px]">
       <div className="flex items-start justify-between">
         <div>
           <div className="text-[30px] font-bold uppercase tracking-[0.3em] text-accent">{trip.name}</div>
-          <h1 className="mt-2 font-display text-[96px] font-extrabold leading-none">Votando…</h1>
-          <p className="mt-4 text-[34px] text-white/60">Acá solo se ve cuántas cartas va cada uno. Nada de votos.</p>
-          <p className="mt-2 text-[28px] text-white/40">¿Falta algo? Desde el celu se pueden agregar cartas: van al final de la pila de todos.</p>
+          <h1 className="mt-1 font-display text-[88px] font-extrabold leading-none">Votando…</h1>
+          <p className="mt-3 text-[32px] text-white/60">Acá solo se ve cuántas cartas va cada uno. Nada de votos.</p>
+          <p className="mt-1 text-[26px] text-white/40">¿Falta algo? Desde el celu se pueden agregar cartas: van al final de la pila de todos.</p>
         </div>
-        <Qr size={220} />
+        <Qr size={180} />
       </div>
 
-      <div className="mt-12 grid flex-1 grid-cols-[260px_1fr_1fr] content-start gap-x-12 gap-y-6">
+      <div className="mt-8 grid flex-1 grid-cols-[260px_1fr_1fr] content-start gap-x-12 gap-y-2">
         <div />
         {trip.cities.map((c) => (
           <div key={c.id} className="flex items-baseline justify-between font-display text-[44px] font-extrabold">
@@ -103,14 +122,14 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
         ))}
       </div>
 
-      <div className="mt-6 flex items-center gap-5">
+      <div className="mt-5 flex items-center gap-5">
         {trip.cities.map((c) =>
           data?.revealed[c.id] ? (
-            <Link key={c.id} href={`/tv/show/${c.id}`} className="rounded-3xl bg-white/10 px-10 py-6 text-[36px] font-bold">
+            <Link key={c.id} href={`/tv/show/${c.id}`} className="whitespace-nowrap rounded-3xl bg-white/10 px-8 py-5 text-[32px] font-bold">
               ▶ Presentar {c.name}
             </Link>
           ) : (
-            <button key={c.id} onClick={() => reveal(c.id)} className="rounded-3xl bg-accent px-10 py-6 text-[36px] font-bold">
+            <button key={c.id} onClick={() => reveal(c.id)} className="whitespace-nowrap rounded-3xl bg-accent px-9 py-5 text-[34px] font-bold">
               🔓 Revelar {c.name}
             </button>
           ),
@@ -118,27 +137,42 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
         {trip.cities
           .filter((c) => data?.revealed[c.id])
           .map((c) => (
-            <Link key={`mesa-${c.id}`} href={`/tv/mesa/${c.id}`} className="rounded-3xl bg-white/10 px-8 py-6 text-[30px] font-semibold">
+            <Link key={`mesa-${c.id}`} href={`/tv/mesa/${c.id}`} className="whitespace-nowrap rounded-3xl bg-white/10 px-7 py-5 text-[30px] font-semibold">
               🗳️ Mesa {c.name}
             </Link>
           ))}
-        <Link href="/tv/mapa/londres" className="rounded-3xl bg-white/10 px-8 py-6 text-[30px] font-semibold">
+        <Link href="/tv/mapa/londres" className="whitespace-nowrap rounded-3xl bg-white/10 px-7 py-5 text-[30px] font-semibold">
           🗺️ Mapa
         </Link>
         <div className="flex-1" />
-        <button onClick={onTutorial} className="rounded-3xl bg-white/5 px-8 py-6 text-[28px] text-white/70">
-          Ver tutorial
-        </button>
+        {!anyRevealed && (
+          <button onClick={onTutorial} className="whitespace-nowrap rounded-3xl bg-white/5 px-8 py-5 text-[28px] text-white/70">
+            Ver tutorial
+          </button>
+        )}
         <div className="relative">
-          <button onClick={() => setMenu((x) => !x)} className="rounded-3xl bg-white/5 px-7 py-6 text-[28px] text-white/70" aria-label="Opciones del host">
-            ⚙️
+          <button
+            onClick={() => setMenu((x) => !x)}
+            className={cx("whitespace-nowrap rounded-3xl px-7 py-5 text-[28px]", admin ? "bg-si/15 font-semibold text-si" : "bg-white/5 text-white/70")}
+            aria-label="Opciones del host"
+          >
+            {admin ? "🔑 ⚙️" : "⚙️"}
           </button>
           {menu && (
             <div className="absolute bottom-24 right-0 w-[520px] overflow-hidden rounded-3xl border border-line bg-surface text-[26px] shadow-2xl">
+              {admin ? (
+                <button onClick={logout} className="block w-full px-7 py-5 text-left hover:bg-white/5">
+                  🔒 Salir de admin
+                </button>
+              ) : (
+                <button onClick={login} className="block w-full px-7 py-5 text-left font-bold text-si hover:bg-white/5">
+                  🔑 Entrar como admin
+                </button>
+              )}
               {trip.cities
                 .filter((c) => data?.revealed[c.id])
                 .map((c) => (
-                  <button key={c.id} onClick={() => reveal(c.id, false).then(() => setMenu(false))} className="block w-full px-7 py-5 text-left hover:bg-white/5">
+                  <button key={c.id} onClick={() => reveal(c.id, false).then(() => setMenu(false))} className="block w-full border-t border-line px-7 py-5 text-left hover:bg-white/5">
                     🙈 Volver a ocultar {c.name}
                   </button>
                 ))}
@@ -150,6 +184,17 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
               <button onClick={openExtras} className="block w-full border-t border-line px-7 py-5 text-left hover:bg-white/5">
                 ✨ Cartas agregadas
               </button>
+              {anyRevealed && (
+                <button
+                  onClick={() => {
+                    setMenu(false);
+                    onTutorial();
+                  }}
+                  className="block w-full border-t border-line px-7 py-5 text-left hover:bg-white/5"
+                >
+                  📖 Ver tutorial
+                </button>
+              )}
               <button onClick={() => reset()} className="block w-full border-t border-line px-7 py-5 text-left font-bold text-no hover:bg-white/5">
                 Borrar todos los votos
               </button>
