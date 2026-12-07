@@ -12,7 +12,7 @@ import { VoteBar } from "@/components/VoteBar";
 import { usePolling } from "@/lib/client";
 import { effective } from "@/lib/results";
 import type { CardResult, CityId, Results, Trip } from "@/lib/types";
-import { CITY_FLAGS, CITY_NAMES, joinEs, memberColor, minutesLabel, money } from "@/lib/ui";
+import { CITY_FLAGS, CITY_NAMES, joinEs, memberColor, minutesLabel, money, cityVoters } from "@/lib/ui";
 
 const GRAVE_LINES = ["Acá descansan las que nadie quiso.", "Ni con descuento.", "Que en paz descansen. Nadie las va a extrañar."];
 
@@ -205,7 +205,7 @@ function Rank({ x, pos, trip }: { x: CardResult; pos: number; trip: Trip }) {
         <h1 className="mt-4 font-display text-[84px] font-extrabold leading-[0.95]">{x.card.name}</h1>
         <p className="mt-4 text-[34px] text-white/65">{x.card.tagline}</p>
         <div className="mt-10">
-          <VoteBar r={x} members={trip.members.length} big />
+          <VoteBar r={x} members={cityVoters(trip, x.card.city).length} big />
         </div>
         {x.musts.length > 0 && (
           <div className="mt-8 flex items-center gap-4 text-[36px] font-bold text-must">
@@ -437,7 +437,7 @@ export function Show({ trip, city }: { trip: Trip; city: CityId }) {
   }
   if (!r) return <Stage>{null}</Stage>;
 
-  const line = GRAVE_LINES[city === "londres" ? 0 : 1];
+  const line = GRAVE_LINES[Math.max(0, trip.cities.findIndex((c) => c.id === city)) % GRAVE_LINES.length];
   const groups = chunk(r.subgrupos, 3);
   const ranking = [...r.ranking].reverse();
   const slides: React.ReactNode[] = [

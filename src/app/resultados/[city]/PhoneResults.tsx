@@ -9,7 +9,7 @@ import { VoteBar } from "@/components/VoteBar";
 import { useMember, usePolling } from "@/lib/client";
 import { effective } from "@/lib/results";
 import type { CardResult, CityId, Decision, Results, Trip } from "@/lib/types";
-import { CITY_FLAGS, CITY_NAMES, cx, minutesLabel, money } from "@/lib/ui";
+import { CITY_FLAGS, CITY_NAMES, cx, minutesLabel, money, cityVoters } from "@/lib/ui";
 
 const TABS = [
   { id: "ranking", label: "Matches" },
@@ -64,7 +64,7 @@ export function PhoneResults({ trip, city }: { trip: Trip; city: CityId }) {
           <div className="text-right font-display text-xl font-extrabold tabular-nums">{r.score}</div>
         </div>
         <div className="mt-2">
-          <VoteBar r={r} members={members.length} />
+          <VoteBar r={r} members={cityVoters(trip, city).length} />
         </div>
         {r.musts.length > 0 && <div className="mt-1.5 text-xs text-must">⭐ Imperdible para {r.musts.join(", ")}</div>}
         {r.variants.some((v) => v.count) && (
@@ -162,8 +162,11 @@ export function PhoneResults({ trip, city }: { trip: Trip; city: CityId }) {
               ))}
             </ul>
           )}
-          {tab === "numeros" && <Numbers results={results} members={members} />}
-          <Link href={`/mapa/${city}`} className="mt-6 block rounded-2xl bg-white/10 py-3 text-center font-semibold">
+          {tab === "numeros" && <Numbers results={results} members={cityVoters(trip, city)} />}
+          <Link href={`/itinerario/${city}`} className="mt-6 block rounded-2xl bg-accent py-3 text-center font-bold">
+            🗓️ Generar itinerario
+          </Link>
+          <Link href={`/mapa/${city}`} className="mt-2 block rounded-2xl bg-white/10 py-3 text-center font-semibold">
             Ver en el mapa
           </Link>
         </div>

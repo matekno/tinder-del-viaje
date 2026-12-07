@@ -2,7 +2,7 @@ import Database from "better-sqlite3";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { photos, seedCards, trip } from "./data";
+import { CITY_IDS, photos, seedCards, trip } from "./data";
 import type { Card, CityId, Decision, DecisionStatus, MyVote, VoteValue } from "./types";
 
 const SCHEMA = `
@@ -154,6 +154,24 @@ export function setRevealed(city: CityId, revealed: boolean) {
     .run(`revealed:${city}`, revealed ? "1" : "0");
 }
 
+// ---------- Itinerario guardado (uno por ciudad, compartido por todo el grupo) ----------
+
+export function getSavedItinerary(city: CityId): unknown | null {
+  const row = db().prepare("SELECT value FROM state WHERE key = ?").get(`itinerario:${city}`) as { value: string } | undefined;
+  return row ? JSON.parse(row.value) : null;
+}
+
+export function saveItinerary(city: CityId, data: unknown) {
+  db()
+    .prepare("INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+    .run(`itinerario:${city}`, JSON.stringify(data));
+}
+
+export function deleteSavedItinerary(city?: CityId) {
+  if (city) db().prepare("DELETE FROM state WHERE key = ?").run(`itinerario:${city}`);
+  else db().prepare("DELETE FROM state WHERE key LIKE 'itinerario:%'").run();
+}
+
 // ---------- Votos ----------
 
 export function getMyVotes(member: string, city: CityId): Record<string, MyVote & { updated_at: string }> {
@@ -208,7 +226,7 @@ export function getProgress() {
     .all() as { member: string; city: CityId; n: number }[];
   const total = Object.fromEntries(totals.map((t) => [t.city, t.n])) as Record<CityId, number>;
   const members: Record<string, Record<CityId, number>> = {};
-  for (const m of trip.members) members[m] = { londres: 0, paris: 0 };
+  for (const m of trip.members) members[m] = Object.fromEntries(CITY_IDS.map((c) => [c, 0])) as Record<CityId, number>;
   for (const v of voted) if (members[v.member]) members[v.member][v.city] = v.n;
   return { total, members };
 }
@@ -220,11 +238,12 @@ export function resetVotes(city?: CityId) {
       conn.prepare("DELETE FROM votes WHERE card_id IN (SELECT id FROM cards WHERE city = ?)").run(city);
       conn.prepare("DELETE FROM decisions WHERE card_id IN (SELECT id FROM cards WHERE city = ?)").run(city);
       setRevealed(city, false);
+      deleteSavedItinerary(city);
     } else {
       conn.prepare("DELETE FROM votes").run();
       conn.prepare("DELETE FROM decisions").run();
-      setRevealed("londres", false);
-      setRevealed("paris", false);
+      for (const c of CITY_IDS) setRevealed(c, false);
+      deleteSavedItinerary();
     }
   })();
 }

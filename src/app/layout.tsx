@@ -7,7 +7,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "EUROBARADERO: el Tinder del viaje",
-  description: "Votá qué hacemos en Londres y París.",
+  description: "Votá qué hacemos en Londres, Liverpool, París, Berlín, Praga y Budapest.",
 };
 
 export const viewport: Viewport = {

@@ -10,7 +10,7 @@ import { Toast } from "@/components/Toast";
 import { VariantSheet } from "@/components/VariantSheet";
 import { useMember } from "@/lib/client";
 import type { Card, CityId, Trip, VoteValue } from "@/lib/types";
-import { CITY_FLAGS, CITY_NAMES, VOTES, cx, shuffled } from "@/lib/ui";
+import { CITY_FLAGS, CITY_NAMES, VOTES, cx, shuffled, nextCity, canVote } from "@/lib/ui";
 import { useVotes } from "@/lib/useVotes";
 
 type Dir = "left" | "right" | "up" | "down";
@@ -143,8 +143,8 @@ export function SwipeDeck({ trip, city }: { trip: Trip; city: CityId }) {
   const top = useRef<TopHandle>(null);
 
   useEffect(() => {
-    if (member === null) router.replace("/");
-  }, [member, router]);
+    if (member === null || (member && !canVote(trip, member, city))) router.replace("/");
+  }, [member, router, trip, city]);
 
   // El mazo se mezcla distinto para cada uno; las cartas agregadas desde la app van al final, en el orden en que se sumaron.
   const order = useMemo(
@@ -159,7 +159,7 @@ export function SwipeDeck({ trip, city }: { trip: Trip; city: CityId }) {
   const limit = trip.settings.must_limit_per_city;
   const mustsUsed = Object.values(votes).filter((v) => v.value === "imperdible").length;
   const lastVoted = Object.entries(votes).sort((a, b) => a[1].updated_at.localeCompare(b[1].updated_at)).at(-1)?.[0];
-  const other: CityId = city === "londres" ? "paris" : "londres";
+  const other: CityId = nextCity(trip, city, member);
 
   const finish = useCallback(
     async (card: Card, dir: Dir, value: VoteValue, variant: string | null) => {

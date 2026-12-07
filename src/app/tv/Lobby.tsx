@@ -8,7 +8,7 @@ import { Avatar } from "@/components/Avatar";
 import { Qr } from "@/components/tv/Qr";
 import { ensureAdmin, getJSON, sendJSON, setAdminKey, useIsAdmin, usePolling } from "@/lib/client";
 import type { Card, CityId, Trip } from "@/lib/types";
-import { CITY_FLAGS, CITY_NAMES, cx, memberColor } from "@/lib/ui";
+import { CITY_FLAGS, CITY_NAMES, cx, memberColor, cityVoters, canVote } from "@/lib/ui";
 
 type Progress = { total: Record<CityId, number>; members: Record<string, Record<CityId, number>>; revealed: Record<CityId, boolean> };
 
@@ -53,7 +53,7 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
   }
 
   async function reset(city?: CityId) {
-    const what = city ? `los votos de ${CITY_NAMES[city]}` : "TODOS los votos de las dos ciudades";
+    const what = city ? `los votos de ${CITY_NAMES[city]}` : "TODOS los votos de todas las ciudades";
     if (!window.confirm(`¿Seguro que querés borrar ${what}? No se puede deshacer.`)) return;
     if (!(await ensureAdmin())) return;
     await sendJSON("/api/admin/reset", "POST", city ? { city } : {}, true);
@@ -91,7 +91,8 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
   }
 
   const anyRevealed = trip.cities.some((c) => data?.revealed[c.id]);
-  const finished = (c: CityId) => (data ? trip.members.filter((m) => data.members[m][c] >= data.total[c]).length : 0);
+  const many = trip.cities.length > 2;
+  const finished = (c: CityId) => (data ? cityVoters(trip, c).filter((m) => data.members[m][c] >= data.total[c]).length : 0);
 
   return (
     <div className="relative flex h-full flex-col px-[100px] py-[48px]">
@@ -105,15 +106,21 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
         <Qr size={180} />
       </div>
 
-      <div className="mt-8 grid flex-1 grid-cols-[260px_1fr_1fr] content-start gap-x-12 gap-y-2">
+      <div
+        className={cx("mt-8 grid flex-1 content-start gap-y-2", many ? "gap-x-8" : "gap-x-12")}
+        style={{ gridTemplateColumns: `${trip.cities.length > 4 ? 210 : 260}px repeat(${trip.cities.length}, 1fr)` }}
+      >
         <div />
         {trip.cities.map((c) => (
-          <div key={c.id} className="flex items-baseline justify-between font-display text-[44px] font-extrabold">
-            <span>
+          <div
+            key={c.id}
+            className={cx("flex font-display font-extrabold", many ? "flex-col text-[38px] leading-tight" : "items-baseline justify-between text-[44px]")}
+          >
+            <span className="whitespace-nowrap">
               {CITY_FLAGS[c.id]} {c.name}
             </span>
-            <span className="text-[30px] font-semibold text-white/50">
-              {finished(c.id)}/{trip.members.length} listos
+            <span className={cx("font-semibold text-white/50", many ? "text-[24px]" : "text-[30px]")}>
+              {finished(c.id)}/{cityVoters(trip, c.id).length} listos
             </span>
           </div>
         ))}
@@ -122,14 +129,22 @@ export function Lobby({ trip, onTutorial }: { trip: Trip; onTutorial: () => void
         ))}
       </div>
 
-      <div className="mt-5 flex items-center gap-5">
+      <div className={cx("mt-5 flex flex-wrap items-center", many ? "gap-3" : "gap-5")}>
         {trip.cities.map((c) =>
           data?.revealed[c.id] ? (
-            <Link key={c.id} href={`/tv/show/${c.id}`} className="whitespace-nowrap rounded-3xl bg-white/10 px-8 py-5 text-[32px] font-bold">
+            <Link
+              key={c.id}
+              href={`/tv/show/${c.id}`}
+              className={cx("whitespace-nowrap rounded-3xl bg-white/10 font-bold", many ? "px-6 py-4 text-[26px]" : "px-8 py-5 text-[32px]")}
+            >
               ▶ Presentar {c.name}
             </Link>
           ) : (
-            <button key={c.id} onClick={() => reveal(c.id)} className="whitespace-nowrap rounded-3xl bg-accent px-9 py-5 text-[34px] font-bold">
+            <button
+              key={c.id}
+              onClick={() => reveal(c.id)}
+              className={cx("whitespace-nowrap rounded-3xl bg-accent font-bold", many ? "px-6 py-4 text-[26px]" : "px-9 py-5 text-[34px]")}
+            >
               🔓 Revelar {c.name}
             </button>
           ),
@@ -254,15 +269,21 @@ function Row({ m, trip, data, justDone }: { m: string; trip: Trip; data: Progres
     <>
       <div className="flex items-center gap-5">
         <Avatar name={m} members={trip.members} size="lg" />
-        <span className="font-display text-[44px] font-bold">{m}</span>
+        <span className={cx("font-display font-bold", trip.cities.length > 4 ? "text-[36px]" : "text-[44px]")}>{m}</span>
       </div>
       {trip.cities.map((c) => {
+        if (!canVote(trip, m, c.id))
+          return (
+            <div key={c.id} className="flex items-center justify-center text-[28px] text-white/30">
+              No vota acá
+            </div>
+          );
         const total = data?.total[c.id] ?? 0;
         const done = data?.members[m]?.[c.id] ?? 0;
         const complete = total > 0 && done >= total;
         const celebrating = justDone.includes(`${m}:${c.id}`);
         return (
-          <div key={c.id} className="relative flex items-center gap-6">
+          <div key={c.id} className={cx("relative flex items-center", trip.cities.length > 4 ? "gap-3" : "gap-6")}>
             <div className="h-9 flex-1 overflow-hidden rounded-full bg-white/10">
               <motion.div
                 className="h-full rounded-full"
@@ -271,7 +292,7 @@ function Row({ m, trip, data, justDone }: { m: string; trip: Trip; data: Progres
                 transition={{ type: "spring", damping: 20 }}
               />
             </div>
-            <span className="w-[130px] text-right text-[32px] font-semibold tabular-nums text-white/70">
+            <span className={cx("text-right font-semibold tabular-nums text-white/70", trip.cities.length > 4 ? "w-[78px] text-[22px]" : "w-[130px] text-[32px]")}>
               {complete ? "✅" : `${done}/${total}`}
             </span>
             <AnimatePresence>

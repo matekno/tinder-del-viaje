@@ -9,7 +9,7 @@ import { VoteBar } from "@/components/VoteBar";
 import { ensureAdmin, getAdminKey, sendJSON, usePolling } from "@/lib/client";
 import { effective } from "@/lib/results";
 import type { CardResult, CityId, Decision, DecisionStatus, Results, Trip } from "@/lib/types";
-import { CATEGORY, CITY_FLAGS, CITY_NAMES, cx, minutesLabel, money } from "@/lib/ui";
+import { CATEGORY, CITY_FLAGS, CITY_NAMES, cx, minutesLabel, money, nextCity, cityVoters } from "@/lib/ui";
 
 const STATUS: { id: DecisionStatus; emoji: string; label: string; color: string; key: string }[] = [
   { id: "va", emoji: "✅", label: "Va", color: "#22c55e", key: "1" },
@@ -131,11 +131,11 @@ export function Mesa({ trip, city }: { trip: Trip; city: CityId }) {
   }
   const available = results?.numbers.availableHours ?? 0;
   const hours = Math.round(minutes / 6) / 10;
-  const mustCover = trip.members.map((m) => {
+  const mustCover = cityVoters(trip, city).map((m) => {
     const mine = ordered.filter((r) => r.musts.includes(m));
     return { m, has: mine.length > 0, covered: mine.some((r) => decisions[r.card.id]?.status === "va") };
   });
-  const other: CityId = city === "londres" ? "paris" : "londres";
+  const other: CityId = nextCity(trip, city);
 
   return (
     <main className="mx-auto min-h-dvh max-w-[1500px] px-8 pb-24 pt-6">
@@ -149,6 +149,9 @@ export function Mesa({ trip, city }: { trip: Trip; city: CityId }) {
         </Link>
         <Link href={`/tv/mapa/${city}`} className="rounded-xl bg-white/10 px-4 py-2 font-semibold">
           🗺️ Mapa
+        </Link>
+        <Link href={`/itinerario/${city}`} className="rounded-xl bg-accent px-4 py-2 font-semibold">
+          🗓️ Itinerario
         </Link>
         <Link href={`/tv/show/${city}`} className="rounded-xl bg-white/10 px-4 py-2 font-semibold">
           ▶ Presentación
@@ -261,7 +264,7 @@ export function Mesa({ trip, city }: { trip: Trip; city: CityId }) {
                   <AvatarStack names={r.likers} members={trip.members} />
                   <span className="font-display text-2xl font-extrabold tabular-nums">{r.score}</span>
                 </div>
-                <VoteBar r={r} members={trip.members.length} />
+                <VoteBar r={r} members={cityVoters(trip, city).length} />
               </div>
               <div className="flex gap-2">
                 {STATUS.map((s) => (

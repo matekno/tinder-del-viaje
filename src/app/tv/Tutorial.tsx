@@ -248,7 +248,7 @@ export function Tutorial({ trip, samples, onEnd }: { trip: Trip; samples: Sample
           <br />
           del viaje
         </h1>
-        <p className="mt-10 text-[46px] text-white/75">🇬🇧 Londres y 🇫🇷 París: votamos qué hacemos.</p>
+        <p className="mt-10 text-[46px] text-white/75">🇬🇧 Londres, Liverpool, 🇫🇷 París, 🇩🇪 Berlín, 🇨🇿 Praga y 🇭🇺 Budapest: votamos qué hacemos.</p>
       </div>
       <div className="relative" onClick={stop}>
         <Qr size={380} />
@@ -331,7 +331,7 @@ export function Tutorial({ trip, samples, onEnd }: { trip: Trip; samples: Sample
       <Title kicker="Cómo se cuenta">Después, en la tele</Title>
       <div className="mt-14 grid grid-cols-5 gap-6">
         {[
-          { c: "total", rule: "Los 7 le dieron like", emoji: "🎉" },
+          { c: "total", rule: "Todos los que votan le dieron like", emoji: "🎉" },
           { c: "match", rule: `${trip.settings.match_min_likes} likes o más`, emoji: "💚" },
           { c: "subgrupo", rule: "2 o 3 likes", emoji: "👯" },
           { c: "capricho", rule: "Solo la quiso quien la puso imperdible", emoji: "💜" },

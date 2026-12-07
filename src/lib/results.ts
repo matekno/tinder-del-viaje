@@ -47,7 +47,7 @@ function cosine(a: number[], b: number[]) {
 
 export function computeResults(trip: Trip, city: City, cards: Card[], votes: VoteRow[]): Results {
   const values = trip.settings.vote_values;
-  const members = trip.members;
+  const members = city.voters ?? trip.members;
   const byCard = new Map<string, VoteRow[]>();
   for (const v of votes) {
     if (!byCard.has(v.card_id)) byCard.set(v.card_id, []);

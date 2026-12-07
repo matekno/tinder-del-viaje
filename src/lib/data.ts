@@ -11,10 +11,10 @@ export const photos = fotos as Record<string, { url: string | null; gallery: str
 export const transport = transporte as unknown as Transport;
 export const mazoVersion = `${mazo.version}-${mazo.generated}`;
 
-export const CITY_IDS: CityId[] = ["londres", "paris"];
+export const CITY_IDS: CityId[] = ["londres", "liverpool", "paris", "berlin", "praga", "budapest"];
 
 export function isCity(x: unknown): x is CityId {
-  return x === "londres" || x === "paris";
+  return typeof x === "string" && (CITY_IDS as string[]).includes(x);
 }
 
 export function isMember(x: unknown): x is string {

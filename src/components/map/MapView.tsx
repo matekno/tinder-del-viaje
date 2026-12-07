@@ -11,7 +11,7 @@ import { useMember, usePolling } from "@/lib/client";
 import { buildZones, distance } from "@/lib/geo";
 import { effective } from "@/lib/results";
 import type { Card, CardResult, CityId, Decision, Line, MyVote, Results, Station, Trip } from "@/lib/types";
-import { CATEGORY, CITY_FLAGS, CITY_NAMES, DURATION_LABEL, VOTES, badges, cx, memberColor } from "@/lib/ui";
+import { CATEGORY, CITY_FLAGS, CITY_NAMES, DURATION_LABEL, VOTES, badges, cx, memberColor, nextCity, cityVoters } from "@/lib/ui";
 import type { MapStation, MapZone, Pin, View } from "./LeafletMap";
 
 const LeafletMap = dynamic(() => import("./LeafletMap").then((m) => m.LeafletMap), {
@@ -37,7 +37,7 @@ export function MapView({ trip, city, transport, tv }: Props) {
   const me = tv ? null : member;
   const cityInfo = trip.cities.find((c) => c.id === city)!;
   const base = cityInfo.base;
-  const other: CityId = city === "londres" ? "paris" : "londres";
+  const other: CityId = nextCity(trip, city);
   const href = (c: CityId) => (tv ? `/tv/mapa/${c}` : `/mapa/${c}`);
 
   const { data: cardsData, error } = usePolling<{ revealed: boolean; cards: Card[] }>(`/api/cards?city=${city}`, 0);
@@ -443,7 +443,7 @@ function CardPanel({ card, ctx }: { card: Card; ctx: PanelCtx }) {
             </span>
             {d && <span className="font-semibold">{DECISION_LABEL[d.status]}</span>}
           </div>
-          <VoteBar r={r} members={ctx.trip.members.length} />
+          <VoteBar r={r} members={cityVoters(ctx.trip, ctx.city).length} />
           {r.likers.length > 0 && (
             <div className="flex items-center gap-2 text-xs text-muted">
               <AvatarStack names={r.likers} members={ctx.trip.members} />
