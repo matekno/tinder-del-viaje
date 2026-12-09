@@ -6,8 +6,10 @@ import { motion } from "framer-motion";
 import { Avatar } from "@/components/Avatar";
 import { PhoneHeader } from "@/components/PhoneHeader";
 import { getJSON, setMember, useMember } from "@/lib/client";
+import { downloadBlob, tripPdf } from "@/lib/itineraryPdf";
+import { joinEs } from "@/lib/ui";
 import type { CityId, MyVote, Trip } from "@/lib/types";
-import { CITY_FLAGS, cx, memberColor } from "@/lib/ui";
+import { CITY_FLAGS, canVote, cx, memberColor } from "@/lib/ui";
 
 type Progress = { total: Record<CityId, number>; members: Record<string, Record<CityId, number>>; revealed: Record<CityId, boolean> };
 
@@ -52,11 +54,12 @@ function Cities({ trip, member }: { trip: Trip; member: string }) {
   useEffect(() => {
     getJSON<Progress>("/api/progress").then(setProgress).catch(() => {});
     for (const c of trip.cities) {
+      if (!canVote(trip, member, c.id)) continue;
       getJSON<{ votes: Record<string, MyVote> }>(`/api/my-votes?member=${encodeURIComponent(member)}&city=${c.id}`)
         .then((d) => setMusts((m) => ({ ...m, [c.id]: Object.values(d.votes).filter((v) => v.value === "imperdible").length })))
         .catch(() => {});
     }
-  }, [member, trip.cities]);
+  }, [member, trip]);
 
   const limit = trip.settings.must_limit_per_city;
 
@@ -80,6 +83,27 @@ function Cities({ trip, member }: { trip: Trip; member: string }) {
           const done = progress?.members[member]?.[c.id] ?? 0;
           const revealed = progress?.revealed[c.id];
           const complete = total > 0 && done >= total;
+          if (!canVote(trip, member, c.id))
+            return (
+              <div key={c.id} className="overflow-hidden rounded-3xl border border-line bg-surface/60">
+                <div className="p-5 pb-3">
+                  <div className="font-display text-3xl font-extrabold text-white/60">
+                    {CITY_FLAGS[c.id]} {c.name}
+                  </div>
+                  <div className="mt-1 text-sm text-muted">No votás en esta ciudad.</div>
+                </div>
+                <div className="grid grid-cols-3 gap-2 p-4 pt-1">
+                  {revealed && (
+                    <Link href={`/resultados/${c.id}`} className="col-span-2 rounded-2xl bg-white/10 py-3 text-center font-bold">
+                      Ver resultados
+                    </Link>
+                  )}
+                  <Link href={`/mapa/${c.id}`} className={cx("rounded-2xl bg-white/10 py-3 text-center font-semibold", !revealed && "col-span-3")}>
+                    Mapa
+                  </Link>
+                </div>
+              </div>
+            );
           return (
             <div key={c.id} className="overflow-hidden rounded-3xl border border-line bg-surface">
               <div className="flex items-center justify-between p-5 pb-3">
@@ -99,9 +123,14 @@ function Cities({ trip, member }: { trip: Trip; member: string }) {
               </div>
               <div className="grid grid-cols-3 gap-2 p-4">
                 {revealed ? (
-                  <Link href={`/resultados/${c.id}`} className="col-span-2 rounded-2xl bg-accent py-3 text-center font-bold">
-                    Ver resultados
-                  </Link>
+                  <>
+                    <Link href={`/resultados/${c.id}`} className="col-span-2 rounded-2xl bg-accent py-3 text-center font-bold">
+                      Ver resultados
+                    </Link>
+                    <Link href={`/itinerario/${c.id}`} className="order-last col-span-3 rounded-2xl bg-white/10 py-2.5 text-center text-sm font-semibold">
+                      🗓️ Itinerario
+                    </Link>
+                  </>
                 ) : (
                   <Link href={`/votar/${c.id}`} className="col-span-2 rounded-2xl bg-accent py-3 text-center font-bold">
                     {done === 0 ? "Empezar" : complete ? "Ver el final" : "Seguir votando"}
@@ -128,6 +157,49 @@ function Cities({ trip, member }: { trip: Trip; member: string }) {
           );
         })}
       </div>
+      <TripPdfButton trip={trip} member={member} revealed={trip.cities.filter((c) => progress?.revealed[c.id]).map((c) => c.name)} />
     </main>
   );
 }
+
+// Un solo PDF con el viaje entero: cada ciudad revelada con su portada y sus días (el itinerario de quien está en este celu).
+function TripPdfButton({ trip, member, revealed }: { trip: Trip; member: string; revealed: string[] }) {
+  const [status, setStatus] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  async function run() {
+    setNote(null);
+    try {
+      const { blob, included, missing } = await tripPdf(trip, member, setStatus);
+      if (!blob) {
+        setNote("Todavía no se reveló ninguna ciudad.");
+        return;
+      }
+      downloadBlob(blob, `itinerario-completo-${member.toLowerCase()}.pdf`);
+      setNote(`Incluye ${joinEs(included)}.${missing.length ? ` Falta revelar ${joinEs(missing)}.` : ""}`);
+    } catch (e) {
+      setNote((e as Error).message);
+    } finally {
+      setStatus(null);
+    }
+  }
+
+  return (
+    <div className="mt-6 px-5">
+      <button
+        onClick={run}
+        disabled={!!status || !revealed.length}
+        className="w-full rounded-3xl bg-white py-4 font-display text-lg font-extrabold text-black disabled:opacity-50"
+      >
+        {status ?? "📄 Descargar itinerario completo"}
+      </button>
+      <p className="mt-2 text-center text-xs text-muted">
+        {note ??
+          (revealed.length
+            ? `Un PDF con ${joinEs(revealed)}: tu itinerario día por día, con los mapas.`
+            : "Se habilita cuando se revele alguna ciudad.")}
+      </p>
+    </div>
+  );
+}
+

@@ -26,7 +26,8 @@ Requiere Node 24 o más nuevo.
 
 ```bash
 npm install
-echo "ADMIN_KEY=una-clave" > .env.local
+# Opcional: sin ADMIN_KEY los botones de admin (revelar, borrar, mesa) no piden clave.
+# echo "ADMIN_KEY=una-clave" > .env.local
 npm run dev
 ```
 

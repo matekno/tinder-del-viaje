@@ -14,7 +14,7 @@ import {
 } from "@/lib/db";
 import { body, fail, isAdmin, json } from "@/lib/api";
 import { EXTRA_LIMIT_PER_CITY, cardFromExtra, parseExtra, sameName } from "@/lib/extra";
-import { CITY_NAMES } from "@/lib/ui";
+import { CITY_NAMES, canVote } from "@/lib/ui";
 import type { CityId } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -61,6 +61,7 @@ export async function POST(request: Request) {
   if (!isMember(data.member)) return fail("Elegí quién sos primero");
   if (!isCity(data.city)) return fail("Ciudad inválida");
   const city = data.city;
+  if (!canVote(trip, data.member, city)) return fail(`No votás en ${CITY_NAMES[city]}.`, 403);
   if (isRevealed(city)) return fail(`${CITY_NAMES[city]} ya se reveló: no se pueden sumar cartas.`, 409);
   if (countExtraCards(city) >= EXTRA_LIMIT_PER_CITY) return fail(`Ya hay ${EXTRA_LIMIT_PER_CITY} cartas agregadas en ${CITY_NAMES[city]}.`, 409);
   const input = parseExtra(data, trip.zones[city]);

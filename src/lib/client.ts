@@ -92,6 +92,12 @@ export async function sendJSON<T>(url: string, method: string, payload: unknown,
 // Pide la clave de admin la primera vez y la guarda.
 export async function ensureAdmin(): Promise<boolean> {
   let key = getAdminKey();
+  // Si el servidor no tiene clave, se entra directo sin preguntar nada.
+  const probe = await fetch("/api/admin/check", { method: "POST", headers: { "x-admin-key": key || "" } }).catch(() => null);
+  if (probe?.ok) {
+    setAdminKey(key || "sin-clave");
+    return true;
+  }
   for (let attempt = 0; attempt < 3; attempt++) {
     if (!key) key = window.prompt("Clave de admin") || "";
     if (!key) return false;

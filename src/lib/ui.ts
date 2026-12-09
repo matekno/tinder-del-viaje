@@ -1,7 +1,24 @@
-import type { Card, Category, CityId, Duration, Hours, VoteValue, Weekday } from "./types";
+import type { Card, Category, CityId, Duration, Hours, Trip, VoteValue, Weekday } from "./types";
 
-export const CITY_NAMES: Record<CityId, string> = { londres: "Londres", paris: "París" };
-export const CITY_FLAGS: Record<CityId, string> = { londres: "🇬🇧", paris: "🇫🇷" };
+export const CITY_NAMES: Record<CityId, string> = { londres: "Londres", liverpool: "Liverpool", paris: "París", berlin: "Berlín", praga: "Praga", budapest: "Budapest" };
+export const CITY_FLAGS: Record<CityId, string> = { londres: "🇬🇧", liverpool: "🇬🇧", paris: "🇫🇷", berlin: "🇩🇪", praga: "🇨🇿", budapest: "🇭🇺" };
+
+// Quiénes votan en una ciudad (por defecto, todos).
+export function cityVoters(trip: Trip, city: CityId): string[] {
+  const c = trip.cities.find((x) => x.id === city);
+  return c?.voters ?? trip.members;
+}
+
+export function canVote(trip: Trip, member: string, city: CityId) {
+  return cityVoters(trip, city).includes(member);
+}
+
+// La ciudad siguiente en el orden del viaje (para los botones "Ir a ...").
+export function nextCity(trip: Trip, city: CityId, member?: string | null): CityId {
+  const ids = trip.cities.map((c) => c.id).filter((id) => !member || canVote(trip, member, id) || id === city);
+  const i = ids.indexOf(city);
+  return ids[(i + 1) % ids.length] ?? city;
+}
 
 const PALETTE = ["#F97316", "#EC4899", "#22C55E", "#3B82F6", "#EAB308", "#A855F7", "#14B8A6"];
 
@@ -69,11 +86,16 @@ export function minutesLabel(m: number) {
   return r ? `${h} h ${r}` : `${h} h`;
 }
 
+// Coronas y forintes van después del número (450 Kč, 9.000 Ft); libras y euros, antes.
+const SUFFIX: Record<string, string> = { CZK: " Kč", HUF: " Ft" };
+
 export function money(amount: number, currency: string) {
-  const symbol = currency === "GBP" ? "£" : currency === "EUR" ? "€" : currency + " ";
   const n = Math.round(amount * 100) / 100;
   const decimals = Number.isInteger(n) ? 0 : 2;
-  return symbol + n.toLocaleString("es-AR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const num = n.toLocaleString("es-AR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  if (SUFFIX[currency]) return num + SUFFIX[currency];
+  const symbol = currency === "GBP" ? "£" : currency === "EUR" ? "€" : currency + " ";
+  return symbol + num;
 }
 
 export function zoneName(zones: Record<CityId, Record<string, string>>, card: Card) {

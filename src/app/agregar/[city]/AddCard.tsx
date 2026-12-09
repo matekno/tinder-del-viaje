@@ -9,7 +9,7 @@ import { PhoneHeader } from "@/components/PhoneHeader";
 import { getJSON, getMyCardTokens, sendJSON, setMyCardToken, useMember } from "@/lib/client";
 import { EXTRA_CATEGORIES, EXTRA_DURATIONS, cardFromExtra, parseExtra, type PriceKind } from "@/lib/extra";
 import type { Card, CityId, Duration, Trip } from "@/lib/types";
-import { CITY_FLAGS, CITY_NAMES, cx, zoneName } from "@/lib/ui";
+import { CITY_FLAGS, CITY_NAMES, cx, zoneName, canVote } from "@/lib/ui";
 
 type Form = {
   name: string;
@@ -82,8 +82,8 @@ export function AddCard({ trip, city }: { trip: Trip; city: CityId }) {
   const amountRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (member === null) router.replace("/");
-  }, [member, router]);
+    if (member === null || (member && !canVote(trip, member, city))) router.replace("/");
+  }, [member, router, trip, city]);
 
   const load = useCallback(
     () =>
@@ -189,8 +189,8 @@ export function AddCard({ trip, city }: { trip: Trip; city: CityId }) {
     <main className={cx("mx-auto flex min-h-dvh max-w-md flex-col", showForm ? "pb-36" : "pb-12")}>
       <PhoneHeader title={editing ? "Editar carta" : "Agregar una carta"} back="/" member={member} members={trip.members} />
       <div className="px-5">
-        <div className="grid grid-cols-2 gap-2">
-          {trip.cities.map((c) => (
+        <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${trip.cities.filter((c) => !member || canVote(trip, member, c.id)).length}, 1fr)` }}>
+          {trip.cities.filter((c) => !member || canVote(trip, member, c.id)).map((c) => (
             <Link
               key={c.id}
               href={`/agregar/${c.id}`}

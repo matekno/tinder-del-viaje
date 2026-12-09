@@ -136,6 +136,138 @@
         "name": "Tren",
         "color": "#4B5563"
       }
+    },
+    "berlin": {
+      "u1": {
+        "name": "U1",
+        "color": "#7DAD4C"
+      },
+      "u2": {
+        "name": "U2",
+        "color": "#DA421E"
+      },
+      "u3": {
+        "name": "U3",
+        "color": "#16683D"
+      },
+      "u5": {
+        "name": "U5",
+        "color": "#7E5330"
+      },
+      "u6": {
+        "name": "U6",
+        "color": "#8C6DAB"
+      },
+      "u7": {
+        "name": "U7",
+        "color": "#528DBA"
+      },
+      "u8": {
+        "name": "U8",
+        "color": "#224F86"
+      },
+      "u9": {
+        "name": "U9",
+        "color": "#F3791D"
+      },
+      "s": {
+        "name": "S-Bahn",
+        "color": "#008D4F"
+      },
+      "tram": {
+        "name": "Tranvía",
+        "color": "#CC0A22"
+      },
+      "tren": {
+        "name": "Tren",
+        "color": "#4B5563"
+      }
+    },
+    "liverpool": {
+      "northern": {
+        "name": "Merseyrail Northern",
+        "color": "#0067B1"
+      },
+      "wirral": {
+        "name": "Merseyrail Wirral",
+        "color": "#00A859"
+      },
+      "metrolink": {
+        "name": "Metrolink (Manchester)",
+        "color": "#FFD100",
+        "dark": true
+      },
+      "bus": {
+        "name": "Bus",
+        "color": "#E30613"
+      },
+      "ferry": {
+        "name": "Ferry",
+        "color": "#1F6FB2"
+      },
+      "tren": {
+        "name": "Tren",
+        "color": "#4B5563"
+      }
+    },
+    "praga": {
+      "a": {
+        "name": "Metro A",
+        "color": "#00A562"
+      },
+      "b": {
+        "name": "Metro B",
+        "color": "#F8B322",
+        "dark": true
+      },
+      "c": {
+        "name": "Metro C",
+        "color": "#CF003D"
+      },
+      "tram": {
+        "name": "Tranvía",
+        "color": "#7A1E2B"
+      },
+      "funicular": {
+        "name": "Funicular",
+        "color": "#6B7280"
+      },
+      "tren": {
+        "name": "Tren",
+        "color": "#4B5563"
+      }
+    },
+    "budapest": {
+      "m1": {
+        "name": "M1",
+        "color": "#FFD800",
+        "dark": true
+      },
+      "m2": {
+        "name": "M2",
+        "color": "#E41F18"
+      },
+      "m3": {
+        "name": "M3",
+        "color": "#005CA5"
+      },
+      "m4": {
+        "name": "M4",
+        "color": "#4CA22F"
+      },
+      "tram": {
+        "name": "Tranvía",
+        "color": "#F5C400",
+        "dark": true
+      },
+      "hev": {
+        "name": "HÉV",
+        "color": "#0E7A4E"
+      },
+      "bus": {
+        "name": "Bus",
+        "color": "#00A0DF"
+      }
     }
   },
   "stations": {
@@ -1153,6 +1285,1021 @@
           "normandia"
         ]
       }
+    ],
+    "berlin": [
+      {
+        "id": "alexanderplatz",
+        "name": "Alexanderplatz",
+        "wiki": "Berlin_Alexanderplatz_station",
+        "lat": 52.5215,
+        "lng": 13.4111,
+        "lines": [
+          "u2",
+          "u5",
+          "u8",
+          "s",
+          "tren"
+        ],
+        "zones": [
+          "mitte"
+        ]
+      },
+      {
+        "id": "hackescher-markt",
+        "name": "Hackescher Markt",
+        "wiki": "Berlin_Hackescher_Markt_station",
+        "lat": 52.5225,
+        "lng": 13.4024,
+        "lines": [
+          "s"
+        ],
+        "zones": [
+          "mitte"
+        ]
+      },
+      {
+        "id": "museumsinsel",
+        "name": "Museumsinsel",
+        "wiki": "Museumsinsel_(Berlin_U-Bahn)",
+        "lat": 52.5175,
+        "lng": 13.399,
+        "lines": [
+          "u5"
+        ],
+        "zones": [
+          "mitte"
+        ]
+      },
+      {
+        "id": "naturkundemuseum",
+        "name": "Naturkundemuseum",
+        "wiki": "Naturkundemuseum_(Berlin_U-Bahn)",
+        "lat": 52.5313,
+        "lng": 13.3825,
+        "lines": [
+          "u6"
+        ],
+        "zones": [
+          "mitte"
+        ]
+      },
+      {
+        "id": "brandenburger-tor",
+        "name": "Brandenburger Tor",
+        "wiki": "Berlin_Brandenburger_Tor_station",
+        "lat": 52.5163,
+        "lng": 13.3811,
+        "lines": [
+          "u5",
+          "s"
+        ],
+        "zones": [
+          "tiergarten"
+        ]
+      },
+      {
+        "id": "hauptbahnhof",
+        "name": "Hauptbahnhof",
+        "wiki": "Berlin_Hauptbahnhof",
+        "lat": 52.5251,
+        "lng": 13.3694,
+        "lines": [
+          "u5",
+          "s",
+          "tren"
+        ],
+        "zones": [
+          "tiergarten"
+        ]
+      },
+      {
+        "id": "potsdamer-platz",
+        "name": "Potsdamer Platz",
+        "wiki": "Berlin_Potsdamer_Platz_station",
+        "lat": 52.5094,
+        "lng": 13.376,
+        "lines": [
+          "u2",
+          "s",
+          "tren"
+        ],
+        "zones": [
+          "potsdamer"
+        ]
+      },
+      {
+        "id": "kochstrasse",
+        "name": "Kochstraße / Checkpoint Charlie",
+        "wiki": "Kochstraße_(Berlin_U-Bahn)",
+        "lat": 52.5059,
+        "lng": 13.3907,
+        "lines": [
+          "u6"
+        ],
+        "zones": [
+          "potsdamer"
+        ]
+      },
+      {
+        "id": "bernauer-strasse",
+        "name": "Bernauer Straße",
+        "wiki": "Bernauer_Straße_(Berlin_U-Bahn)",
+        "lat": 52.5378,
+        "lng": 13.3963,
+        "lines": [
+          "u8"
+        ],
+        "zones": [
+          "prenzlauer"
+        ]
+      },
+      {
+        "id": "eberswalder-strasse",
+        "name": "Eberswalder Straße",
+        "wiki": "Eberswalder_Straße_(Berlin_U-Bahn)",
+        "lat": 52.5414,
+        "lng": 13.4122,
+        "lines": [
+          "u2"
+        ],
+        "zones": [
+          "prenzlauer"
+        ]
+      },
+      {
+        "id": "gesundbrunnen",
+        "name": "Gesundbrunnen",
+        "wiki": "Berlin_Gesundbrunnen_station",
+        "lat": 52.5487,
+        "lng": 13.3884,
+        "lines": [
+          "u8",
+          "s",
+          "tren"
+        ],
+        "zones": [
+          "prenzlauer"
+        ]
+      },
+      {
+        "id": "warschauer-strasse",
+        "name": "Warschauer Straße",
+        "wiki": "Berlin_Warschauer_Straße_station",
+        "lat": 52.5059,
+        "lng": 13.4497,
+        "lines": [
+          "u1",
+          "u3",
+          "s"
+        ],
+        "zones": [
+          "friedrichshain"
+        ]
+      },
+      {
+        "id": "ostbahnhof",
+        "name": "Ostbahnhof",
+        "wiki": "Berlin_Ostbahnhof",
+        "lat": 52.5103,
+        "lng": 13.4344,
+        "lines": [
+          "s",
+          "tren"
+        ],
+        "zones": [
+          "base",
+          "friedrichshain"
+        ]
+      },
+      {
+        "id": "frankfurter-tor",
+        "name": "Frankfurter Tor",
+        "wiki": "Frankfurter_Tor_(Berlin_U-Bahn)",
+        "lat": 52.5158,
+        "lng": 13.4541,
+        "lines": [
+          "u5"
+        ],
+        "zones": [
+          "friedrichshain"
+        ]
+      },
+      {
+        "id": "kottbusser-tor",
+        "name": "Kottbusser Tor",
+        "wiki": "Kottbusser_Tor_(Berlin_U-Bahn)",
+        "lat": 52.4991,
+        "lng": 13.418,
+        "lines": [
+          "u1",
+          "u3",
+          "u8"
+        ],
+        "zones": [
+          "kreuzberg"
+        ]
+      },
+      {
+        "id": "hallesches-tor",
+        "name": "Hallesches Tor",
+        "wiki": "Hallesches_Tor_(Berlin_U-Bahn)",
+        "lat": 52.4977,
+        "lng": 13.3911,
+        "lines": [
+          "u1",
+          "u3",
+          "u6"
+        ],
+        "zones": [
+          "kreuzberg"
+        ]
+      },
+      {
+        "id": "mehringdamm",
+        "name": "Mehringdamm",
+        "wiki": "Mehringdamm_(Berlin_U-Bahn)",
+        "lat": 52.4937,
+        "lng": 13.3882,
+        "lines": [
+          "u6",
+          "u7"
+        ],
+        "zones": [
+          "kreuzberg"
+        ]
+      },
+      {
+        "id": "hermannplatz",
+        "name": "Hermannplatz",
+        "wiki": "Hermannplatz_(Berlin_U-Bahn)",
+        "lat": 52.4869,
+        "lng": 13.4247,
+        "lines": [
+          "u7",
+          "u8"
+        ],
+        "zones": [
+          "neukolln"
+        ]
+      },
+      {
+        "id": "tempelhof",
+        "name": "Tempelhof",
+        "wiki": "Berlin-Tempelhof_station",
+        "lat": 52.4701,
+        "lng": 13.3857,
+        "lines": [
+          "u6",
+          "s"
+        ],
+        "zones": [
+          "neukolln"
+        ]
+      },
+      {
+        "id": "treptower-park",
+        "name": "Treptower Park",
+        "wiki": "Berlin_Treptower_Park_station",
+        "lat": 52.4934,
+        "lng": 13.4614,
+        "lines": [
+          "s"
+        ],
+        "zones": [
+          "neukolln"
+        ]
+      },
+      {
+        "id": "magdalenenstrasse",
+        "name": "Magdalenenstraße",
+        "wiki": "Magdalenenstraße_(Berlin_U-Bahn)",
+        "lat": 52.5124,
+        "lng": 13.4875,
+        "lines": [
+          "u5"
+        ],
+        "zones": [
+          "lichtenberg"
+        ]
+      },
+      {
+        "id": "zoologischer-garten",
+        "name": "Zoologischer Garten",
+        "wiki": "Berlin_Zoologischer_Garten_station",
+        "lat": 52.5072,
+        "lng": 13.3323,
+        "lines": [
+          "u2",
+          "u9",
+          "s"
+        ],
+        "zones": [
+          "charlottenburg"
+        ]
+      },
+      {
+        "id": "richard-wagner-platz",
+        "name": "Richard-Wagner-Platz",
+        "wiki": "Richard-Wagner-Platz_(Berlin_U-Bahn)",
+        "lat": 52.5164,
+        "lng": 13.307,
+        "lines": [
+          "u7"
+        ],
+        "zones": [
+          "charlottenburg"
+        ]
+      },
+      {
+        "id": "messe-sud",
+        "name": "Messe Süd",
+        "wiki": "Berlin_Messe_Süd_station",
+        "lat": 52.4989,
+        "lng": 13.27,
+        "lines": [
+          "s"
+        ],
+        "zones": [
+          "charlottenburg"
+        ]
+      },
+      {
+        "id": "heerstrasse",
+        "name": "Heerstraße",
+        "wiki": "Berlin_Heerstraße_station",
+        "lat": 52.5081,
+        "lng": 13.2589,
+        "lines": [
+          "s"
+        ],
+        "zones": [
+          "oeste"
+        ]
+      },
+      {
+        "id": "potsdam-hbf",
+        "name": "Potsdam Hbf",
+        "wiki": "Potsdam_Hauptbahnhof",
+        "lat": 52.3917,
+        "lng": 13.067,
+        "lines": [
+          "s",
+          "tren"
+        ],
+        "zones": [
+          "potsdam"
+        ]
+      },
+      {
+        "id": "oranienburg",
+        "name": "Oranienburg",
+        "wiki": "Oranienburg_station",
+        "lat": 52.754,
+        "lng": 13.2489,
+        "lines": [
+          "s",
+          "tren"
+        ],
+        "zones": [
+          "sachsenhausen"
+        ]
+      }
+    ],
+    "liverpool": [
+      {
+        "id": "lime-street",
+        "name": "Lime Street",
+        "wiki": "Liverpool_Lime_Street_railway_station",
+        "lat": 53.4076,
+        "lng": -2.9773,
+        "lines": [
+          "tren",
+          "wirral"
+        ],
+        "zones": [
+          "centro"
+        ]
+      },
+      {
+        "id": "liverpool-central",
+        "name": "Liverpool Central",
+        "wiki": "Liverpool_Central_railway_station",
+        "lat": 53.4045,
+        "lng": -2.979,
+        "lines": [
+          "northern",
+          "wirral"
+        ],
+        "zones": [
+          "base",
+          "centro",
+          "cavern"
+        ]
+      },
+      {
+        "id": "moorfields",
+        "name": "Moorfields",
+        "wiki": "Moorfields_railway_station",
+        "lat": 53.4086,
+        "lng": -2.989,
+        "lines": [
+          "northern",
+          "wirral"
+        ],
+        "zones": [
+          "cavern"
+        ]
+      },
+      {
+        "id": "james-street",
+        "name": "James Street",
+        "wiki": "James_Street_railway_station",
+        "lat": 53.4046,
+        "lng": -2.992,
+        "lines": [
+          "wirral"
+        ],
+        "zones": [
+          "docks"
+        ]
+      },
+      {
+        "id": "pier-head",
+        "name": "Pier Head (ferry)",
+        "wiki": "Pier_Head",
+        "lat": 53.404,
+        "lng": -2.997,
+        "lines": [
+          "ferry"
+        ],
+        "zones": [
+          "docks"
+        ]
+      },
+      {
+        "id": "brunswick",
+        "name": "Brunswick",
+        "wiki": "Brunswick_railway_station",
+        "lat": 53.3832,
+        "lng": -2.9763,
+        "lines": [
+          "northern"
+        ],
+        "zones": [
+          "baltic"
+        ]
+      },
+      {
+        "id": "queen-square",
+        "name": "Queen Square (buses a Anfield)",
+        "wiki": "Queen_Square_bus_station",
+        "lat": 53.409,
+        "lng": -2.984,
+        "lines": [
+          "bus"
+        ],
+        "zones": [
+          "anfield"
+        ]
+      },
+      {
+        "id": "sandhills",
+        "name": "Sandhills",
+        "wiki": "Sandhills_railway_station",
+        "lat": 53.43,
+        "lng": -2.9917,
+        "lines": [
+          "northern"
+        ],
+        "zones": [
+          "anfield"
+        ]
+      },
+      {
+        "id": "mossley-hill",
+        "name": "Mossley Hill",
+        "wiki": "Mossley_Hill_railway_station",
+        "lat": 53.3797,
+        "lng": -2.9157,
+        "lines": [
+          "northern"
+        ],
+        "zones": [
+          "sur"
+        ]
+      },
+      {
+        "id": "blundellsands",
+        "name": "Blundellsands & Crosby",
+        "wiki": "Blundellsands_and_Crosby_railway_station",
+        "lat": 53.4877,
+        "lng": -3.0397,
+        "lines": [
+          "northern"
+        ],
+        "zones": [
+          "crosby"
+        ]
+      },
+      {
+        "id": "manchester-oxford-road",
+        "name": "Manchester Oxford Road",
+        "wiki": "Manchester_Oxford_Road_railway_station",
+        "lat": 53.474,
+        "lng": -2.242,
+        "lines": [
+          "tren"
+        ],
+        "zones": [
+          "manchester"
+        ]
+      },
+      {
+        "id": "mediacity",
+        "name": "MediaCityUK",
+        "wiki": "MediaCityUK_tram_stop",
+        "lat": 53.4721,
+        "lng": -2.2973,
+        "lines": [
+          "metrolink"
+        ],
+        "zones": [
+          "manchester"
+        ]
+      },
+      {
+        "id": "manchester-victoria",
+        "name": "Manchester Victoria",
+        "wiki": "Manchester_Victoria_station",
+        "lat": 53.4875,
+        "lng": -2.2425,
+        "lines": [
+          "tren",
+          "metrolink"
+        ],
+        "zones": [
+          "manchester"
+        ]
+      },
+      {
+        "id": "chester",
+        "name": "Chester",
+        "wiki": "Chester_railway_station",
+        "lat": 53.1967,
+        "lng": -2.88,
+        "lines": [
+          "tren",
+          "wirral"
+        ],
+        "zones": [
+          "chester"
+        ]
+      }
+    ],
+    "praga": [
+      {
+        "id": "ip-pavlova",
+        "name": "I. P. Pavlova",
+        "wiki": "I._P._Pavlova_(Prague_Metro)",
+        "lat": 50.0753,
+        "lng": 14.4305,
+        "lines": [
+          "c",
+          "tram"
+        ],
+        "zones": [
+          "base",
+          "novemesto"
+        ]
+      },
+      {
+        "id": "staromestska",
+        "name": "Staroměstská",
+        "wiki": "Staroměstská_(Prague_Metro)",
+        "lat": 50.0884,
+        "lng": 14.417,
+        "lines": [
+          "a"
+        ],
+        "zones": [
+          "staremesto",
+          "josefov"
+        ]
+      },
+      {
+        "id": "mustek",
+        "name": "Můstek",
+        "wiki": "Můstek_(Prague_Metro)",
+        "lat": 50.0835,
+        "lng": 14.4235,
+        "lines": [
+          "a",
+          "b"
+        ],
+        "zones": [
+          "staremesto",
+          "novemesto"
+        ]
+      },
+      {
+        "id": "namesti-republiky",
+        "name": "Náměstí Republiky",
+        "wiki": "Náměstí_Republiky_(Prague_Metro)",
+        "lat": 50.089,
+        "lng": 14.43,
+        "lines": [
+          "b"
+        ],
+        "zones": [
+          "staremesto"
+        ]
+      },
+      {
+        "id": "malostranska",
+        "name": "Malostranská",
+        "wiki": "Malostranská_(Prague_Metro)",
+        "lat": 50.091,
+        "lng": 14.4095,
+        "lines": [
+          "a",
+          "tram"
+        ],
+        "zones": [
+          "malastrana",
+          "hradcany"
+        ]
+      },
+      {
+        "id": "prazsky-hrad",
+        "name": "Pražský hrad (tranvía 22)",
+        "wiki": "Prague_Castle",
+        "lat": 50.0935,
+        "lng": 14.404,
+        "lines": [
+          "tram"
+        ],
+        "zones": [
+          "hradcany"
+        ]
+      },
+      {
+        "id": "pohorelec",
+        "name": "Pohořelec (tranvía 22)",
+        "wiki": "Pohořelec",
+        "lat": 50.0875,
+        "lng": 14.3895,
+        "lines": [
+          "tram"
+        ],
+        "zones": [
+          "hradcany"
+        ]
+      },
+      {
+        "id": "ujezd",
+        "name": "Újezd (funicular a Petřín)",
+        "wiki": "Petřín_funicular",
+        "lat": 50.0812,
+        "lng": 14.404,
+        "lines": [
+          "tram",
+          "funicular"
+        ],
+        "zones": [
+          "malastrana"
+        ]
+      },
+      {
+        "id": "narodni-trida",
+        "name": "Národní třída",
+        "wiki": "Národní_třída_(Prague_Metro)",
+        "lat": 50.0805,
+        "lng": 14.4195,
+        "lines": [
+          "b"
+        ],
+        "zones": [
+          "novemesto"
+        ]
+      },
+      {
+        "id": "muzeum",
+        "name": "Muzeum",
+        "wiki": "Muzeum_(Prague_Metro)",
+        "lat": 50.0795,
+        "lng": 14.431,
+        "lines": [
+          "a",
+          "c"
+        ],
+        "zones": [
+          "novemesto"
+        ]
+      },
+      {
+        "id": "vysehrad",
+        "name": "Vyšehrad",
+        "wiki": "Vyšehrad_(Prague_Metro)",
+        "lat": 50.0625,
+        "lng": 14.43,
+        "lines": [
+          "c"
+        ],
+        "zones": [
+          "vysehrad"
+        ]
+      },
+      {
+        "id": "jiriho",
+        "name": "Jiřího z Poděbrad",
+        "wiki": "Jiřího_z_Poděbrad_(Prague_Metro)",
+        "lat": 50.078,
+        "lng": 14.4495,
+        "lines": [
+          "a"
+        ],
+        "zones": [
+          "zizkov"
+        ]
+      },
+      {
+        "id": "letenske",
+        "name": "Letenské náměstí (tranvía)",
+        "wiki": "Letná",
+        "lat": 50.099,
+        "lng": 14.4245,
+        "lines": [
+          "tram"
+        ],
+        "zones": [
+          "letna"
+        ]
+      },
+      {
+        "id": "hlavni-nadrazi",
+        "name": "Hlavní nádraží",
+        "wiki": "Praha_hlavní_nádraží",
+        "lat": 50.083,
+        "lng": 14.435,
+        "lines": [
+          "c",
+          "tren"
+        ],
+        "zones": [
+          "novemesto",
+          "kutnahora"
+        ]
+      },
+      {
+        "id": "kutna-hora-sedlec",
+        "name": "Kutná Hora-Sedlec",
+        "wiki": "Kutná_Hora",
+        "lat": 49.959,
+        "lng": 15.29,
+        "lines": [
+          "tren"
+        ],
+        "zones": [
+          "kutnahora"
+        ]
+      }
+    ],
+    "budapest": [
+      {
+        "id": "blaha",
+        "name": "Blaha Lujza tér",
+        "wiki": "Blaha_Lujza_tér_metro_station",
+        "lat": 47.4965,
+        "lng": 19.0705,
+        "lines": [
+          "m2",
+          "tram"
+        ],
+        "zones": [
+          "base",
+          "judio"
+        ]
+      },
+      {
+        "id": "oktogon",
+        "name": "Oktogon",
+        "wiki": "Oktogon_metro_station",
+        "lat": 47.5053,
+        "lng": 19.064,
+        "lines": [
+          "m1",
+          "tram"
+        ],
+        "zones": [
+          "base",
+          "andrassy"
+        ]
+      },
+      {
+        "id": "deak",
+        "name": "Deák Ferenc tér",
+        "wiki": "Deák_Ferenc_tér_metro_station",
+        "lat": 47.4979,
+        "lng": 19.054,
+        "lines": [
+          "m1",
+          "m2",
+          "m3"
+        ],
+        "zones": [
+          "centro",
+          "parlamento"
+        ]
+      },
+      {
+        "id": "kossuth",
+        "name": "Kossuth Lajos tér",
+        "wiki": "Kossuth_Lajos_tér_metro_station",
+        "lat": 47.5065,
+        "lng": 19.048,
+        "lines": [
+          "m2"
+        ],
+        "zones": [
+          "parlamento"
+        ]
+      },
+      {
+        "id": "batthyany",
+        "name": "Batthyány tér",
+        "wiki": "Batthyány_tér_metro_station",
+        "lat": 47.5065,
+        "lng": 19.039,
+        "lines": [
+          "m2",
+          "hev"
+        ],
+        "zones": [
+          "castillo",
+          "szentendre"
+        ]
+      },
+      {
+        "id": "szell-kalman",
+        "name": "Széll Kálmán tér (bus 16 al Castillo)",
+        "wiki": "Széll_Kálmán_tér",
+        "lat": 47.5075,
+        "lng": 19.024,
+        "lines": [
+          "m2",
+          "bus"
+        ],
+        "zones": [
+          "castillo"
+        ]
+      },
+      {
+        "id": "szent-gellert",
+        "name": "Szent Gellért tér",
+        "wiki": "Szent_Gellért_tér_metro_station",
+        "lat": 47.484,
+        "lng": 19.053,
+        "lines": [
+          "m4",
+          "tram"
+        ],
+        "zones": [
+          "gellert"
+        ]
+      },
+      {
+        "id": "fovam",
+        "name": "Fővám tér",
+        "wiki": "Fővám_tér_metro_station",
+        "lat": 47.487,
+        "lng": 19.059,
+        "lines": [
+          "m4",
+          "tram"
+        ],
+        "zones": [
+          "centro"
+        ]
+      },
+      {
+        "id": "kalvin",
+        "name": "Kálvin tér",
+        "wiki": "Kálvin_tér_metro_station",
+        "lat": 47.4895,
+        "lng": 19.062,
+        "lines": [
+          "m3",
+          "m4"
+        ],
+        "zones": [
+          "centro"
+        ]
+      },
+      {
+        "id": "astoria",
+        "name": "Astoria",
+        "wiki": "Astoria_metro_station",
+        "lat": 47.494,
+        "lng": 19.0605,
+        "lines": [
+          "m2"
+        ],
+        "zones": [
+          "judio"
+        ]
+      },
+      {
+        "id": "opera",
+        "name": "Opera",
+        "wiki": "Opera_metro_station_(Budapest)",
+        "lat": 47.5025,
+        "lng": 19.059,
+        "lines": [
+          "m1"
+        ],
+        "zones": [
+          "andrassy"
+        ]
+      },
+      {
+        "id": "kodaly",
+        "name": "Kodály körönd",
+        "wiki": "Kodály_körönd_metro_station",
+        "lat": 47.5095,
+        "lng": 19.0705,
+        "lines": [
+          "m1"
+        ],
+        "zones": [
+          "andrassy"
+        ]
+      },
+      {
+        "id": "hosok-tere",
+        "name": "Hősök tere",
+        "wiki": "Hősök_tere_metro_station",
+        "lat": 47.5145,
+        "lng": 19.0775,
+        "lines": [
+          "m1"
+        ],
+        "zones": [
+          "varosliget"
+        ]
+      },
+      {
+        "id": "szechenyi-furdo",
+        "name": "Széchenyi fürdő",
+        "wiki": "Széchenyi_fürdő_metro_station",
+        "lat": 47.5185,
+        "lng": 19.0815,
+        "lines": [
+          "m1"
+        ],
+        "zones": [
+          "varosliget"
+        ]
+      },
+      {
+        "id": "margit-hid",
+        "name": "Margit híd (tranvía 4/6)",
+        "wiki": "Margaret_Bridge",
+        "lat": 47.515,
+        "lng": 19.045,
+        "lines": [
+          "tram"
+        ],
+        "zones": [
+          "margarita"
+        ]
+      },
+      {
+        "id": "kelenfold",
+        "name": "Kelenföld (bus a Memento Park)",
+        "wiki": "Kelenföld_vasútállomás_metro_station",
+        "lat": 47.4645,
+        "lng": 19.0215,
+        "lines": [
+          "m4",
+          "bus"
+        ],
+        "zones": [
+          "afueras"
+        ]
+      },
+      {
+        "id": "szentendre",
+        "name": "Szentendre",
+        "wiki": "Szentendre",
+        "lat": 47.6655,
+        "lng": 19.079,
+        "lines": [
+          "hev"
+        ],
+        "zones": [
+          "szentendre"
+        ]
+      }
     ]
   },
   "access": {
@@ -1189,6 +2336,58 @@
       "versalles": "RER C hasta Versailles Château Rive Gauche (~40 min desde Saint-Michel o Invalides).",
       "mont-saint-michel": "Tren desde Montparnasse a Rennes (~1 h 30) y bus (~1 h 10), o tour organizado.",
       "normandia": "Tren desde Saint-Lazare a Bayeux o Caen (~2 h 30) y tour local, o tour organizado desde París."
+    },
+    "berlin": {
+      "base": "Ostbahnhof (S-Bahn y trenes) a 3 minutos caminando: directo a Alexanderplatz, Hauptbahnhof y Zoo. La East Side Gallery y el Berghain quedan a 10 minutos a pie.",
+      "mitte": "S-Bahn desde Ostbahnhof hasta Alexanderplatz o Hackescher Markt, directo (~5 min).",
+      "tiergarten": "S-Bahn desde Ostbahnhof hasta Friedrichstraße o Hauptbahnhof (~12 min), o U5 desde Alexanderplatz hasta Brandenburger Tor. La Siegessäule, bus 100 o caminando por el parque (~20 min).",
+      "potsdamer": "U2 o S-Bahn hasta Potsdamer Platz; U6 hasta Kochstraße para Checkpoint Charlie.",
+      "prenzlauer": "U8 hasta Bernauer Straße (Memorial del Muro) o U2 hasta Eberswalder Straße (Mauerpark).",
+      "friedrichshain": "Caminando: es el barrio del alojamiento. Warschauer Straße es una parada de S-Bahn.",
+      "kreuzberg": "U1, U3 o U8 hasta Kottbusser Tor; U6 o U7 hasta Mehringdamm.",
+      "neukolln": "U7 o U8 hasta Hermannplatz; U6 hasta Tempelhof; S-Bahn hasta Treptower Park.",
+      "lichtenberg": "U5 hasta Magdalenenstraße (Museo de la Stasi). A Hohenschönhausen, tranvía M5 o M6 (~30 min).",
+      "charlottenburg": "U2 o S-Bahn hasta Zoologischer Garten (Ku'damm). Al palacio, U7 hasta Richard-Wagner-Platz o bus 109.",
+      "oeste": "S-Bahn hasta Heerstraße y 30 min caminando por el bosque.",
+      "potsdam": "S7 o tren regional (RE1) hasta Potsdam Hbf, ~40 min. Hace falta ticket ABC.",
+      "sachsenhausen": "S1 o tren regional hasta Oranienburg (~45 min) y 20 min caminando. Ticket ABC."
+    },
+    "liverpool": {
+      "base": "Liverpool Central (Merseyrail) a 8 minutos caminando y Lime Street (trenes a Manchester) a 15. Liverpool ONE, Albert Dock, Bold Street y el Cavern quedan a 10 minutos o menos a pie.",
+      "docks": "Caminando desde el centro (~15 min), o Merseyrail hasta James Street.",
+      "cavern": "Caminando; Moorfields o Liverpool Central a 5 minutos.",
+      "centro": "Todo se camina: de Lime Street a las catedrales son ~15 min.",
+      "baltic": "Caminando desde Liverpool ONE (~15 min) o Merseyrail hasta Brunswick.",
+      "anfield": "Bus 917 o 26 desde Queen Square (~20 min). Al estadio del Everton, caminando desde Sandhills (~15 min).",
+      "sur": "Bus 86 desde el centro hasta Penny Lane (~25 min), o Merseyrail hasta Mossley Hill.",
+      "crosby": "Merseyrail Northern hasta Blundellsands & Crosby (~20 min) y 15 min caminando a la playa.",
+      "manchester": "Tren desde Lime Street hasta Manchester Oxford Road, Piccadilly o Victoria (~45 min, cada 15 min). En el centro de Manchester todo se camina; Metrolink para Old Trafford y Salford Quays.",
+      "chester": "Merseyrail Wirral desde Liverpool Central hasta Chester (~45 min)."
+    },
+    "praga": {
+      "base": "I. P. Pavlova (metro C y tranvías) a 5 minutos: dos paradas a Muzeum/Wenceslao y directo a la estación central (Hlavní nádraží). A la Ciudad Vieja, ~20 min caminando o tranvía.",
+      "staremesto": "Caminando: la Ciudad Vieja es chica. Metro A a Staroměstská o B a Náměstí Republiky.",
+      "josefov": "Caminando desde la Plaza de la Ciudad Vieja (~5 min).",
+      "malastrana": "Cruzando el Puente de Carlos, o metro A a Malostranská. Al funicular de Petřín, tranvía hasta Újezd.",
+      "hradcany": "Tranvía 22 hasta Pražský hrad o Pohořelec (Strahov), y se baja caminando por Malá Strana.",
+      "novemesto": "Metro A o B a Můstek, o A/C a Muzeum.",
+      "vysehrad": "Metro C hasta Vyšehrad y 10 min caminando.",
+      "letna": "Cruzando el puente Čech desde Josefov y subiendo las escaleras (~10 min).",
+      "zizkov": "Metro A hasta Jiřího z Poděbrad.",
+      "kutnahora": "Tren desde Hlavní nádraží (~1 h) hasta Kutná Hora; el osario está a 10 min de la estación de Sedlec."
+    },
+    "budapest": {
+      "base": "Todo cerca: el barrio judío y Szimpla a 5-10 min caminando, Oktogon (M1, Andrássy) y Blaha Lujza tér (M2) a pocas cuadras. Al Parlamento y al Danubio, M2 o ~25 min caminando.",
+      "parlamento": "M2 hasta Kossuth Lajos tér, o caminando por la costanera (~20 min).",
+      "castillo": "Cruzando el Puente de las Cadenas y el funicular, o bus 16 desde Deák o Széll Kálmán tér.",
+      "gellert": "M4 o tranvía hasta Szent Gellért tér; a Rudas, tranvía 19/41 o caminando por la costanera.",
+      "centro": "Caminando por Váci; M4 hasta Fővám tér para el Mercado Central.",
+      "judio": "M2 hasta Astoria o caminando desde Deák (~10 min).",
+      "andrassy": "M1, el metro más viejo del continente, debajo de toda la avenida.",
+      "varosliget": "M1 hasta Hősök tere o Széchenyi fürdő.",
+      "margarita": "Tranvía 4/6 hasta Margit híd.",
+      "afueras": "M4 hasta Kelenföld y bus 101E/150 (~30 min).",
+      "szentendre": "HÉV H5 desde Batthyány tér (~40 min)."
     }
   }
 }

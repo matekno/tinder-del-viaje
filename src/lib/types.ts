@@ -1,4 +1,4 @@
-export type CityId = "londres" | "paris";
+export type CityId = "londres" | "liverpool" | "paris" | "berlin" | "praga" | "budapest";
 export type VoteValue = "no" | "igual" | "si" | "imperdible";
 export type DecisionStatus = "va" | "quizas" | "nofue";
 export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
@@ -61,7 +61,9 @@ export type Card = {
   custom?: boolean;
 };
 
-export type CityDay = { date: string; weekday: Weekday; kind: string; hours: number; note?: string };
+// from/to: desde y hasta qué hora se puede pasear ese día (si no están, se calcula con "hours").
+// no_night: esa noche no hay plan (por ejemplo, porque viajan).
+export type CityDay = { date: string; weekday: Weekday; kind: string; hours: number; note?: string; from?: string; to?: string; no_night?: boolean };
 
 export type City = {
   id: CityId;
@@ -71,6 +73,8 @@ export type City = {
   sunrise: string;
   sunset: string;
   days: CityDay[];
+  // Quiénes votan en esta ciudad. Si no está, votan todos.
+  voters?: string[];
 };
 
 export type Trip = {

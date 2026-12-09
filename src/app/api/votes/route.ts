@@ -2,6 +2,7 @@ import { isMember, trip } from "@/lib/data";
 import { countMusts, deleteVote, getCard, isRevealed, saveVote } from "@/lib/db";
 import { body, fail, json } from "@/lib/api";
 import type { VoteValue } from "@/lib/types";
+import { canVote } from "@/lib/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export async function POST(request: Request) {
   if (!VALUES.includes(value as VoteValue)) return fail("Voto inválido");
   const card = getCard(cardId);
   if (!card) return fail("La carta no existe", 404);
+  if (!canVote(trip, member, card.city)) return fail("No votás en esta ciudad.", 403);
   if (isRevealed(card.city)) return fail("Esta ciudad ya se reveló: los votos quedaron cerrados.", 409);
 
   const vote = value as VoteValue;

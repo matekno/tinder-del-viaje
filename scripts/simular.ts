@@ -1,5 +1,5 @@
 // Llena la base con votos inventados de los 7 para ensayar la presentación de la tele.
-// Pisa los votos que haya. Solo para ensayar: npm run simular (agregá --revelar para revelar las dos ciudades)
+// Pisa los votos que haya. Solo para ensayar: npm run simular (agregá --revelar para revelar todas las ciudades)
 import { trip } from "../src/lib/data";
 import { db, getCards, saveVote, setRevealed } from "../src/lib/db";
 import type { VoteValue } from "../src/lib/types";
@@ -14,7 +14,7 @@ if (process.env.NODE_ENV === "production" && !process.argv.includes("--forzar"))
 for (const city of trip.cities) {
   const cards = getCards(city.id);
   const popularity = Object.fromEntries(cards.map((c) => [c.id, Math.random()]));
-  for (const member of trip.members) {
+  for (const member of city.voters ?? trip.members) {
     const taste = Object.fromEntries(cards.map((c) => [c.id, popularity[c.id] * 0.7 + Math.random() * 0.3]));
     const musts = new Set(
       [...cards]
@@ -35,7 +35,7 @@ for (const city of trip.cities) {
     }
   }
   if (reveal) setRevealed(city.id, true);
-  console.log(`${city.name}: ${cards.length} cartas x ${trip.members.length} personas.`);
+  console.log(`${city.name}: ${cards.length} cartas x ${(city.voters ?? trip.members).length} personas.`);
 }
 conn.close();
 console.log(reveal ? "Votos inventados y ciudades reveladas." : "Votos inventados. Revelá desde la tele.");
