@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { PhoneHeader } from "@/components/PhoneHeader";
 import { Photo } from "@/components/Photo";
@@ -9,8 +9,22 @@ import { getJSON, sendJSON, useMember, usePolling } from "@/lib/client";
 import { drawDayImage, type DayImageInput, type MapStyle } from "@/lib/dayImage";
 import { KIND, cityPages, dateLabel, downloadBlob, readMapStyle } from "@/lib/itineraryPdf";
 import { buildPdf } from "@/lib/pdf";
-import { buildItinerary, fmt, inputsKey, personalize, type Itinerary, type SavedItinerary, type Travel, type Visit } from "@/lib/itinerary";
-import type { CityId, Decision, Results, Trip } from "@/lib/types";
+import {
+  addVisit,
+  buildItinerary,
+  fmt,
+  inputsKey,
+  moveToDay,
+  moveWithinDay,
+  personalize,
+  removeVisit,
+  setDuration,
+  type Itinerary,
+  type SavedItinerary,
+  type Travel,
+  type Visit,
+} from "@/lib/itinerary";
+import type { CardResult, CityId, Decision, Results, Trip } from "@/lib/types";
 import { CATEGORY, CITY_FLAGS, CITY_NAMES, cityVoters, cx, joinEs, minutesLabel, money } from "@/lib/ui";
 import { Avatar } from "@/components/Avatar";
 
@@ -56,6 +70,40 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
     window.history.replaceState(null, "", url);
   };
   const who = picked ?? (member && voters.includes(member) ? member : "general");
+  const [editing, setEditing] = useState(false);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Cambio a mano: si es el general, se rehacen los de cada uno a partir de él. Se guarda solo (con un respiro).
+  function applyEdit(fn: (p: Itinerary) => Itinerary) {
+    if (!plans || !results || !dec) return;
+    let next: SavedItinerary;
+    if (who === "general") {
+      const general = fn(plans.general);
+      const people = Object.fromEntries(voters.map((m) => [m, { ...personalize(general, results, cityInfo, dec.decisions, m), edited: general.edited }]));
+      next = { ...plans, general, people };
+    } else next = { ...plans, people: { ...plans.people, [who]: fn(plans.people[who]) } };
+    next = { ...next, editedAt: new Date().toISOString(), editedBy: member ?? null };
+    setFresh(next);
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      sendJSON("/api/itinerary", "POST", { city, data: next }).catch(() => setGenError("No se pudieron guardar los cambios para el resto."));
+    }, 700);
+  }
+  const edit: EditApi | null =
+    editing && results && dec
+      ? {
+          days: (plans?.general.days ?? []).map((d) => dateLabel(d.day.date, d.day.weekday)),
+          up: (id) => applyEdit((p) => moveWithinDay(p, cityInfo, id, -1)),
+          down: (id) => applyEdit((p) => moveWithinDay(p, cityInfo, id, 1)),
+          toDay: (id, day) => applyEdit((p) => moveToDay(p, cityInfo, id, day)),
+          duration: (id, minutes) => applyEdit((p) => setDuration(p, cityInfo, id, minutes)),
+          remove: (id) => applyEdit((p) => removeVisit(p, cityInfo, id)),
+          add: (r, day, mine) =>
+            applyEdit((p) =>
+              addVisit(p, cityInfo, r, dec.decisions[r.card.id]?.variant ?? r.topVariant, day, mine ? r.likers.filter((m) => m !== who) : undefined),
+            ),
+        }
+      : null;
   const stale = !!plans && !!results && !!dec && inputsKey(results, dec.decisions) !== plans.inputs;
   const [busy, setBusy] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
@@ -66,6 +114,7 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
   // Siempre con la mesa recién bajada, por si alguien la cambió en la tele.
   async function generate() {
     if (!results) return;
+    if (plans?.editedAt && !window.confirm("Se perdieron los cambios hechos a mano: se arma de nuevo desde cero. ¿Seguro?")) return;
     setBusy(true);
     setGenError(null);
     try {
@@ -106,7 +155,8 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
           {plans && (
             <p className="mt-3 text-sm text-muted">
               ✅ Generado {savedLabel(plans.generatedAt)}
-              {plans.by ? ` por ${plans.by}` : ""}. Lo ven todos.
+              {plans.by ? ` por ${plans.by}` : ""}
+              {plans.editedAt ? ` · ✏️ editado ${savedLabel(plans.editedAt)}${plans.editedBy ? ` por ${plans.editedBy}` : ""}` : ""} · Lo ven todos.
             </p>
           )}
           {stale && (
@@ -144,12 +194,40 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
           ))}
         </div>
       )}
-      {plan && <Plan plan={plan} trip={trip} city={city} currency={cityInfo.currency} />}
+      {plan && (
+        <div className="mt-3 px-4">
+          <button
+            onClick={() => setEditing((x) => !x)}
+            className={cx("w-full rounded-2xl py-3 font-bold", editing ? "bg-si text-black" : "bg-white/10")}
+          >
+            {editing ? "✅ Listo, dejar de editar" : `✏️ Editar ${who === "general" ? "el itinerario del grupo" : `el itinerario de ${who}`}`}
+          </button>
+          {editing && (
+            <p className="mt-2 text-center text-xs text-muted">
+              {who === "general"
+                ? "Lo que cambies acá se aplica al grupo y rehace el itinerario de cada uno."
+                : `Cambia solo el de ${who}. Si después se edita el del grupo, se rehace.`}{" "}
+              Los horarios se recalculan solos y avisan si algo no cierra.
+            </p>
+          )}
+        </div>
+      )}
+      {plan && <Plan plan={plan} trip={trip} city={city} currency={cityInfo.currency} edit={edit} />}
     </main>
   );
 }
 
-function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; city: CityId; currency: string }) {
+type EditApi = {
+  days: string[];
+  up: (id: string) => void;
+  down: (id: string) => void;
+  toDay: (id: string, day: number) => void;
+  duration: (id: string, minutes: number) => void;
+  remove: (id: string) => void;
+  add: (r: CardResult, day: number, mine: boolean) => void;
+};
+
+function Plan({ plan, trip, city, currency, edit }: { plan: Itinerary; trip: Trip; city: CityId; currency: string; edit: EditApi | null }) {
   const cityInfo = trip.cities.find((c) => c.id === city)!;
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 space-y-4 px-4">
@@ -167,7 +245,7 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
       </div>
       <DownloadAll plan={plan} trip={trip} city={city} />
 
-      {plan.days.map((d) => (
+      {plan.days.map((d, di) => (
         <section key={d.day.date} className="overflow-hidden rounded-3xl border border-line bg-surface">
           <header className="border-b border-line p-4">
             <div className="flex items-baseline justify-between gap-3">
@@ -215,7 +293,7 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
                   </div>
                 </li>
                   ) : (
-                    <VisitRow v={e} />
+                    <VisitRow v={e} edit={edit} day={di} />
                   )}
                 </Fragment>
               );
@@ -232,6 +310,7 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
                 <div className="flex-1">
                   <div className="text-xs font-bold uppercase tracking-wider text-accent">🌙 A la noche</div>
                   <VisitBody v={d.night} />
+                  {edit && <EditControls v={d.night} edit={edit} day={di} night />}
                 </div>
               </li>
             )}
@@ -247,8 +326,8 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
         </section>
       ))}
 
-      <Leftovers title="😕 Del grupo, no entraron" items={plan.leftovers} />
-      {plan.person && <Leftovers title={`🙋 Lo de ${plan.person} que no entró`} items={plan.mineLeftovers} />}
+      <Leftovers title="😕 Del grupo, no entraron" items={plan.leftovers} edit={edit} />
+      {plan.person && <Leftovers title={`🙋 Lo de ${plan.person} que no entró`} items={plan.mineLeftovers} edit={edit} mine />}
 
       <p className="px-2 text-center text-xs text-muted">
         Los traslados son estimados por distancia. Atardecer a las {cityInfo.sunset}. Confirmen horarios y reservas antes de ir.
@@ -387,7 +466,49 @@ function DownloadAll({ plan, trip, city }: { plan: Itinerary; trip: Trip; city: 
   );
 }
 
-function Leftovers({ title, items }: { title: string; items: Itinerary["leftovers"] }) {
+// Controles de una parada en modo edición: orden, día, duración y sacar.
+function EditControls({ v, edit, day, night }: { v: Visit; edit: EditApi; day: number; night?: boolean }) {
+  const id = v.r.card.id;
+  const minutes = v.end - v.start;
+  const btn = "rounded-lg bg-white/10 px-2.5 py-1.5 text-sm font-semibold active:bg-white/20";
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-xl bg-white/5 p-2">
+      {!night && !v.fullDay && (
+        <>
+          <button onClick={() => edit.up(id)} className={btn} aria-label="Subir">
+            ↑
+          </button>
+          <button onClick={() => edit.down(id)} className={btn} aria-label="Bajar">
+            ↓
+          </button>
+        </>
+      )}
+      {!v.fullDay && (
+        <span className="flex items-center gap-1">
+          <button onClick={() => edit.duration(id, minutes - 15)} className={btn} aria-label="15 minutos menos">
+            −
+          </button>
+          <span className="w-16 text-center text-sm tabular-nums">{minutesLabel(minutes)}</span>
+          <button onClick={() => edit.duration(id, minutes + 15)} className={btn} aria-label="15 minutos más">
+            +
+          </button>
+        </span>
+      )}
+      <select value={day} onChange={(e) => edit.toDay(id, Number(e.target.value))} className="rounded-lg bg-white/10 px-2 py-1.5 text-sm">
+        {edit.days.map((label, i) => (
+          <option key={i} value={i}>
+            {i === day ? `📅 ${label}` : `→ ${label}`}
+          </option>
+        ))}
+      </select>
+      <button onClick={() => edit.remove(id)} className="ml-auto rounded-lg bg-no/15 px-2.5 py-1.5 text-sm font-semibold text-no">
+        ✕ Sacar
+      </button>
+    </div>
+  );
+}
+
+function Leftovers({ title, items, edit, mine }: { title: string; items: Itinerary["leftovers"]; edit: EditApi | null; mine?: boolean }) {
   if (!items.length) return null;
   return (
     <section className="rounded-3xl border border-line bg-surface p-4">
@@ -399,6 +520,20 @@ function Leftovers({ title, items }: { title: string; items: Itinerary["leftover
               {l.r.card.emoji} {l.r.card.name}
             </b>{" "}
             <span className="text-muted">· {l.reason}</span>
+            {edit && (
+              <select
+                value=""
+                onChange={(e) => e.target.value && edit.add(l.r, Number(e.target.value), !!mine)}
+                className="mt-1 block rounded-xl bg-accent px-2 py-1.5 text-sm font-bold text-white"
+              >
+                <option value="">＋ Agregar al…</option>
+                {edit.days.map((label, i) => (
+                  <option key={i} value={i}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            )}
           </li>
         ))}
       </ul>
@@ -406,7 +541,7 @@ function Leftovers({ title, items }: { title: string; items: Itinerary["leftover
   );
 }
 
-function VisitRow({ v }: { v: Visit }) {
+function VisitRow({ v, edit, day }: { v: Visit; edit: EditApi | null; day: number }) {
   return (
     <>
       {v.travel && (
@@ -422,6 +557,7 @@ function VisitRow({ v }: { v: Visit }) {
         <span className="w-12 shrink-0 pt-0.5 text-right text-sm tabular-nums">{fmt(v.start)}</span>
         <div className="flex-1">
           <VisitBody v={v} />
+          {edit && <EditControls v={v} edit={edit} day={day} />}
         </div>
       </li>
     </>
@@ -443,6 +579,7 @@ function VisitBody({ v }: { v: Visit }) {
           {v.variantLabel ? ` · ${v.variantLabel}` : ""}
           {v.lunch ? " · se almuerza acá" : ""}
         </div>
+        {v.warn && <div className="mt-1 text-xs font-semibold text-no">⚠️ {v.warn}</div>}
         {v.mine && <div className="mt-1 text-xs font-semibold text-sky-300">Elegiste: {v.mine} (el grupo va por la otra opción)</div>}
         {v.personal && (
           <div className="mt-1 text-xs font-semibold text-[#f59e0b]">
