@@ -307,7 +307,12 @@ function Plan({ plan, trip, city, currency, edit }: { plan: Itinerary; trip: Tri
                   </div>
                 </li>
                   ) : (
-                    <VisitRow v={e} edit={edit} day={di} />
+                    <VisitRow
+                      v={e}
+                      edit={edit}
+                      day={di}
+                      nextId={(d.entries.slice(i + 1).find((x): x is Visit => x.kind === "visita")?.r.card.id) ?? null}
+                    />
                   )}
                 </Fragment>
               );
@@ -589,7 +594,13 @@ function Leftovers({ title, items, edit, mine }: { title: string; items: Itinera
   );
 }
 
-function VisitRow({ v, edit, day }: { v: Visit; edit: EditApi | null; day: number }) {
+function VisitRow({ v, edit, day, nextId }: { v: Visit; edit: EditApi | null; day: number; nextId: string | null }) {
+  const id = v.r.card.id;
+  // Mitad de arriba de la parada: queda antes; mitad de abajo: queda después.
+  const side = (e: React.DragEvent<HTMLLIElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    return e.clientY < box.top + box.height / 2 ? `antes:${id}` : `despues:${id}`;
+  };
   return (
     <>
       {v.travel && (
@@ -606,7 +617,8 @@ function VisitRow({ v, edit, day }: { v: Visit; edit: EditApi | null; day: numbe
           "flex gap-3 py-2",
           edit && !v.fullDay && "cursor-grab rounded-2xl transition",
           edit?.dragging === v.r.card.id && "opacity-40",
-          edit?.over === `antes:${v.r.card.id}` && "border-t-4 border-accent",
+          edit?.over === `antes:${id}` && "border-t-4 border-accent",
+          edit?.over === `despues:${id}` && "border-b-4 border-accent",
         )}
         draggable={!!edit && !v.fullDay}
         onDragStart={(e) => {
@@ -620,16 +632,20 @@ function VisitRow({ v, edit, day }: { v: Visit; edit: EditApi | null; day: numbe
           edit?.setOver(null);
         }}
         onDragOver={(e) => {
-          if (!edit?.dragging || edit.dragging === v.r.card.id) return;
+          if (!edit?.dragging || edit.dragging === id) return;
           e.preventDefault();
           e.stopPropagation();
-          if (edit.over !== `antes:${v.r.card.id}`) edit.setOver(`antes:${v.r.card.id}`);
+          const key = side(e);
+          if (edit.over !== key) edit.setOver(key);
         }}
         onDrop={(e) => {
-          if (!edit?.dragging) return;
+          if (!edit?.dragging || edit.dragging === id) return;
           e.preventDefault();
           e.stopPropagation();
-          edit.drop(edit.dragging, day, v.r.card.id);
+          // "Después de esta" = antes de la siguiente (o al final del día si es la última).
+          const after = side(e).startsWith("despues");
+          const beforeId = after ? (nextId === edit.dragging ? null : nextId) : id;
+          if (!(after && nextId === edit.dragging)) edit.drop(edit.dragging, day, beforeId);
           edit.setDragging(null);
           edit.setOver(null);
         }}
