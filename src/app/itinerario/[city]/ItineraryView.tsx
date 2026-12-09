@@ -494,9 +494,15 @@ function EditControls({ v, edit, day, night }: { v: Visit; edit: EditApi; day: n
           </button>
         </span>
       )}
-      <select value={day} onChange={(e) => edit.toDay(id, Number(e.target.value))} className="rounded-lg bg-white/10 px-2 py-1.5 text-sm">
+      <select
+        value={day}
+        onChange={(e) => edit.toDay(id, Number(e.target.value))}
+        className="rounded-lg bg-white/10 px-2 py-1.5 text-sm"
+        style={{ colorScheme: "dark" }}
+        aria-label="Pasar a otro día"
+      >
         {edit.days.map((label, i) => (
-          <option key={i} value={i}>
+          <option key={i} value={i} className="bg-[#1a1822] text-white">
             {i === day ? `📅 ${label}` : `→ ${label}`}
           </option>
         ))}
@@ -525,10 +531,13 @@ function Leftovers({ title, items, edit, mine }: { title: string; items: Itinera
                 value=""
                 onChange={(e) => e.target.value && edit.add(l.r, Number(e.target.value), !!mine)}
                 className="mt-1 block rounded-xl bg-accent px-2 py-1.5 text-sm font-bold text-white"
+                style={{ colorScheme: "dark" }}
               >
-                <option value="">＋ Agregar al…</option>
+                <option value="" className="bg-[#1a1822] text-white">
+                  ＋ Agregar al…
+                </option>
                 {edit.days.map((label, i) => (
-                  <option key={i} value={i}>
+                  <option key={i} value={i} className="bg-[#1a1822] text-white">
                     {label}
                   </option>
                 ))}
