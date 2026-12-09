@@ -18,6 +18,8 @@ export type Variant = {
   only_days?: Weekday[];
   time_pref?: string;
   covered_by?: string;
+  // Horario propio de la opción (null = a cualquier hora, por ejemplo verlo de afuera). Si no está, usa el de la carta.
+  hours?: Hours | null;
 };
 
 export type Hidden = {

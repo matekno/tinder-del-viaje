@@ -16,6 +16,12 @@ import { Avatar } from "@/components/Avatar";
 
 const MODE: Record<Travel["mode"], string> = { caminando: "🚶", transporte: "🚇", tren: "🚆" };
 
+// A qué hora salir para estar en la primera parada a la hora de inicio del día.
+function leaveAt(d: Itinerary["days"][number]) {
+  const first = d.entries[0];
+  return first && first.kind === "visita" && first.travel ? first.start - first.travel.minutes : d.start;
+}
+
 function savedLabel(iso: string) {
   const d = new Date(iso);
   const today = new Date();
@@ -163,7 +169,7 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
           </header>
           <ol className="p-4">
             <li className="flex gap-3 pb-2 text-sm text-muted">
-              <span className="w-12 shrink-0 text-right tabular-nums">{fmt(d.start)}</span>
+              <span className="w-12 shrink-0 text-right tabular-nums">{fmt(leaveAt(d))}</span>
               <span>🏠 Salida del alojamiento</span>
             </li>
             {d.entries.length === 0 && <li className="py-3 text-sm text-muted">Día libre: no hay nada que tenga quórum y abra este día.</li>}
@@ -178,7 +184,13 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
                     : "para pasear o descansar";
               return (
                 <Fragment key={e.kind === "almuerzo" ? `l${i}` : e.r.card.id}>
-                  {gap >= 20 && (
+                  {e.start >= d.end && (i === 0 || d.entries[i - 1].start < d.end) && (
+                    <li className="mt-2 flex gap-3 border-t border-dashed border-line pt-3 text-xs font-semibold text-muted">
+                      <span className="w-12 shrink-0" />
+                      <span>🌆 Después de las {fmt(d.end)}: lo que no tiene horario</span>
+                    </li>
+                  )}
+                  {i > 0 && gap >= 20 && (
                     <li className="flex gap-3 py-1 text-xs text-muted">
                       <span className="w-12 shrink-0 text-right tabular-nums">{fmt(prevEnd)}</span>
                       <span>🕊️ {minutesLabel(gap)} libres, {why}</span>
@@ -420,6 +432,7 @@ function VisitBody({ v }: { v: Visit }) {
           {v.variantLabel ? ` · ${v.variantLabel}` : ""}
           {v.lunch ? " · se almuerza acá" : ""}
         </div>
+        {v.mine && <div className="mt-1 text-xs font-semibold text-sky-300">Elegiste: {v.mine} (el grupo va por la otra opción)</div>}
         {v.personal && (
           <div className="mt-1 text-xs font-semibold text-[#f59e0b]">
             {v.personal.length ? `Sin quórum: vas con ${joinEs(v.personal)}` : "Sin quórum: solo vos (el resto sigue con el plan)"}
