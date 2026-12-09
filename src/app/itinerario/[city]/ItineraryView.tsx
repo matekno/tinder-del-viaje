@@ -15,6 +15,7 @@ import {
   fmt,
   inputsKey,
   moveToDay,
+  moveVisit,
   moveWithinDay,
   personalize,
   removeVisit,
@@ -71,6 +72,8 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
   };
   const who = picked ?? (member && voters.includes(member) ? member : "general");
   const [editing, setEditing] = useState(false);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [over, setOver] = useState<string | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Cambio a mano: si es el general, se rehacen los de cada uno a partir de él. Se guarda solo (con un respiro).
@@ -98,6 +101,11 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
           toDay: (id, day) => applyEdit((p) => moveToDay(p, cityInfo, id, day)),
           duration: (id, minutes) => applyEdit((p) => setDuration(p, cityInfo, id, minutes)),
           remove: (id) => applyEdit((p) => removeVisit(p, cityInfo, id)),
+          drop: (id, day, beforeId) => applyEdit((p) => moveVisit(p, cityInfo, id, day, beforeId)),
+          dragging,
+          setDragging,
+          over,
+          setOver,
           add: (r, day, mine) =>
             applyEdit((p) =>
               addVisit(p, cityInfo, r, dec.decisions[r.card.id]?.variant ?? r.topVariant, day, mine ? r.likers.filter((m) => m !== who) : undefined),
@@ -207,7 +215,7 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
               {who === "general"
                 ? "Lo que cambies acá se aplica al grupo y rehace el itinerario de cada uno."
                 : `Cambia solo el de ${who}. Si después se edita el del grupo, se rehace.`}{" "}
-              Los horarios se recalculan solos y avisan si algo no cierra.
+              Podés arrastrar cada parada con el mouse a otro lugar o a otro día. Los horarios se recalculan solos y avisan si algo no cierra.
             </p>
           )}
         </div>
@@ -225,6 +233,12 @@ type EditApi = {
   duration: (id: string, minutes: number) => void;
   remove: (id: string) => void;
   add: (r: CardResult, day: number, mine: boolean) => void;
+  // Arrastrar y soltar con el mouse
+  drop: (id: string, day: number, beforeId: string | null) => void;
+  dragging: string | null;
+  setDragging: (id: string | null) => void;
+  over: string | null;
+  setOver: (key: string | null) => void;
 };
 
 function Plan({ plan, trip, city, currency, edit }: { plan: Itinerary; trip: Trip; city: CityId; currency: string; edit: EditApi | null }) {
@@ -298,6 +312,26 @@ function Plan({ plan, trip, city, currency, edit }: { plan: Itinerary; trip: Tri
                 </Fragment>
               );
             })}
+            {edit?.dragging && (
+              <li
+                className={cx(
+                  "mt-2 rounded-2xl border-2 border-dashed px-3 py-3 text-center text-sm font-semibold",
+                  edit.over === `fin:${di}` ? "border-accent bg-accent/10 text-accent" : "border-line text-muted",
+                )}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (edit.over !== `fin:${di}`) edit.setOver(`fin:${di}`);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  edit.drop(edit.dragging!, di, null);
+                  edit.setDragging(null);
+                  edit.setOver(null);
+                }}
+              >
+                Soltá acá para dejarlo al final del {dateLabel(d.day.date, d.day.weekday)}
+              </li>
+            )}
             {d.freeMinutes >= 60 && d.entries.length > 0 && (
               <li className="flex gap-3 pt-2 text-sm text-muted">
                 <span className="w-12 shrink-0" />
@@ -474,6 +508,11 @@ function EditControls({ v, edit, day, night }: { v: Visit; edit: EditApi; day: n
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-xl bg-white/5 p-2">
       {!night && !v.fullDay && (
+        <span className="cursor-grab px-1 text-lg text-muted" title="Arrastrá para moverlo">
+          ⠿
+        </span>
+      )}
+      {!night && !v.fullDay && (
         <>
           <button onClick={() => edit.up(id)} className={btn} aria-label="Subir">
             ↑
@@ -562,7 +601,39 @@ function VisitRow({ v, edit, day }: { v: Visit; edit: EditApi | null; day: numbe
           </span>
         </li>
       )}
-      <li className="flex gap-3 py-2">
+      <li
+        className={cx(
+          "flex gap-3 py-2",
+          edit && !v.fullDay && "cursor-grab rounded-2xl transition",
+          edit?.dragging === v.r.card.id && "opacity-40",
+          edit?.over === `antes:${v.r.card.id}` && "border-t-4 border-accent",
+        )}
+        draggable={!!edit && !v.fullDay}
+        onDragStart={(e) => {
+          if (!edit) return;
+          e.dataTransfer.setData("text/plain", v.r.card.id);
+          e.dataTransfer.effectAllowed = "move";
+          edit.setDragging(v.r.card.id);
+        }}
+        onDragEnd={() => {
+          edit?.setDragging(null);
+          edit?.setOver(null);
+        }}
+        onDragOver={(e) => {
+          if (!edit?.dragging || edit.dragging === v.r.card.id) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (edit.over !== `antes:${v.r.card.id}`) edit.setOver(`antes:${v.r.card.id}`);
+        }}
+        onDrop={(e) => {
+          if (!edit?.dragging) return;
+          e.preventDefault();
+          e.stopPropagation();
+          edit.drop(edit.dragging, day, v.r.card.id);
+          edit.setDragging(null);
+          edit.setOver(null);
+        }}
+      >
         <span className="w-12 shrink-0 pt-0.5 text-right text-sm tabular-nums">{fmt(v.start)}</span>
         <div className="flex-1">
           <VisitBody v={v} />

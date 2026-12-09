@@ -990,3 +990,19 @@ export function addVisit(plan: Itinerary, city: City, r: CardResult, variant: st
     return [target];
   });
 }
+
+// Arrastrar y soltar: pone la parada antes de otra (beforeId) o al final del día elegido (beforeId = null).
+export function moveVisit(plan: Itinerary, city: City, id: string, target: number, beforeId: string | null): Itinerary {
+  if (id === beforeId) return plan;
+  return withDays(plan, city, (days) => {
+    const at = findVisit(plan, id);
+    if (!at || at.i < 0) return [];
+    const v = days[at.di].entries[at.i] as Visit;
+    days[at.di].entries = days[at.di].entries.filter((_, i) => i !== at.i);
+    const list = visitsOf(days[target]);
+    const k = beforeId ? list.findIndex((x) => x.r.card.id === beforeId) : -1;
+    list.splice(k < 0 ? list.length : k, 0, { ...v, fullDay: undefined });
+    days[target].entries = list;
+    return [at.di, target];
+  });
+}
