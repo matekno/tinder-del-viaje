@@ -3,12 +3,15 @@
 import mazo from "../../data/mazo.json";
 import fotos from "../../data/fotos.json";
 import transporte from "../../data/transporte.json";
+import viaje from "../../data/viaje.json";
+import type { Journey } from "./journey";
 import type { Card, CityId, Transport, Trip } from "./types";
 
 export const trip = mazo.trip as unknown as Trip;
 export const seedCards = mazo.cards as unknown as Card[];
 export const photos = fotos as Record<string, { url: string | null; gallery: string[] }>;
 export const transport = transporte as unknown as Transport;
+export const journey = viaje as unknown as Journey;
 export const mazoVersion = `${mazo.version}-${mazo.generated}`;
 
 export const CITY_IDS: CityId[] = ["londres", "paris"];
