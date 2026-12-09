@@ -63,7 +63,22 @@ export type Card = {
 
 // from/to: desde y hasta qué hora se puede pasear ese día (si no están, se calcula con "hours").
 // no_night: esa noche no hay plan (por ejemplo, porque viajan).
-export type CityDay = { date: string; weekday: Weekday; kind: string; hours: number; note?: string; from?: string; to?: string; no_night?: boolean };
+// Con el viaje cargado (data/viaje.json) los días se arman solos, ver schedule.ts:
+// limit: a esa hora tienen que estar listos para irse (más tarde que "to" si salen de noche).
+// present: quiénes están para el plan del grupo. people: la ventana de cada uno (null si ese día no está).
+export type CityDay = {
+  date: string;
+  weekday: Weekday;
+  kind: string;
+  hours: number;
+  note?: string;
+  from?: string;
+  to?: string;
+  no_night?: boolean;
+  limit?: string;
+  present?: string[];
+  people?: Record<string, { from: string; to: string; night: boolean } | null>;
+};
 
 export type City = {
   id: CityId;
