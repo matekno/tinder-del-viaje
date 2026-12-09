@@ -67,6 +67,7 @@ type Item = {
   cost: number;
   pinned?: boolean; // es la excursión del día: si algo no entra, que sea otra cosa
   hours: Hours | null; // el de la opción elegida, o el de la carta
+  outdoor: boolean;
 };
 
 const toMin = (t: string) => {
@@ -102,8 +103,9 @@ function window(day: CityDay): [number, number] {
   return [DAY_START, DAY_END];
 }
 
-// Después de las 19 se puede seguir con lo que no tiene horario (plazas, monumentos por fuera, miradores, barrios),
-// salvo los días con hora de fin fija, sin noche o de salida.
+// Después de las 19 (hasta las 22) se puede seguir con lo que no tiene horario (plazas, monumentos por fuera, miradores,
+// barrios) y con los lugares cerrados que abren hasta tarde (tiendas como Harrods), mientras estén abiertos.
+// No aplica a los días con hora de fin fija, sin noche o de salida, ni a parques, excursiones o cosas de mañana.
 const LATE_END = 22 * 60;
 const LATE_CATEGORIES = ["monumento", "foto", "paseo", "barrio", "mirador"];
 
@@ -114,7 +116,14 @@ function lateEnd(day: CityDay): number | null {
 
 function canGoLate(it: Item) {
   const c = it.r.card;
-  return !it.hours && !c.slots.length && c.time_pref !== "manana" && LATE_CATEGORIES.includes(c.category);
+  if (c.slots.length || c.time_pref === "manana" || c.category === "parque" || c.category === "excursion") return false;
+  return it.hours ? true : LATE_CATEGORIES.includes(c.category);
+}
+
+// ¿Puede usar el rato de después de las 19 algún día? (para repartir las cosas entre los días)
+function opensLate(it: Item) {
+  if (!canGoLate(it)) return false;
+  return !it.hours || toMin(it.hours.default[1]) > DAY_END;
 }
 
 function opening(it: Item, wd: Weekday): [number, number] | null {
@@ -153,6 +162,9 @@ function toItem(r: CardResult, core: boolean, variant: string | null): Item {
     closed: [...r.card.closed_days, ...(v?.closed_days ?? [])],
     only: v?.only_days?.length ? v.only_days : r.card.only_days,
     coveredBy: v?.covered_by ?? null,
+    outdoor: v?.outdoor ?? r.card.outdoor,
+    // Lo que tiene hora fija (un partido, un show) entra sí o sí.
+    pinned: r.card.slots.length > 0 || undefined,
     // Una opción gratis al aire libre (verlo de afuera, cruzar el puente) se puede hacer a cualquier hora.
     hours: v && v.hours !== undefined ? v.hours : v?.outdoor && !v.price.amount ? null : r.card.hours,
     cost: e.price.amount ?? 0,
@@ -240,8 +252,9 @@ function runOrder(order: Item[], day: CityDay, base: [number, number], sunset: n
     cost += rawTravel(meters).minutes + (meters / 1000) * 4 + (p.start - p.arrive) * 0.5;
     // "Mejor de mañana" es una preferencia suave: no justifica un zigzag.
     if (it.r.card.time_pref === "manana") cost += Math.max(0, p.start - 11 * 60) * 0.05;
-    // Lo de después de las 19 está bien, pero si entra de día, mejor.
-    cost += Math.max(0, p.end - to) * 0.05;
+    // De día, lo de afuera; los lugares cerrados que abren tarde, mejor a la noche.
+    if (it.outdoor) cost += Math.max(0, p.end - to) * 0.05 + Math.max(0, p.end - (sunset + 30)) * 0.1;
+    else if (it.hours && toMin((it.hours[wd] ?? it.hours.default)[1]) > to) cost += Math.max(0, sunset - p.start) * 0.03;
     now = p.end;
     pos = it.pos;
     visited = true;
@@ -467,7 +480,7 @@ export function buildItinerary(results: Results, city: City, decisions: Record<s
     let best: { d: (typeof days)[number]; cost: number } | null = null;
     for (const d of days) {
       if (d.fullDay || !canDo(it, d.day.weekday)) continue;
-      const extra = canGoLate(it) && lateEnd(d.day) ? lateEnd(d.day)! - window(d.day)[1] : 0;
+      const extra = opensLate(it) && lateEnd(d.day) ? lateEnd(d.day)! - window(d.day)[1] : 0;
       if (load(d) + it.minutes + 10 > capacity(d.day) + extra) continue;
       let cost = distance(center(d), it.pos) / 1000;
       if (it.r.card.preferred_days.includes(d.day.weekday)) cost -= 5;
@@ -626,18 +639,23 @@ function posOf(e: Entry, prev: [number, number]): [number, number] {
   return e.kind === "visita" ? [e.r.card.lat, e.r.card.lng] : prev;
 }
 
-function insertInGap(d: ItineraryDay, it: Item, base: [number, number]): Visit | null {
+// Busca, en un día, el hueco donde meter algo con el menor desvío (lo que se agrega de viaje respecto de ir directo).
+// Devuelve el costo y cómo aplicarlo; null si no entra en ningún hueco.
+function bestGap(d: ItineraryDay, it: Item, base: [number, number], sunset: number): { cost: number; apply: () => Visit } | null {
   const wd = d.day.weekday;
   const open = opening(it, wd);
   if (!open) return null;
   const slot = slotFor(it, wd);
   if (slot === null) return null;
+  // Al final del día: hasta las 19, o más tarde si se puede (sin pisar el plan de la noche).
+  const late = lateEnd(d.day);
+  const lastLimit = late && canGoLate(it) ? Math.min(late, d.night ? d.night.start - 30 : late) : d.end;
+  const parkLimit = it.r.card.category === "parque" ? Math.min(d.end, sunset + 30) : Infinity;
+  const raw = (a: [number, number], b: [number, number]) => rawTravel(distance(a, b)).minutes + (distance(a, b) / 1000) * 4;
+  let best: { cost: number; apply: () => Visit } | null = null;
   let prevEnd = d.start;
   let prevPos = base;
   const blocks = [...d.entries, null];
-  // Al final del día: hasta las 19, o más tarde si no tiene horario (sin pisar el plan de la noche).
-  const late = lateEnd(d.day);
-  const lastLimit = late && canGoLate(it) ? Math.min(late, d.night ? d.night.start - 30 : late) : d.end;
   for (let i = 0; i < blocks.length; i++) {
     const next = blocks[i];
     const t1 = travel(prevPos, it.pos);
@@ -646,28 +664,38 @@ function insertInGap(d: ItineraryDay, it: Item, base: [number, number]): Visit |
     const start = slot ?? Math.max(arrive, open[0]);
     const end = start + it.minutes;
     const okStart = slot === undefined || arrive <= slot;
+    const nextPos = next ? posOf(next, it.pos) : null;
+    const t2 = next && next.kind === "visita" ? travel(it.pos, nextPos!) : null;
+    const fits = next
+      ? end <= Math.min(open[1], parkLimit) && end + (t2?.minutes ?? 0) <= next.start
+      : end <= Math.min(open[1], lastLimit, parkLimit);
+    if (okStart && fits) {
+      let cost = raw(prevPos, it.pos) + (nextPos ? raw(it.pos, nextPos) - raw(prevPos, nextPos) : 0);
+      if (it.outdoor) cost += Math.max(0, end - (sunset + 30)) * 0.1;
+      const at = i;
+      const nxt = next;
+      if (!best || cost < best.cost)
+        best = {
+          cost,
+          apply: () => {
+            const v: Visit = { kind: "visita", r: it.r, variant: it.variant, variantLabel: it.variantLabel, start, end, travel: t1.minutes ? t1 : null };
+            if (nxt && nxt.kind === "visita") nxt.travel = t2 && t2.minutes ? t2 : null;
+            d.entries.splice(at, 0, v);
+            return v;
+          },
+        };
+    }
     if (next) {
-      const nextPos = posOf(next, it.pos);
-      const t2 = next.kind === "visita" ? travel(it.pos, nextPos) : { minutes: 0 };
-      if (okStart && end <= open[1] && end + t2.minutes <= next.start) {
-        const v: Visit = { kind: "visita", r: it.r, variant: it.variant, variantLabel: it.variantLabel, start, end, travel: t1.minutes ? t1 : null };
-        if (next.kind === "visita") next.travel = t2.minutes ? (t2 as Travel) : null;
-        d.entries.splice(i, 0, v);
-        return v;
-      }
       prevEnd = next.end;
       prevPos = posOf(next, prevPos);
-    } else if (okStart && end <= Math.min(open[1], lastLimit)) {
-      const v: Visit = { kind: "visita", r: it.r, variant: it.variant, variantLabel: it.variantLabel, start, end, travel: t1.minutes ? t1 : null };
-      d.entries.push(v);
-      return v;
     }
   }
-  return null;
+  return best;
 }
 
 export function personalize(general: Itinerary, results: Results, city: City, decisions: Record<string, Decision>, person: string): Itinerary {
   const base: [number, number] = [city.base.lat, city.base.lng];
+  const sunset = toMin(city.sunset);
   const clone = (e: Entry): Entry => ({ ...e, travel: e.kind === "visita" && e.travel ? { ...e.travel } : undefined }) as Entry;
   const days: ItineraryDay[] = general.days.map((d) => ({ ...d, entries: d.entries.map(clone), night: d.night ? { ...d.night } : null }));
   // Si en algo del grupo esa persona eligió otra opción (ver de afuera en vez de subir, por ejemplo), se le avisa.
@@ -686,7 +714,14 @@ export function personalize(general: Itinerary, results: Results, city: City, de
     // Lo que es "de subgrupo": al menos dos ganas, o un imperdible propio.
     .filter((r) => r.likers.includes(person) && (r.likers.length >= 2 || r.musts.includes(person)))
     .filter((r) => !inGeneral.has(r.card.id) && !groupLeft.has(r.card.id) && decisions[r.card.id]?.status !== "nofue")
-    .sort((a, b) => Number(b.musts.includes(person)) - Number(a.musts.includes(person)) || b.likes - a.likes || b.score - a.score);
+    // Primero lo de la noche (tiene hora), después lo de día en los huecos; dentro de cada uno, los imperdibles y lo más votado.
+    .sort(
+      (a, b) =>
+        Number(b.card.time_pref === "noche") - Number(a.card.time_pref === "noche") ||
+        Number(b.musts.includes(person)) - Number(a.musts.includes(person)) ||
+        b.likes - a.likes ||
+        b.score - a.score,
+    );
 
   const leftovers: { r: CardResult; reason: string }[] = [];
   let added = 0;
@@ -710,14 +745,14 @@ export function personalize(general: Itinerary, results: Results, city: City, de
       const options = days
         .filter((d) => !d.entries.some((e) => e.kind === "visita" && e.fullDay) && canDo(it, d.day.weekday))
         .filter((d) => !isFar || d.entries.some((e) => e.kind === "visita" && e.r.card.zone === r.card.zone))
-        .sort((a, b) => {
-          const near = (d: ItineraryDay) => Math.min(...d.entries.filter((e): e is Visit => e.kind === "visita").map((e) => distance([e.r.card.lat, e.r.card.lng], it.pos)), distance(base, it.pos));
-          return near(a) - near(b);
-        });
+;
+      // De todos los huecos de todos los días, el que menos desvío agrega.
+      let pick: { cost: number; apply: () => Visit } | null = null;
       for (const d of options) {
-        v = insertInGap(d, it, base);
-        if (v) break;
+        const g = bestGap(d, it, base, sunset);
+        if (g && (!pick || g.cost < pick.cost)) pick = g;
       }
+      if (pick) v = pick.apply();
     }
     if (v) {
       v.personal = others;
@@ -737,6 +772,12 @@ export function personalize(general: Itinerary, results: Results, city: City, de
     }
   }
   for (const d of days) {
+    // Lo de la noche arranca después de lo último del día (con media hora para llegar).
+    const lastEnd = d.entries.reduce((m, e) => Math.max(m, e.end), 0);
+    if (d.night && d.night.start < lastEnd + 30) {
+      const len = d.night.end - d.night.start;
+      d.night = { ...d.night, start: lastEnd + 30, end: lastEnd + 30 + len };
+    }
     const busy = busyMinutes(d.entries, d.start, d.end);
     d.freeMinutes = d.entries.some((e) => e.kind === "visita" && e.fullDay) ? 0 : Math.max(0, d.end - d.start - busy);
   }

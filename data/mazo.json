@@ -2437,7 +2437,12 @@
       },
       "outdoor": true,
       "time_pref": "cualquiera",
-      "hours": null,
+      "hours": {
+        "default": [
+          "08:00",
+          "16:00"
+        ]
+      },
       "closed_days": [],
       "only_days": [],
       "preferred_days": [],
@@ -2445,7 +2450,9 @@
       "booking": null,
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "Con luz: antes de las 16 (oscurece 16:20)."
+      ],
       "tags": [
         "gratis",
         "fotos",

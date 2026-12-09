@@ -42,7 +42,19 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
   const { data: stored } = usePolling<{ saved: SavedItinerary | null }>(revealed ? `/api/itinerary?city=${city}` : null, 0);
   const [fresh, setFresh] = useState<SavedItinerary | null>(null);
   const plans = fresh ?? stored?.saved ?? null;
-  const [picked, setWho] = useState<string | null>(null);
+  // La pestaña elegida queda en el link (?quien=Rapo): sobrevive a recargar, volver a generar o compartir el link.
+  const [picked, setPicked] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    const q = new URLSearchParams(window.location.search).get("quien");
+    return q && (q === "general" || voters.includes(q)) ? q : null;
+  });
+  const setWho = (m: string | null) => {
+    setPicked(m);
+    const url = new URL(window.location.href);
+    if (m) url.searchParams.set("quien", m);
+    else url.searchParams.delete("quien");
+    window.history.replaceState(null, "", url);
+  };
   const who = picked ?? (member && voters.includes(member) ? member : "general");
   const stale = !!plans && !!results && !!dec && inputsKey(results, dec.decisions) !== plans.inputs;
   const [busy, setBusy] = useState(false);
@@ -66,7 +78,6 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
       const people = Object.fromEntries(voters.map((m) => [m, personalize(general, res, cityInfo, d.decisions, m)]));
       const saved: SavedItinerary = { generatedAt: new Date().toISOString(), by: member ?? null, inputs: inputsKey(res, d.decisions), general, people };
       setFresh(saved);
-      setWho(null);
       // Se guarda para todo el grupo; si falla, igual se ve en este celu.
       await sendJSON("/api/itinerary", "POST", { city, data: saved }).catch(() => setGenError("Se armó, pero no se pudo guardar para el resto."));
     } catch (e) {
