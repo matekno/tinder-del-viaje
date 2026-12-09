@@ -1006,3 +1006,30 @@ export function moveVisit(plan: Itinerary, city: City, id: string, target: numbe
     return [at.di, target];
   });
 }
+
+// ---------- Pasar por el alojamiento antes de la noche ----------
+// Si entre lo último del día y el plan de la noche hay más de 2 horas, se vuelve al alojamiento y se sale de nuevo.
+export const NIGHT_BREAK = 120;
+
+export type NightBreak = { backAt: number; back: Travel; leaveAt: number; go: Travel };
+
+export function nightBreak(d: ItineraryDay, base: [number, number]): NightBreak | null {
+  if (!d.night) return null;
+  const last = [...d.entries].reverse().find((e): e is Visit => e.kind === "visita");
+  const lastEnd = d.entries.reduce((m, e) => Math.max(m, e.end), d.start);
+  if (d.night.start - lastEnd <= NIGHT_BREAK) return null;
+  const from: [number, number] = last ? [last.r.card.lat, last.r.card.lng] : base;
+  const nightPos: [number, number] = [d.night.r.card.lat, d.night.r.card.lng];
+  // Para mostrar se usa el tiempo real aunque sea corto (acá sí importa a qué hora salir).
+  const back = rawTravel(distance(from, base));
+  const go = rawTravel(distance(base, nightPos));
+  return { backAt: lastEnd, back, leaveAt: d.night.start - Math.max(go.minutes, 5), go };
+}
+
+// Al final del día siempre se vuelve al alojamiento: desde lo de la noche, o desde la última parada.
+export function dayEnd(d: ItineraryDay, base: [number, number]): { at: number; back: Travel } | null {
+  const last = d.night ?? [...d.entries].reverse().find((e): e is Visit => e.kind === "visita");
+  if (!last) return null;
+  const at = d.night ? d.night.end : d.entries.reduce((m, e) => Math.max(m, e.end), d.start);
+  return { at, back: rawTravel(distance([last.r.card.lat, last.r.card.lng], base)) };
+}

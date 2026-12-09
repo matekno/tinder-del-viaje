@@ -2,7 +2,7 @@
 
 // Dibuja una imagen (JPG) de un día del itinerario: mapa con el recorrido numerado y la lista con horarios.
 // Se arma en el navegador con un canvas y los mismos tiles de OpenStreetMap que el mapa de la app, sin librerías extra.
-import { fmt, type ItineraryDay, type Visit } from "./itinerary";
+import { dayEnd, fmt, nightBreak, type ItineraryDay, type Visit } from "./itinerary";
 
 const W = 1080;
 const M = 40; // margen
@@ -301,6 +301,13 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
       num: String(n),
     });
   }
+  const basePt: [number, number] = [base.lat, base.lng];
+  const brk = nightBreak(day, basePt);
+  const end = dayEnd(day, basePt);
+  if (day.night && brk) {
+    rows.push({ time: fmt(brk.backAt), label: "Vuelta al alojamiento", detail: `${brk.back.minutes} min · descanso hasta la noche`, color: C.base, num: "🏠", muted: true });
+    rows.push({ time: fmt(brk.leaveAt), label: `Salida hacia ${day.night.r.card.name}`, detail: `${brk.go.minutes} min`, color: C.base, num: "🏠", muted: true });
+  }
   if (day.night) {
     n++;
     rows.push({
@@ -311,6 +318,7 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
       num: String(n),
     });
   }
+  if (end) rows.push({ time: fmt(end.at), label: "Vuelta al alojamiento", detail: `${Math.max(end.back.minutes, 5)} min`, color: C.base, num: "🏠", muted: true });
   if (!rows.length) rows.push({ time: "", label: "Día libre", detail: "No hay nada con quórum que abra este día.", color: "#3a3646", num: "·", muted: true });
 
   const ROW = 96;
@@ -385,10 +393,29 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
 
   // Recorrido: borde blanco y color encima; punteado cuando es en transporte
   const real = [toXY(base), ...stops.map((s) => toXY({ lat: s.v.r.card.lat, lng: s.v.r.card.lng }))];
+  // Vuelta al alojamiento: línea fina gris punteada.
+  const drawReturn = (a: XY, b: XY) => {
+    if (Math.hypot(b.x - a.x, b.y - a.y) < 4) return;
+    ctx.setLineDash([10, 12]);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  if (real.length > 1) drawReturn(real[real.length - 1], real[0]);
   for (let i = 1; i < real.length; i++) {
-    const a = real[i - 1];
+    let a = real[i - 1];
     const b = real[i];
     const s = stops[i - 1];
+    // Si antes de la noche se pasa por el alojamiento, se dibuja la vuelta y se sale de nuevo desde ahí.
+    if (s.night && brk) {
+      drawReturn(a, real[0]);
+      a = real[0];
+    }
     const walking = !s.v.travel || s.v.travel.mode === "caminando";
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
