@@ -297,7 +297,8 @@
         "kew": "Kew (afueras)",
         "oxford": "Oxford (excursión)",
         "cambridge": "Cambridge (excursión)",
-        "stonehenge": "Stonehenge y Bath (excursión)"
+        "stonehenge": "Stonehenge y Bath (excursión)",
+        "stratford": "Stratford (London Stadium)"
       },
       "paris": {
         "eiffel": "Torre Eiffel, Trocadéro e Inválidos",
@@ -562,7 +563,7 @@
         "label": "Gratis"
       },
       "duration": {
-        "minutes": 180,
+        "minutes": 210,
         "class": "media"
       },
       "outdoor": false,
