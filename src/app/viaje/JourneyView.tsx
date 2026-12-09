@@ -4,29 +4,62 @@ import { useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { PhoneHeader } from "@/components/PhoneHeader";
 import { useMember } from "@/lib/client";
-import { VEHICLE, companions, memberJourney, type Block, type DayEvent, type Journey, type Leg, type Night, type Stay } from "@/lib/journey";
+import { companions, memberJourney, type Block, type Journey } from "@/lib/journey";
 import { cx, joinEs } from "@/lib/ui";
+import { CalendarView } from "./CalendarView";
+import { EventRow, NightRow, dayLabel, shortDate, type WithLabel } from "./rows";
 
-const WEEKDAYS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
-const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-
-function shortDate(date: string) {
-  const [, m, d] = date.split("-").map(Number);
-  return `${d} ${MONTHS[m - 1]}`;
-}
-
-function dayLabel(date: string) {
-  return `${WEEKDAYS[new Date(`${date}T12:00:00Z`).getUTCDay()]} ${shortDate(date)}`;
-}
-
-const LEG_ICON = { avion: "✈️", bus: "🚌", tren: "🚆" };
-const LEG_NAME = { avion: "Vuelo", bus: "Bus", tren: "Tren" };
+type Mode = "calendario" | "lista";
 
 export function JourneyView({ members, journey }: { members: string[]; journey: Journey }) {
   const member = useMember();
-  const [picked, setPicked] = useState<string | null>(null);
+  const [mode, setMode] = useState<Mode>("calendario");
+  // undefined: todavía no eligió a nadie. null: todos (solo en el calendario).
+  const [picked, setPicked] = useState<string | null | undefined>(undefined);
   if (member === undefined) return null;
-  const who = picked ?? (member && members.includes(member) ? member : members[0]);
+  const me = member && members.includes(member) ? member : null;
+  const calendar = mode === "calendario";
+  const who = calendar ? (picked ?? null) : (picked ?? me ?? members[0]);
+  const chip = (on: boolean) => cx("flex h-9 shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3 text-sm font-semibold", on ? "bg-white text-black" : "bg-white/10");
+
+  return (
+    <main className={cx("mx-auto flex min-h-dvh flex-col pb-16", calendar ? "max-w-md md:max-w-3xl lg:max-w-7xl" : "max-w-md")}>
+      <PhoneHeader
+        title="El viaje"
+        back="/"
+        member={member}
+        members={members}
+        right={
+          <div className="flex rounded-full bg-white/10 p-0.5 text-xs font-semibold" role="tablist" aria-label="Cómo ver el viaje">
+            {(["calendario", "lista"] as const).map((m) => (
+              <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={cx("rounded-full px-3 py-1.5", mode === m && "bg-white text-black")}>
+                {m === "calendario" ? "Calendario" : "Día a día"}
+              </button>
+            ))}
+          </div>
+        }
+      />
+
+      <div className="no-scrollbar sticky top-0 z-20 flex h-12 items-center gap-2 overflow-x-auto bg-bg px-4">
+        {calendar && (
+          <button onClick={() => setPicked(null)} className={cx(chip(who === null), "pl-3")}>
+            Todos
+          </button>
+        )}
+        {members.map((m) => (
+          <button key={m} onClick={() => setPicked(m)} className={chip(who === m)}>
+            <Avatar name={m} members={members} size="sm" /> {m}
+          </button>
+        ))}
+      </div>
+
+      {calendar ? <CalendarView journey={journey} members={members} who={who} me={me} /> : <DayList journey={journey} members={members} who={who!} me={me} />}
+      <p className="mt-4 px-6 text-center text-xs text-muted">Horas locales de cada lugar. Actualizado el {shortDate(journey.updated)}.</p>
+    </main>
+  );
+}
+
+function DayList({ journey, members, who, me }: { journey: Journey; members: string[]; who: string; me: string | null }) {
   const { blocks, places, missing } = memberJourney(journey, who);
   const first = blocks[0];
   const last = blocks[blocks.length - 1];
@@ -34,7 +67,7 @@ export function JourneyView({ members, journey }: { members: string[]; journey: 
   const end = last ? (last.kind === "dia" ? last.date : last.to) : null;
 
   // Con quién comparte una estadía o un traslado.
-  const withLabel = (group: string[], outsider?: string) => {
+  const withLabel: WithLabel = (group, outsider) => {
     const others = companions(group, who);
     if (others.length === members.length - 1) return `los ${members.length} juntos`;
     if (!others.length) return outsider ? `con ${outsider}` : "por su cuenta";
@@ -42,23 +75,9 @@ export function JourneyView({ members, journey }: { members: string[]; journey: 
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col pb-16">
-      <PhoneHeader title="El viaje" back="/" member={member} members={members} />
-
-      <div className="no-scrollbar sticky top-0 z-20 flex gap-2 overflow-x-auto bg-bg px-4 py-2">
-        {members.map((m) => (
-          <button
-            key={m}
-            onClick={() => setPicked(m)}
-            className={cx("flex shrink-0 items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-sm font-semibold", who === m ? "bg-white text-black" : "bg-white/10")}
-          >
-            <Avatar name={m} members={members} size="sm" /> {m}
-          </button>
-        ))}
-      </div>
-
+    <>
       <section className="px-4 pt-2">
-        <h1 className="font-display text-3xl font-extrabold">{who === member ? "Tu viaje" : `El viaje de ${who}`}</h1>
+        <h1 className="font-display text-3xl font-extrabold">{who === me ? "Tu viaje" : `El viaje de ${who}`}</h1>
         {start && end && (
           <p className="mt-1 text-sm text-muted">
             Del {shortDate(start)} al {shortDate(end)} · {places.join(" → ")}
@@ -96,12 +115,9 @@ export function JourneyView({ members, journey }: { members: string[]; journey: 
           </ul>
         </section>
       )}
-      <p className="mt-4 px-6 text-center text-xs text-muted">Horas locales de cada lugar. Actualizado el {shortDate(journey.updated)}.</p>
-    </main>
+    </>
   );
 }
-
-type WithLabel = (group: string[], outsider?: string) => string;
 
 function DayCard({ block, withLabel }: { block: Extract<Block, { kind: "dia" }>; withLabel: WithLabel }) {
   return (
@@ -118,95 +134,5 @@ function DayCard({ block, withLabel }: { block: Extract<Block, { kind: "dia" }>;
         </div>
       )}
     </section>
-  );
-}
-
-function Row({ time, icon, title, children, tone }: { time?: string | null; icon: string; title: string; children?: React.ReactNode; tone?: "muted" }) {
-  return (
-    <li className="flex gap-3">
-      <span className="w-11 shrink-0 pt-0.5 text-right text-sm tabular-nums text-muted">{time ?? ""}</span>
-      <div className="min-w-0 flex-1">
-        <div className={cx("font-semibold", tone === "muted" && "text-white/70")}>
-          {icon} {title}
-        </div>
-        {children && <div className="mt-0.5 text-sm text-muted">{children}</div>}
-      </div>
-    </li>
-  );
-}
-
-const Unverified = () => <span className="ml-1 rounded-full bg-white/10 px-2 py-0.5 text-xs">sin comprobante</span>;
-
-function EventRow({ e, withLabel }: { e: DayEvent; withLabel: WithLabel }) {
-  if (e.kind === "falta")
-    return (
-      <li className="rounded-2xl bg-must/15 px-3 py-2 text-sm text-must">⚠️ {e.text}</li>
-    );
-  if (e.kind === "espera")
-    return (
-      <li className="flex gap-3 text-sm text-muted">
-        <span className="w-11 shrink-0" />
-        <span>⏳ {e.text}</span>
-      </li>
-    );
-  if ("leg" in e) {
-    const l: Leg = e.leg;
-    if (e.kind === "llega")
-      return (
-        <Row time={e.time ?? "?"} icon="📍" title={`Llegada a ${l.to}`} tone="muted">
-          {l.arrive.place}
-        </Row>
-      );
-    return (
-      <Row time={e.time ?? "?"} icon={l.mode ? LEG_ICON[l.mode] : "🧭"} title={`${l.mode ? LEG_NAME[l.mode] : "Viaje"} a ${l.to}`}>
-        {[l.depart.place ?? `Sale de ${l.from}`, l.carrier, withLabel(l.who)].filter(Boolean).join(" · ")}
-        {!e.time && " · hora a confirmar"}
-        {l.source === "cronograma" && <Unverified />}
-        {l.note && <div>{l.note}</div>}
-      </Row>
-    );
-  }
-  const s: Stay = e.stay;
-  if (e.kind === "entrada")
-    return (
-      <Row time={e.time} icon="🔑" title="Check-in">
-        Desde las {e.time} · {s.lodging?.name ?? s.place}
-        {s.lodging?.address && <div>{s.lodging.address}</div>}
-      </Row>
-    );
-  return (
-    <Row time={e.early ? null : e.time} icon="🧳" title={e.early ? "Check-out antes de salir" : "Check-out"}>
-      {e.early ? `El límite es a las ${e.time}` : `Hasta las ${e.time}`} · {s.lodging?.name ?? s.place}
-    </Row>
-  );
-}
-
-function NightRow({ night, withLabel, quiet }: { night: Night; withLabel: WithLabel; quiet?: boolean }) {
-  if (night.kind === "falta")
-    return (
-      <p className={cx("rounded-2xl bg-must/15 px-3 py-2 text-sm text-must", quiet && "mt-2")}>
-        ⚠️ Falta cargar dónde duerme{night.place ? ` (queda en ${night.place})` : ""}.
-      </p>
-    );
-  if (night.kind === "viaje")
-    return (
-      <p className="text-sm">
-        🌙 <b>Noche en {night.leg.mode ? VEHICLE[night.leg.mode] : "viaje"}</b> <span className="text-muted">a {night.leg.to}</span>
-      </p>
-    );
-  const s = night.stay;
-  return (
-    <div className={cx("text-sm", quiet && "mt-1")}>
-      <div>
-        {quiet ? "📍" : "🛏️"} <b>{quiet ? s.place : `Noche en ${s.place}`}</b> <span className="text-muted">· {withLabel(s.who, s.with)}</span>
-        {s.source === "cronograma" && <Unverified />}
-      </div>
-      {s.lodging && (
-        <div className="mt-0.5 text-muted">
-          {s.lodging.name}
-          {s.lodging.address ? ` · ${s.lodging.address}` : ""}
-        </div>
-      )}
-    </div>
   );
 }
