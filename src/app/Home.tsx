@@ -70,6 +70,13 @@ function Cities({ trip, member }: { trip: Trip; member: string }) {
         <h1 className="mt-2 font-display text-4xl font-extrabold">Hola, {member} 👋</h1>
         <p className="mt-1 text-muted">Votá cada ciudad en el orden que quieras. Nadie ve tus votos hasta el final.</p>
       </div>
+      <Link href="/viaje" className="mx-5 mt-5 flex items-center justify-between gap-3 rounded-3xl border border-line bg-surface p-5">
+        <div>
+          <div className="font-display text-2xl font-extrabold">🧳 El viaje</div>
+          <div className="mt-1 text-sm text-muted">Vuelos, traslados y check-in, día por día.</div>
+        </div>
+        <span className="text-2xl text-muted">›</span>
+      </Link>
       <div className="mt-6 space-y-4 px-5">
         {trip.cities.map((c) => {
           const total = progress?.total[c.id] ?? 0;

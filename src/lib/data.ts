@@ -3,9 +3,15 @@
 import mazo from "../../data/mazo.json";
 import fotos from "../../data/fotos.json";
 import transporte from "../../data/transporte.json";
+import viaje from "../../data/viaje.json";
+import type { Journey } from "./journey";
+import { withSchedule } from "./schedule";
 import type { Card, CityId, Transport, Trip } from "./types";
 
-export const trip = mazo.trip as unknown as Trip;
+export const journey = viaje as unknown as Journey;
+// Los días y los votantes de cada ciudad salen del viaje real; el mazo solo aporta los datos de cada día (qué abre, qué cierra).
+const deck = mazo.trip as unknown as Trip;
+export const trip: Trip = { ...deck, cities: deck.cities.map((c) => withSchedule(journey, c)) };
 export const seedCards = mazo.cards as unknown as Card[];
 export const photos = fotos as Record<string, { url: string | null; gallery: string[] }>;
 export const transport = transporte as unknown as Transport;

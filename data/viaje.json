@@ -1,0 +1,743 @@
+{
+  "version": 1,
+  "updated": "2026-12-09",
+  "about": "El viaje real: dónde duerme cada uno (stays) y cómo se mueve (legs). Horas en hora local. source dice de dónde sale el dato: 'reserva' = se vio la reserva o el pasaje; 'cronograma' = sale del cronograma del grupo, sin comprobante; 'pere' = lo cargó Pere en el mazo. Todavía no lo usa ninguna pantalla.",
+  "members": [
+    "Rapo",
+    "Romi",
+    "Pere",
+    "Ari",
+    "Colton",
+    "Mati",
+    "Uri"
+  ],
+  "stays": [
+    {
+      "id": "israel",
+      "place": "Israel",
+      "city": null,
+      "who": [
+        "Rapo",
+        "Romi",
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "in": {
+        "date": "2026-12-28",
+        "time": null
+      },
+      "out": {
+        "date": "2027-01-12",
+        "time": null
+      },
+      "source": "reserva",
+      "note": "Pere viaja con otro plan: no están cargados sus vuelos."
+    },
+    {
+      "id": "madrid-hostel",
+      "place": "Madrid",
+      "city": null,
+      "lodging": {
+        "name": "Hostelfly Madrid Airport",
+        "address": null
+      },
+      "who": [
+        "Rapo",
+        "Romi",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "in": {
+        "date": "2027-01-12",
+        "time": null
+      },
+      "out": {
+        "date": "2027-01-13",
+        "time": null
+      },
+      "source": "reserva",
+      "note": "La noche del 12, entre el vuelo de Tel Aviv (llega 23:00) y el de Londres (sale 09:30)."
+    },
+    {
+      "id": "londres-1",
+      "place": "Londres",
+      "city": "londres",
+      "lodging": {
+        "name": "Airbnb (Home in Greater London)",
+        "address": "9 Queensborough Terrace, London W2 3TB"
+      },
+      "who": [
+        "Rapo",
+        "Romi",
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "in": {
+        "date": "2027-01-13",
+        "time": "15:00"
+      },
+      "out": {
+        "date": "2027-01-16",
+        "time": "11:00"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "londres-2",
+      "place": "Londres",
+      "city": "londres",
+      "lodging": {
+        "name": "Airbnb (habitación privada para 6, zona 1)",
+        "address": "Ranston St, London NW1 6SY"
+      },
+      "who": [
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "in": {
+        "date": "2027-01-16",
+        "time": "15:00"
+      },
+      "out": {
+        "date": "2027-01-17",
+        "time": "11:00"
+      },
+      "source": "reserva",
+      "note": "Quiénes duermen acá sale de que Rapo y Romi se van el 16 y de que la búsqueda era para 5. El 17 el bus sale 08:30: hay que irse mucho antes del check-out."
+    },
+    {
+      "id": "berlin-rapo",
+      "place": "Berlín",
+      "city": null,
+      "who": [
+        "Rapo"
+      ],
+      "with": "su hermana",
+      "in": {
+        "date": "2027-01-16",
+        "time": null
+      },
+      "out": {
+        "date": "2027-01-19",
+        "time": null
+      },
+      "source": "reserva",
+      "note": "Aparte del grupo: no es la estadía de Berlín de los otros 6."
+    },
+    {
+      "id": "edimburgo",
+      "place": "Edimburgo",
+      "city": null,
+      "who": [
+        "Romi"
+      ],
+      "in": {
+        "date": "2027-01-16",
+        "time": null
+      },
+      "out": {
+        "date": "2027-01-19",
+        "time": null
+      },
+      "source": "cronograma"
+    },
+    {
+      "id": "liverpool",
+      "place": "Liverpool",
+      "city": "liverpool",
+      "lodging": {
+        "name": "Epic (apartamento dúplex para 6)",
+        "address": "Duke St, Liverpool L1 4JR"
+      },
+      "who": [
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "in": {
+        "date": "2027-01-17",
+        "time": "15:00"
+      },
+      "out": {
+        "date": "2027-01-18",
+        "time": "11:00"
+      },
+      "source": "reserva",
+      "note": "Una sola noche. El 18, entre el check-out (11:00) y el bus (23:45), hay que dejar las valijas en algún lado."
+    },
+    {
+      "id": "paris",
+      "place": "París",
+      "city": "paris",
+      "lodging": {
+        "name": "Airbnb (apartamento para 6/7)",
+        "address": "32 Avenue de la République, 75011 Paris"
+      },
+      "who": [
+        "Rapo",
+        "Romi",
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "in": {
+        "date": "2027-01-19",
+        "time": "16:00"
+      },
+      "out": {
+        "date": "2027-01-22",
+        "time": "11:00"
+      },
+      "source": "reserva",
+      "note": "Reserva para 7. El 22, entre el check-out (11:00) y el bus (21:00), hay que dejar las valijas."
+    },
+    {
+      "id": "berlin",
+      "place": "Berlín",
+      "city": "berlin",
+      "lodging": {
+        "name": "MEININGER Hotel Berlin East Side Gallery (habitación de 6 camas)",
+        "address": "Am Postbahnhof 4, 10243 Berlin"
+      },
+      "who": [
+        "Romi",
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "in": {
+        "date": "2027-01-23",
+        "time": "15:00"
+      },
+      "out": {
+        "date": "2027-01-26",
+        "time": "11:00"
+      },
+      "source": "reserva",
+      "note": "El bus llega 10:15 del 23: casi 5 horas hasta el check-in. El 26 Romi y Pere se van 07:28; los otros 4 tienen el día hasta el vuelo de las 20:00."
+    },
+    {
+      "id": "praga",
+      "place": "Praga",
+      "city": "praga",
+      "lodging": {
+        "name": "Airbnb",
+        "address": "Praha 2, cerca de I. P. Pavlova"
+      },
+      "who": [
+        "Romi",
+        "Pere"
+      ],
+      "in": {
+        "date": "2027-01-26",
+        "time": "15:00"
+      },
+      "out": {
+        "date": "2027-01-27",
+        "time": "11:00"
+      },
+      "source": "pere"
+    },
+    {
+      "id": "budapest",
+      "place": "Budapest",
+      "city": "budapest",
+      "lodging": {
+        "name": "Airbnb",
+        "address": "Erzsébetváros (VII), entre Andrássy y el New York Café"
+      },
+      "who": [
+        "Romi",
+        "Pere"
+      ],
+      "in": {
+        "date": "2027-01-28",
+        "time": "14:00"
+      },
+      "out": {
+        "date": "2027-01-30",
+        "time": "10:00"
+      },
+      "source": "pere"
+    }
+  ],
+  "legs": [
+    {
+      "id": "buenos-aires-madrid",
+      "from": "Buenos Aires",
+      "to": "Madrid",
+      "mode": "avion",
+      "carrier": "Iberia IB 106",
+      "overnight": true,
+      "who": [
+        "Rapo",
+        "Romi",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "depart": {
+        "date": "2026-12-27",
+        "time": "19:10",
+        "place": "Ezeiza (EZE)"
+      },
+      "arrive": {
+        "date": "2026-12-28",
+        "time": "10:55",
+        "place": "Madrid (MAD)"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "madrid-tel-aviv",
+      "from": "Madrid",
+      "to": "Israel",
+      "mode": "avion",
+      "carrier": "Iberia IB1873",
+      "who": [
+        "Rapo",
+        "Romi",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "depart": {
+        "date": "2026-12-28",
+        "time": "17:30",
+        "place": "Madrid (MAD)"
+      },
+      "arrive": {
+        "date": "2026-12-28",
+        "time": "23:20",
+        "place": "Tel Aviv (TLV)"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "tel-aviv-madrid",
+      "from": "Israel",
+      "to": "Madrid",
+      "mode": "avion",
+      "carrier": "Iberia IB1872",
+      "who": [
+        "Rapo",
+        "Romi",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "depart": {
+        "date": "2027-01-12",
+        "time": "18:30",
+        "place": "Tel Aviv (TLV)"
+      },
+      "arrive": {
+        "date": "2027-01-12",
+        "time": "23:00",
+        "place": "Madrid (MAD)"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "madrid-londres",
+      "from": "Madrid",
+      "to": "Londres",
+      "mode": "avion",
+      "carrier": "Iberia IB0983",
+      "who": [
+        "Rapo",
+        "Romi",
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "depart": {
+        "date": "2027-01-13",
+        "time": "09:30",
+        "place": "Madrid (MAD)"
+      },
+      "arrive": {
+        "date": "2027-01-13",
+        "time": "10:50",
+        "place": "London Gatwick (LGW)"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "londres-berlin-rapo",
+      "from": "Londres",
+      "to": "Berlín",
+      "mode": "avion",
+      "carrier": "Ryanair FR147",
+      "who": [
+        "Rapo"
+      ],
+      "depart": {
+        "date": "2027-01-16",
+        "time": "13:30",
+        "place": "London Stansted (STN)"
+      },
+      "arrive": {
+        "date": "2027-01-16",
+        "time": "16:15",
+        "place": "Berlin Brandenburg (BER)"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "londres-edimburgo",
+      "from": "Londres",
+      "to": "Edimburgo",
+      "mode": null,
+      "who": [
+        "Romi"
+      ],
+      "depart": {
+        "date": "2027-01-16",
+        "time": null,
+        "place": null
+      },
+      "arrive": {
+        "date": "2027-01-16",
+        "time": null,
+        "place": null
+      },
+      "source": "cronograma"
+    },
+    {
+      "id": "londres-liverpool",
+      "from": "Londres",
+      "to": "Liverpool",
+      "mode": "bus",
+      "carrier": "FlixBus",
+      "who": [
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "depart": {
+        "date": "2027-01-17",
+        "time": "08:30",
+        "place": "London Finchley Road (Stop CL), 235 Finchley Road, NW3 6NN"
+      },
+      "arrive": {
+        "date": "2027-01-17",
+        "time": "13:50",
+        "place": "Liverpool One Bus Station, Canning Place, L1 8JX"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "liverpool-londres",
+      "from": "Liverpool",
+      "to": "Londres",
+      "mode": "bus",
+      "carrier": "FlixBus",
+      "overnight": true,
+      "who": [
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "depart": {
+        "date": "2027-01-18",
+        "time": "23:45",
+        "place": "Liverpool One Bus Station, Canning Place, L1 8JX"
+      },
+      "arrive": {
+        "date": "2027-01-19",
+        "time": "05:30",
+        "place": "London Finchley Road (Stop CL), 235 Finchley Road, NW3 6NN"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "berlin-paris-rapo",
+      "from": "Berlín",
+      "to": "París",
+      "mode": "avion",
+      "carrier": "Condor DE 4003 + DE 4304",
+      "who": [
+        "Rapo"
+      ],
+      "depart": {
+        "date": "2027-01-19",
+        "time": "11:00",
+        "place": "Berlín"
+      },
+      "arrive": {
+        "date": "2027-01-19",
+        "time": "15:35",
+        "place": "Paris Charles de Gaulle (CDG)"
+      },
+      "source": "reserva",
+      "note": "Escala en Fráncfort: llega 12:10 y sale 14:15."
+    },
+    {
+      "id": "edimburgo-vuelta",
+      "from": "Edimburgo",
+      "to": "París",
+      "mode": null,
+      "who": [
+        "Romi"
+      ],
+      "depart": {
+        "date": "2027-01-19",
+        "time": null,
+        "place": null
+      },
+      "arrive": {
+        "date": "2027-01-19",
+        "time": null,
+        "place": null
+      },
+      "source": "cronograma",
+      "note": "No se sabe si vuelve a Londres para ir con el grupo o va directo a París."
+    },
+    {
+      "id": "londres-paris",
+      "from": "Londres",
+      "to": "París",
+      "mode": null,
+      "who": [
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "depart": {
+        "date": "2027-01-19",
+        "time": null,
+        "place": null
+      },
+      "arrive": {
+        "date": "2027-01-19",
+        "time": null,
+        "place": null
+      },
+      "source": "cronograma",
+      "note": "Romi avisó en el grupo que los pasajes llegaron por mail. Falta hora, medio y si Romi va en el mismo."
+    },
+    {
+      "id": "paris-berlin",
+      "from": "París",
+      "to": "Berlín",
+      "mode": "bus",
+      "carrier": "FlixBus",
+      "overnight": true,
+      "who": [
+        "Romi",
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "depart": {
+        "date": "2027-01-22",
+        "time": "21:00",
+        "place": "Paris (Bercy Seine)"
+      },
+      "arrive": {
+        "date": "2027-01-23",
+        "time": "10:15",
+        "place": "Berlin central bus station (ZOB)"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "madrid-buenos-aires-rapo",
+      "from": "Madrid",
+      "to": "Buenos Aires",
+      "mode": "avion",
+      "carrier": "Iberia IB 103",
+      "overnight": true,
+      "who": [
+        "Rapo"
+      ],
+      "depart": {
+        "date": "2027-01-24",
+        "time": "23:59",
+        "place": "Madrid (MAD)"
+      },
+      "arrive": {
+        "date": "2027-01-25",
+        "time": "09:10",
+        "place": "Ezeiza (EZE)"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "berlin-praga",
+      "from": "Berlín",
+      "to": "Praga",
+      "mode": "tren",
+      "carrier": "RJ 387",
+      "who": [
+        "Romi",
+        "Pere"
+      ],
+      "depart": {
+        "date": "2027-01-26",
+        "time": "07:28",
+        "place": "Berlin Hbf"
+      },
+      "arrive": {
+        "date": "2027-01-26",
+        "time": "11:25",
+        "place": "Praha hl.n."
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "berlin-madrid",
+      "from": "Berlín",
+      "to": "Madrid",
+      "mode": "avion",
+      "carrier": "Ryanair FR 2527",
+      "who": [
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "depart": {
+        "date": "2027-01-26",
+        "time": "20:00",
+        "place": "Berlin Brandenburg (BER)"
+      },
+      "arrive": {
+        "date": "2027-01-26",
+        "time": "23:10",
+        "place": "Madrid (MAD)"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "praga-budapest",
+      "from": "Praga",
+      "to": "Budapest",
+      "mode": "bus",
+      "carrier": "FlixBus N260",
+      "overnight": true,
+      "who": [
+        "Romi",
+        "Pere"
+      ],
+      "depart": {
+        "date": "2027-01-27",
+        "time": "23:45",
+        "place": "Praha ÚAN Florenc"
+      },
+      "arrive": {
+        "date": "2027-01-28",
+        "time": "06:25",
+        "place": "Budapest Népliget"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "madrid-buenos-aires-4",
+      "from": "Madrid",
+      "to": "Buenos Aires",
+      "mode": "avion",
+      "carrier": "Iberia IB 103",
+      "overnight": true,
+      "who": [
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "depart": {
+        "date": "2027-01-27",
+        "time": "23:59",
+        "place": "Madrid (MAD)"
+      },
+      "arrive": {
+        "date": "2027-01-28",
+        "time": "09:10",
+        "place": "Ezeiza (EZE)"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "budapest-madrid",
+      "from": "Budapest",
+      "to": "Madrid",
+      "mode": "avion",
+      "carrier": "Ryanair FR5712",
+      "who": [
+        "Romi",
+        "Pere"
+      ],
+      "depart": {
+        "date": "2027-01-30",
+        "time": "16:15",
+        "place": "Budapest (BUD)"
+      },
+      "arrive": {
+        "date": "2027-01-30",
+        "time": "19:35",
+        "place": "Madrid (MAD)"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "madrid-buenos-aires-romi",
+      "from": "Madrid",
+      "to": "Buenos Aires",
+      "mode": "avion",
+      "carrier": "Iberia IB 103",
+      "overnight": true,
+      "who": [
+        "Romi"
+      ],
+      "depart": {
+        "date": "2027-01-31",
+        "time": "23:59",
+        "place": "Madrid (MAD)"
+      },
+      "arrive": {
+        "date": "2027-02-01",
+        "time": "09:10",
+        "place": "Ezeiza (EZE)"
+      },
+      "source": "reserva"
+    }
+  ],
+  "pending": [
+    "Londres → París del 19: hora, medio y quiénes van.",
+    "Romi: ida y vuelta de Edimburgo, y dónde duerme en Madrid el 30.",
+    "Rapo: cómo va de París a Madrid y dónde duerme el 22 y el 23.",
+    "Ari, Colton, Mati y Uri: dónde duermen en Madrid el 26.",
+    "Pere: los vuelos a Israel, cómo llega a Madrid para el vuelo del 13 y la vuelta después del 30."
+  ]
+}

@@ -12,14 +12,14 @@ import { buildPdf } from "@/lib/pdf";
 import {
   addVisit,
   buildItinerary,
+  dayEnd,
   fmt,
   inputsKey,
   moveToDay,
   moveVisit,
   moveWithinDay,
-  dayEnd,
   nightBreak,
-  personalize,
+  personalizeAll,
   removeVisit,
   setDuration,
   type Itinerary,
@@ -84,7 +84,9 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
     let next: SavedItinerary;
     if (who === "general") {
       const general = fn(plans.general);
-      const people = Object.fromEntries(voters.map((m) => [m, { ...personalize(general, results, cityInfo, dec.decisions, m), edited: general.edited }]));
+      // Se rehacen los de cada uno juntos, para que los planes de subgrupo sigan coincidiendo.
+      const all = personalizeAll(general, results, cityInfo, dec.decisions, voters);
+      const people = Object.fromEntries(voters.map((m) => [m, { ...all[m], edited: general.edited }]));
       next = { ...plans, general, people };
     } else next = { ...plans, people: { ...plans.people, [who]: fn(plans.people[who]) } };
     next = { ...next, editedAt: new Date().toISOString(), editedBy: member ?? null };
@@ -114,7 +116,7 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
             ),
         }
       : null;
-  const stale = !!plans && !!results && !!dec && inputsKey(results, dec.decisions) !== plans.inputs;
+  const stale = !!plans && !!results && !!dec && inputsKey(results, dec.decisions, cityInfo) !== plans.inputs;
   const [busy, setBusy] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
   const total = progress?.total[city] ?? 0;
@@ -134,8 +136,8 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
       ]);
       await new Promise((r) => setTimeout(r, 450));
       const general = buildItinerary(res, cityInfo, d.decisions, trip.zones[city]);
-      const people = Object.fromEntries(voters.map((m) => [m, personalize(general, res, cityInfo, d.decisions, m)]));
-      const saved: SavedItinerary = { generatedAt: new Date().toISOString(), by: member ?? null, inputs: inputsKey(res, d.decisions), general, people };
+      const people = personalizeAll(general, res, cityInfo, d.decisions, voters);
+      const saved: SavedItinerary = { generatedAt: new Date().toISOString(), by: member ?? null, inputs: inputsKey(res, d.decisions, cityInfo), general, people };
       setFresh(saved);
       // Se guarda para todo el grupo; si falla, igual se ve en este celu.
       await sendJSON("/api/itinerary", "POST", { city, data: saved }).catch(() => setGenError("Se armó, pero no se pudo guardar para el resto."));
@@ -146,7 +148,7 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
     }
   }
 
-  const plan = plans ? (who === "general" ? plans.general : plans.people[who]) : null;
+  const plan = plans ? (who === "general" ? plans.general : (plans.people[who] ?? plans.general)) : null;
   const blocked = !allVoted ? `Faltan votar: ${joinEs(missing)}.` : !revealed ? "Ya votaron todos. Falta revelar la ciudad en la tele (nadie ve resultados antes)." : null;
 
   return (
@@ -158,7 +160,8 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
           <h1 className="font-display text-3xl font-extrabold">🗓️ Armar el itinerario</h1>
           <p className="mt-2 text-sm text-muted">
             El general usa lo que tuvo quórum: lo marcado <b className="text-white">✅ Va</b> en la mesa o, si no la hicieron, los matches. Después cada uno tiene el
-            suyo: el general más lo que votó y no llegó al quórum, metido en los huecos y con quién va. Respeta horarios, días de apertura y distancias, y pasea de 9 a
+            suyo: el general más lo que votó y no llegó al quórum, metido en los huecos y coordinado con los que también lo votaron. Los días salen del viaje real:
+            arranca cuando llegan, corta antes de cada traslado y cuenta solo a los que están ese día. Respeta horarios, días de apertura y distancias, y pasea de 9 a
             19 con una hora para almorzar.
           </p>
           {blocked && <p className="mt-3 rounded-2xl bg-white/5 px-3 py-2 text-sm">⏳ {blocked}</p>}
@@ -171,7 +174,7 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
           )}
           {stale && (
             <p className="mt-2 rounded-2xl bg-must/15 px-3 py-2 text-sm text-must">
-              ⚠️ Cambiaron los votos o la mesa desde que se generó. Volvé a generarlo para actualizarlo.
+              ⚠️ Cambiaron los votos, la mesa o los horarios del viaje desde que se generó. Volvé a generarlo para actualizarlo.
             </p>
           )}
           <motion.button
@@ -197,7 +200,7 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
               {m === "general" ? "👥 General" : (
                 <>
                   <Avatar name={m} members={trip.members} size="sm" /> {m}
-                  {plans.people[m].extras > 0 && <span className="opacity-60">+{plans.people[m].extras}</span>}
+                  {(plans.people[m]?.extras ?? 0) > 0 && <span className="opacity-60">+{plans.people[m].extras}</span>}
                 </>
               )}
             </button>
@@ -245,6 +248,7 @@ type EditApi = {
 
 function Plan({ plan, trip, city, currency, edit }: { plan: Itinerary; trip: Trip; city: CityId; currency: string; edit: EditApi | null }) {
   const cityInfo = trip.cities.find((c) => c.id === city)!;
+  const voters = cityVoters(trip, city);
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 space-y-4 px-4">
       <div className="flex flex-wrap gap-2 text-sm">
@@ -267,17 +271,30 @@ function Plan({ plan, trip, city, currency, edit }: { plan: Itinerary; trip: Tri
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="font-display text-2xl font-extrabold">{dateLabel(d.day.date, d.day.weekday)}</h2>
               <span className="whitespace-nowrap text-sm text-muted">
-                {KIND[d.day.kind] ?? d.day.kind} · {fmt(d.start)} a {fmt(d.end)}
+                {KIND[d.day.kind] ?? d.day.kind}
+                {d.end > d.start ? ` · ${fmt(d.start)} a ${fmt(d.end)}` : ""}
               </span>
             </div>
             {d.day.note && <p className="mt-1 text-xs text-muted">{d.day.note}</p>}
+            {!plan.person && d.day.present && d.day.present.length > 0 && d.day.present.length < voters.length && (
+              <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                Este día están
+                {d.day.present.map((m) => (
+                  <Avatar key={m} name={m} members={trip.members} size="sm" />
+                ))}
+              </p>
+            )}
           </header>
           <ol className="p-4">
-            <li className="flex gap-3 pb-2 text-sm text-muted">
-              <span className="w-12 shrink-0 text-right tabular-nums">{fmt(leaveAt(d))}</span>
-              <span>🏠 Salida del alojamiento</span>
-            </li>
-            {d.entries.length === 0 && <li className="py-3 text-sm text-muted">Día libre: no hay nada que tenga quórum y abra este día.</li>}
+            {!d.away && d.end > d.start && (
+              <li className="flex gap-3 pb-2 text-sm text-muted">
+                <span className="w-12 shrink-0 text-right tabular-nums">{fmt(d.day.kind === "llegada" ? d.start : leaveAt(d))}</span>
+                <span>{d.day.kind === "llegada" ? "🧳 Ya instalados, a pasear" : "🏠 Salida del alojamiento"}</span>
+              </li>
+            )}
+            {d.away && <li className="py-3 text-sm text-muted">Ese día no coincidís con el paseo del grupo: llegás después o te vas antes.</li>}
+            {!d.away && d.end <= d.start && d.entries.length === 0 && <li className="py-3 text-sm text-muted">Día de viaje: no queda tiempo para pasear.</li>}
+            {!d.away && d.end > d.start && d.entries.length === 0 && <li className="py-3 text-sm text-muted">Día libre: no hay nada que tenga quórum y abra este día.</li>}
             {d.entries.map((e, i) => {
               const prevEnd = i === 0 ? d.start : d.entries[i - 1].end;
               const gap = e.start - prevEnd - (e.kind === "visita" && e.travel ? e.travel.minutes : 0);
@@ -711,7 +728,7 @@ function VisitBody({ v }: { v: Visit }) {
           {c.emoji} {c.name}
         </div>
         <div className="mt-0.5 text-xs text-muted">
-          {v.fullDay ? "Todo el día" : `${fmt(v.start)} a ${fmt(v.end)}`}
+          {v.fullDay ? `Todo el día, hasta las ${fmt(v.end)} (incluye ir y volver)` : `${fmt(v.start)} a ${fmt(v.end)}`}
           {v.variantLabel ? ` · ${v.variantLabel}` : ""}
           {v.lunch ? " · se almuerza acá" : ""}
         </div>

@@ -49,8 +49,7 @@
             "date": "2027-01-13",
             "weekday": "wed",
             "kind": "llegada",
-            "hours": 7,
-            "note": "Llegan desde Madrid; hora a confirmar."
+            "hours": 7
           },
           {
             "date": "2027-01-14",
@@ -70,7 +69,7 @@
             "weekday": "sat",
             "kind": "completo",
             "hours": 13,
-            "note": "Mudanza de alojamiento. Portobello y tours del Parlamento. El domingo 17 salen a Liverpool a las 8:30."
+            "note": "Portobello y tours del Parlamento."
           }
         ]
       },
@@ -93,15 +92,13 @@
             "weekday": "sun",
             "kind": "llegada",
             "hours": 8,
-            "note": "Salen de Londres a las 8:30 y llegan cerca de las 11; desde las 11:30 se puede pasear. Check-in desde las 15:00. Ferry y Baltic Market abiertos.",
-            "from": "11:30"
+            "note": "Ferry y Baltic Market abiertos."
           },
           {
             "date": "2027-01-18",
             "weekday": "mon",
             "kind": "completo",
-            "hours": 14,
-            "note": "Check-out a las 11:00 (dejar valijas). Uno de los dos días va Manchester. A la noche, nocturno a Londres."
+            "hours": 14
           }
         ],
         "voters": [
@@ -130,7 +127,7 @@
             "weekday": "tue",
             "kind": "llegada",
             "hours": 6,
-            "note": "Llegan desde Liverpool vía Londres; hora a confirmar. Cerrados: Louvre, Orangerie, Galerie Dior."
+            "note": "Cerrados: Louvre, Orangerie, Galerie Dior."
           },
           {
             "date": "2027-01-20",
@@ -150,10 +147,7 @@
             "date": "2027-01-22",
             "weekday": "fri",
             "kind": "completo",
-            "hours": 14,
-            "note": "Se pasea hasta las 19:00; a las 20:30 sale el viaje a Berlín (esa noche no hay plan).",
-            "to": "19:00",
-            "no_night": true
+            "hours": 14
           }
         ]
       },
@@ -176,9 +170,7 @@
             "weekday": "sat",
             "kind": "llegada",
             "hours": 7,
-            "note": "Desde las 12:00 ya se puede pasear (el check-in es desde las 15:00). Sábado a la noche: Berghain (a 10 min caminando).",
-            "from": "12:00",
-            "to": "19:00"
+            "note": "Sábado a la noche: Berghain (a 10 min caminando)."
           },
           {
             "date": "2027-01-24",
@@ -192,7 +184,7 @@
             "weekday": "mon",
             "kind": "completo",
             "hours": 13,
-            "note": "Lunes: cierran varios museos (Museo Judío, Gemäldegalerie, Charlottenburg). A la mañana siguiente salen temprano a Praga (llegan a las 12)."
+            "note": "Lunes: cierran varios museos (Museo Judío, Gemäldegalerie, Charlottenburg)."
           }
         ],
         "voters": [
@@ -222,17 +214,13 @@
             "date": "2027-01-26",
             "weekday": "tue",
             "kind": "llegada",
-            "hours": 7,
-            "from": "12:00",
-            "to": "19:00",
-            "note": "Llegan desde Berlín y a las 12:00 ya se puede pasear; el check-in es desde las 15:00."
+            "hours": 7
           },
           {
             "date": "2027-01-27",
             "weekday": "wed",
             "kind": "completo",
-            "hours": 10,
-            "note": "Check-out a las 11:00. A las 23:30 sale el nocturno a Budapest (la noche se puede hasta las ~22)."
+            "hours": 10
           }
         ],
         "voters": [
@@ -258,8 +246,7 @@
             "date": "2027-01-28",
             "weekday": "thu",
             "kind": "completo",
-            "hours": 10,
-            "note": "Llegan a las 8:00 en el nocturno desde Praga; el check-in es desde las 14:00 (dejar valijas antes)."
+            "hours": 10
           },
           {
             "date": "2027-01-29",
