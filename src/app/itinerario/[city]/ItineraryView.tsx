@@ -8,7 +8,7 @@ import { Photo } from "@/components/Photo";
 import { getJSON, sendJSON, setMember, useMember, usePolling, useWide } from "@/lib/client";
 import { fromRecommendation, makeCtx, stamp, type Draft, type DraftMeta } from "@/lib/draft";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
-import { buildItinerary, fmt, inputsKey, personalizeAll, type Itinerary, type SavedItinerary, type Travel, type Visit } from "@/lib/itinerary";
+import { buildItinerary, dayEnd, fmt, inputsKey, nightBreak, personalizeAll, type Itinerary, type SavedItinerary, type Travel, type Visit } from "@/lib/itinerary";
 import type { Agenda } from "@/lib/schedule";
 import type { CityId, Decision, Results, Trip } from "@/lib/types";
 import { CATEGORY, CITY_FLAGS, CITY_NAMES, cityVoters, cx, joinEs, minutesLabel, money } from "@/lib/ui";
@@ -403,6 +403,27 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
                 <span>🕊️ Quedan ~{minutesLabel(Math.round(d.freeMinutes / 30) * 30)} libres para caminar o descansar.</span>
               </li>
             )}
+            {(() => {
+              const b = nightBreak(d, [cityInfo.base.lat, cityInfo.base.lng]);
+              if (!b || !d.night) return null;
+              const how = (t: Travel) => `${MODE[t.mode]} ${t.minutes} min ${t.mode === "caminando" ? "caminando" : t.mode === "tren" ? "en tren" : "en transporte"}`;
+              return (
+                <>
+                  <li className="mt-3 flex gap-3 border-t border-line pt-3 text-sm">
+                    <span className="w-12 shrink-0 text-right tabular-nums text-muted">{fmt(b.backAt)}</span>
+                    <span>
+                      🏠 <b>Vuelta al alojamiento</b> <span className="text-muted">· {how(b.back)} · descanso hasta la noche</span>
+                    </span>
+                  </li>
+                  <li className="flex gap-3 py-2 text-sm">
+                    <span className="w-12 shrink-0 text-right tabular-nums text-muted">{fmt(b.leaveAt)}</span>
+                    <span>
+                      🏠 <b>Salida hacia {d.night.r.card.name}</b> <span className="text-muted">· {how(b.go)}</span>
+                    </span>
+                  </li>
+                </>
+              );
+            })()}
             {d.night && (
               <li className="mt-3 flex gap-3 border-t border-line pt-3">
                 <span className="w-12 shrink-0 pt-0.5 text-right text-sm tabular-nums text-muted">{fmt(d.night.start)}</span>
@@ -412,6 +433,23 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
                 </div>
               </li>
             )}
+            {(() => {
+              const end = dayEnd(d, [cityInfo.base.lat, cityInfo.base.lng]);
+              if (!end) return null;
+              const t = end.back;
+              return (
+                <li className="mt-3 flex gap-3 border-t border-line pt-3 text-sm">
+                  <span className="w-12 shrink-0 text-right tabular-nums text-muted">{fmt(end.at)}</span>
+                  <span>
+                    🏠 <b>Vuelta al alojamiento</b>{" "}
+                    <span className="text-muted">
+                      · {MODE[t.mode]} {Math.max(t.minutes, 5)} min {t.mode === "caminando" ? "caminando" : t.mode === "tren" ? "en tren" : "en transporte"} · llegás
+                      cerca de las {fmt(end.at + Math.max(t.minutes, 5))}
+                    </span>
+                  </span>
+                </li>
+              );
+            })()}
           </ol>
           <DayImage
             day={d}
