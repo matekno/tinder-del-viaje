@@ -27,6 +27,13 @@ export function memberColor(name: string, members: string[]) {
   return PALETTE[(i < 0 ? 0 : i) % PALETTE.length];
 }
 
+// Las fotos de cada uno están en public/fotos (cuadradas, 256 px). Quien no tenga foto se muestra con su inicial.
+const MEMBER_PHOTOS = new Set(["Rapo", "Romi", "Pere", "Ari", "Colton", "Mati", "Uri"]);
+
+export function memberPhoto(name: string): string | null {
+  return MEMBER_PHOTOS.has(name) ? `/fotos/${name.toLowerCase()}.webp` : null;
+}
+
 export const VOTES: Record<VoteValue, { label: string; short: string; emoji: string; color: string }> = {
   no: { label: "No me interesa", short: "No", emoji: "✕", color: "#F43F5E" },
   igual: { label: "Me da igual", short: "Igual", emoji: "😐", color: "#94A3B8" },

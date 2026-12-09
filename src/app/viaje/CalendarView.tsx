@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { AvatarStack } from "@/components/Avatar";
+import { AvatarStack, Face } from "@/components/Avatar";
 import { addDays, alertDates, buildCalendar, dayGroups, placeStyle, tripDays, type CalBar, type Calendar, type DayGroup } from "@/lib/calendar";
 import type { Journey } from "@/lib/journey";
 import { cx, joinEs, memberColor } from "@/lib/ui";
@@ -245,8 +245,9 @@ function Minis({ names, members }: { names: string[]; members: string[] }) {
   return (
     <span className="flex -space-x-[5px] pr-1">
       {names.map((n) => (
-        <span key={n} className="flex h-3.5 w-3.5 items-center justify-center rounded-full text-[8px] font-bold text-white ring-1 ring-black/40" style={{ background: memberColor(n, members) }}>
+        <span key={n} title={n} className="relative flex h-3.5 w-3.5 items-center justify-center rounded-full text-[8px] font-bold text-white ring-1 ring-black/40" style={{ background: memberColor(n, members) }}>
           {n.slice(0, 1)}
+          <Face name={n} />
         </span>
       ))}
     </span>
