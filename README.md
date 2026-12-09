@@ -36,6 +36,16 @@ npm run dev
 
 La base SQLite se crea sola en `data/db/viaje.sqlite` la primera vez que se abre (o en `DATABASE_PATH`).
 
+### Base con los votos
+
+`data/base-de-votos.sqlite` es una copia de la base real: los votos de Londres y París (ya reveladas) y las cartas que se agregaron desde la app. Para arrancar con esos datos, con el servidor apagado:
+
+```bash
+mkdir -p data/db && cp data/base-de-votos.sqlite data/db/viaje.sqlite
+```
+
+Al abrirse, la app actualiza las cartas del mazo sin tocar los votos. Si se vuelve a votar, conviene guardar una copia nueva acá.
+
 ### Scripts
 
 | Comando | Qué hace |

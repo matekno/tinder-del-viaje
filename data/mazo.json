@@ -70,12 +70,6 @@
             "kind": "completo",
             "hours": 13,
             "note": "Portobello y tours del Parlamento."
-          },
-          {
-            "date": "2027-01-17",
-            "weekday": "sun",
-            "kind": "salida",
-            "hours": 4
           }
         ]
       },
@@ -284,7 +278,8 @@
         "kew": "Kew (afueras)",
         "oxford": "Oxford (excursión)",
         "cambridge": "Cambridge (excursión)",
-        "stonehenge": "Stonehenge y Bath (excursión)"
+        "stonehenge": "Stonehenge y Bath (excursión)",
+        "stratford": "Stratford (London Stadium)"
       },
       "paris": {
         "eiffel": "Torre Eiffel, Trocadéro e Inválidos",
@@ -549,7 +544,7 @@
         "label": "Gratis"
       },
       "duration": {
-        "minutes": 180,
+        "minutes": 210,
         "class": "media"
       },
       "outdoor": false,
@@ -1166,7 +1161,21 @@
             "wed",
             "thu"
           ],
-          "note": "Solo los días que sesiona; hay fila y control de seguridad."
+          "note": "Solo los días que sesiona; hay fila y control de seguridad.",
+          "hours": {
+            "default": [
+              "11:30",
+              "19:00"
+            ],
+            "mon": [
+              "14:30",
+              "21:30"
+            ],
+            "thu": [
+              "09:30",
+              "17:00"
+            ]
+          }
         },
         {
           "id": "audioguia",
@@ -1180,7 +1189,13 @@
             "minutes": 90,
             "class": "corta"
           },
-          "note": "Sábados, con reserva."
+          "note": "Sábados, con reserva.",
+          "hours": {
+            "default": [
+              "09:00",
+              "16:30"
+            ]
+          }
         },
         {
           "id": "guiado",
@@ -1194,7 +1209,13 @@
             "minutes": 90,
             "class": "corta"
           },
-          "note": "Sábados, con reserva."
+          "note": "Sábados, con reserva.",
+          "hours": {
+            "default": [
+              "09:00",
+              "16:30"
+            ]
+          }
         }
       ]
     },
@@ -1271,17 +1292,17 @@
       "city": "londres",
       "name": "London Eye",
       "emoji": "🎡",
-      "tagline": "La rueda gigante sobre el Támesis",
-      "description": "Una vuelta de 30 minutos con vista a Westminster. Desde £29 online (£39 si la sacan en el día).",
+      "tagline": "Verla de afuera o subir a la vuelta de 30 minutos",
+      "description": "La rueda gigante frente al Parlamento. Se puede ver de afuera (gratis, linda de noche iluminada) o subir: una vuelta de 30 minutos con vista a Westminster, desde £29 online (£39 si la sacan en el día).",
       "category": "mirador",
       "zone": "westminster",
       "lat": 51.5033,
       "lng": -0.1196,
       "stops": [],
       "price": {
-        "amount": 29,
+        "amount": 0,
         "currency": "GBP",
-        "label": "Desde £29 online"
+        "label": "Gratis o desde £29"
       },
       "duration": {
         "minutes": 60,
@@ -1322,7 +1343,38 @@
           "note": "Cara para 30 minutos; con los miradores gratis tienen una vista parecida."
         }
       },
-      "checked": true
+      "checked": true,
+      "variants": [
+        {
+          "id": "afuera",
+          "label": "Verla de afuera",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 15,
+            "class": "rapida"
+          },
+          "outdoor": true,
+          "hours": null,
+          "note": "Linda de noche, iluminada, desde el puente de Westminster."
+        },
+        {
+          "id": "subir",
+          "label": "Subir (vuelta de 30 min)",
+          "price": {
+            "amount": 29,
+            "currency": "GBP",
+            "label": "Desde £29"
+          },
+          "duration": {
+            "minutes": 60,
+            "class": "corta"
+          }
+        }
+      ]
     },
     {
       "id": "sky-garden",
@@ -2372,7 +2424,12 @@
       },
       "outdoor": true,
       "time_pref": "cualquiera",
-      "hours": null,
+      "hours": {
+        "default": [
+          "08:00",
+          "16:00"
+        ]
+      },
       "closed_days": [],
       "only_days": [],
       "preferred_days": [],
@@ -2380,7 +2437,9 @@
       "booking": null,
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "Con luz: antes de las 16 (oscurece 16:20)."
+      ],
       "tags": [
         "gratis",
         "fotos",

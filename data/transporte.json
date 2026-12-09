@@ -816,6 +816,23 @@
         "zones": [
           "stonehenge"
         ]
+      },
+      {
+        "id": "stratford",
+        "name": "Stratford",
+        "wiki": "Stratford_station",
+        "lat": 51.5416,
+        "lng": -0.0033,
+        "lines": [
+          "central",
+          "elizabeth",
+          "jubilee",
+          "dlr",
+          "overground"
+        ],
+        "zones": [
+          "stratford"
+        ]
       }
     ],
     "paris": [
@@ -2319,7 +2336,8 @@
       "kew": "District con cambio en Earl's Court hasta Kew Gardens (~40 min).",
       "oxford": "Tren desde Paddington (~1 h) o el bus Oxford Tube.",
       "cambridge": "Tren desde King's Cross (~50 min). King's Cross queda a 15 min en Circle desde Paddington.",
-      "stonehenge": "Tour organizado que sale del centro. Bath solo: tren desde Paddington (~1 h 30)."
+      "stonehenge": "Tour organizado que sale del centro. Bath solo: tren desde Paddington (~1 h 30).",
+      "stratford": "Central desde Queensway hasta Stratford, directo (~30 min), o Elizabeth desde Paddington. El estadio queda a 15 min caminando por el Parque Olímpico."
     },
     "paris": {
       "base": "Parmentier (línea 3) y Oberkampf (5 y 9) a 3 minutos. République (3, 5, 8, 9 y 11) a 8 minutos caminando.",

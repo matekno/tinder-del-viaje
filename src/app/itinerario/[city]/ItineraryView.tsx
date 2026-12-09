@@ -16,6 +16,12 @@ import { Avatar } from "@/components/Avatar";
 
 const MODE: Record<Travel["mode"], string> = { caminando: "🚶", transporte: "🚇", tren: "🚆" };
 
+// A qué hora salir para estar en la primera parada a la hora de inicio del día.
+function leaveAt(d: Itinerary["days"][number]) {
+  const first = d.entries[0];
+  return first && first.kind === "visita" && first.travel ? first.start - first.travel.minutes : d.start;
+}
+
 function savedLabel(iso: string) {
   const d = new Date(iso);
   const today = new Date();
@@ -36,7 +42,19 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
   const { data: stored } = usePolling<{ saved: SavedItinerary | null }>(revealed ? `/api/itinerary?city=${city}` : null, 0);
   const [fresh, setFresh] = useState<SavedItinerary | null>(null);
   const plans = fresh ?? stored?.saved ?? null;
-  const [picked, setWho] = useState<string | null>(null);
+  // La pestaña elegida queda en el link (?quien=Rapo): sobrevive a recargar, volver a generar o compartir el link.
+  const [picked, setPicked] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    const q = new URLSearchParams(window.location.search).get("quien");
+    return q && (q === "general" || voters.includes(q)) ? q : null;
+  });
+  const setWho = (m: string | null) => {
+    setPicked(m);
+    const url = new URL(window.location.href);
+    if (m) url.searchParams.set("quien", m);
+    else url.searchParams.delete("quien");
+    window.history.replaceState(null, "", url);
+  };
   const who = picked ?? (member && voters.includes(member) ? member : "general");
   const stale = !!plans && !!results && !!dec && inputsKey(results, dec.decisions, cityInfo) !== plans.inputs;
   const [busy, setBusy] = useState(false);
@@ -60,7 +78,6 @@ export function ItineraryView({ trip, city }: { trip: Trip; city: CityId }) {
       const people = personalizeAll(general, res, cityInfo, d.decisions, voters);
       const saved: SavedItinerary = { generatedAt: new Date().toISOString(), by: member ?? null, inputs: inputsKey(res, d.decisions, cityInfo), general, people };
       setFresh(saved);
-      setWho(null);
       // Se guarda para todo el grupo; si falla, igual se ve en este celu.
       await sendJSON("/api/itinerary", "POST", { city, data: saved }).catch(() => setGenError("Se armó, pero no se pudo guardar para el resto."));
     } catch (e) {
@@ -175,7 +192,7 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
           <ol className="p-4">
             {!d.away && d.end > d.start && (
               <li className="flex gap-3 pb-2 text-sm text-muted">
-                <span className="w-12 shrink-0 text-right tabular-nums">{fmt(d.start)}</span>
+                <span className="w-12 shrink-0 text-right tabular-nums">{fmt(d.day.kind === "llegada" ? d.start : leaveAt(d))}</span>
                 <span>{d.day.kind === "llegada" ? "🧳 Ya instalados, a pasear" : "🏠 Salida del alojamiento"}</span>
               </li>
             )}
@@ -193,7 +210,13 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
                     : "para pasear o descansar";
               return (
                 <Fragment key={e.kind === "almuerzo" ? `l${i}` : e.r.card.id}>
-                  {gap >= 20 && (
+                  {e.start >= d.end && (i === 0 || d.entries[i - 1].start < d.end) && (
+                    <li className="mt-2 flex gap-3 border-t border-dashed border-line pt-3 text-xs font-semibold text-muted">
+                      <span className="w-12 shrink-0" />
+                      <span>🌆 Después de las {fmt(d.end)}: lo que no tiene horario</span>
+                    </li>
+                  )}
+                  {i > 0 && gap >= 20 && (
                     <li className="flex gap-3 py-1 text-xs text-muted">
                       <span className="w-12 shrink-0 text-right tabular-nums">{fmt(prevEnd)}</span>
                       <span>🕊️ {minutesLabel(gap)} libres, {why}</span>
@@ -435,6 +458,7 @@ function VisitBody({ v }: { v: Visit }) {
           {v.variantLabel ? ` · ${v.variantLabel}` : ""}
           {v.lunch ? " · se almuerza acá" : ""}
         </div>
+        {v.mine && <div className="mt-1 text-xs font-semibold text-sky-300">Elegiste: {v.mine} (el grupo va por la otra opción)</div>}
         {v.personal && (
           <div className="mt-1 text-xs font-semibold text-[#f59e0b]">
             {v.personal.length ? `Sin quórum: vas con ${joinEs(v.personal)}` : "Sin quórum: solo vos (el resto sigue con el plan)"}

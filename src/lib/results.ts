@@ -7,8 +7,10 @@ const LIKE: VoteValue[] = ["si", "imperdible"];
 // La variante que más eligieron los que le dieron like; si nadie eligió, la más completa (la última).
 export function topVariant(card: Card, votes: { value: VoteValue; variant: string | null }[]) {
   if (!card.variants?.length) return null;
+  // Quien le dio like sin elegir opción (por ejemplo, si la carta las sumó después) cuenta para la más completa (la última).
+  const full = card.variants[card.variants.length - 1].id;
   const counts = new Map<string, number>();
-  for (const v of votes) if (LIKE.includes(v.value) && v.variant) counts.set(v.variant, (counts.get(v.variant) || 0) + 1);
+  for (const v of votes) if (LIKE.includes(v.value)) counts.set(v.variant ?? full, (counts.get(v.variant ?? full) || 0) + 1);
   let best: string | null = null;
   let bestN = 0;
   for (const variant of card.variants) {
