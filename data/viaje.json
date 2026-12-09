@@ -19,7 +19,6 @@
       "who": [
         "Rapo",
         "Romi",
-        "Pere",
         "Ari",
         "Colton",
         "Mati",
@@ -33,8 +32,7 @@
         "date": "2027-01-12",
         "time": null
       },
-      "source": "reserva",
-      "note": "Pere viaja con otro plan: no están cargados sus vuelos."
+      "source": "reserva"
     },
     {
       "id": "madrid-hostel",
@@ -329,6 +327,28 @@
         "date": "2026-12-28",
         "time": "23:20",
         "place": "Tel Aviv (TLV)"
+      },
+      "source": "reserva"
+    },
+    {
+      "id": "buenos-aires-madrid-pere",
+      "from": "Buenos Aires",
+      "to": "Madrid",
+      "mode": "avion",
+      "carrier": "Iberia IB 106",
+      "overnight": true,
+      "who": [
+        "Pere"
+      ],
+      "depart": {
+        "date": "2027-01-10",
+        "time": "19:10",
+        "place": "Ezeiza (EZE)"
+      },
+      "arrive": {
+        "date": "2027-01-11",
+        "time": "10:55",
+        "place": "Madrid (MAD)"
       },
       "source": "reserva"
     },
@@ -711,6 +731,27 @@
       "source": "reserva"
     },
     {
+      "id": "madrid-buenos-aires-pere",
+      "from": "Madrid",
+      "to": "Buenos Aires",
+      "mode": "avion",
+      "carrier": "Iberia IB 105",
+      "who": [
+        "Pere"
+      ],
+      "depart": {
+        "date": "2027-01-31",
+        "time": "08:45",
+        "place": "Madrid (MAD)"
+      },
+      "arrive": {
+        "date": "2027-01-31",
+        "time": "17:25",
+        "place": "Ezeiza (EZE)"
+      },
+      "source": "reserva"
+    },
+    {
       "id": "madrid-buenos-aires-romi",
       "from": "Madrid",
       "to": "Buenos Aires",
@@ -738,6 +779,6 @@
     "Romi: ida y vuelta de Edimburgo, y dónde duerme en Madrid el 30.",
     "Rapo: cómo va de París a Madrid y dónde duerme el 22 y el 23.",
     "Ari, Colton, Mati y Uri: dónde duermen en Madrid el 26.",
-    "Pere: los vuelos a Israel, cómo llega a Madrid para el vuelo del 13 y la vuelta después del 30."
+    "Pere: dónde duerme en Madrid el 11, el 12 y el 30."
   ]
 }
