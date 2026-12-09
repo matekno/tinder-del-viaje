@@ -26,6 +26,8 @@ export type Visit = {
   end: number;
   travel: Travel | null;
   lunch?: boolean; // un mercado al mediodía cuenta como almuerzo
+  custom?: number; // duración puesta a mano (minutos)
+  warn?: string; // al editar a mano: qué no cierra (cierra antes, ese día no abre, se llega tarde)
   fullDay?: boolean;
   personal?: string[]; // en el itinerario de una persona: lo que no tuvo quórum, con quiénes más va
   mine?: string; // en el itinerario de una persona: la opción que eligió, si no es la del grupo
@@ -46,6 +48,7 @@ export type ItineraryDay = {
 
 export type Itinerary = {
   person: string | null;
+  edited?: boolean; // alguien lo cambió a mano
   source: "mesa" | "votos";
   days: ItineraryDay[];
   leftovers: { r: CardResult; reason: string }[];
@@ -172,8 +175,10 @@ function fullDaySpan(day: CityDay, it: Item): [number, number] | null {
   return end <= deadline ? [from, end] : null;
 }
 
+// A qué hora arranca lo de la noche: a su hora fija si tiene (un partido con entrada a las 19:15), si no a las 20.
 function nightStart(it: Item, day: CityDay) {
-  return Math.max(DAY_END + 60, slotFor(it, day.weekday) ?? 0);
+  const slot = slotFor(it, day.weekday);
+  return slot != null ? slot : DAY_END + 60;
 }
 
 // El plan de noche tiene que terminar antes de la hora de irse (con media hora de gracia).
@@ -502,6 +507,15 @@ function assemble(
 
   const days = city.days.map((day) => ({ day, items: [] as Item[], fullDay: null as Item | null, night: null as Item | null, trip: null as string | null }));
   const far = (it: Item) => distance(base, it.pos) > FAR;
+  // Si la noche tiene hora fija (un partido a las 19:15), el paseo de ese día termina media hora antes.
+  const dayOf = (d: { day: CityDay; night: Item | null }): CityDay => {
+    if (!d.night) return d.day;
+    const slot = slotFor(d.night, d.day.weekday);
+    if (slot == null) return d.day;
+    const [from, to] = window(d.day);
+    const cap = Math.max(from + 60, Math.min(to, slot - 30));
+    return { ...d.day, to: fmt(cap) };
+  };
   const zoneLabel = (z: string) => (zoneNames[z] ?? z).replace(/ \(excursi[oó]n[^)]*\)/, "");
   const leftovers: { r: CardResult; reason: string }[] = [];
 
@@ -590,7 +604,7 @@ function assemble(
   // 4) Se simula cada día; lo que no entra se prueba en otro día, y al final se rellena con lo de "si da el tiempo".
   const sims = new Map<(typeof days)[number], Sim>();
   const run = (d: (typeof days)[number]) => {
-    const s = simulate(d.items, d.day, base, sunset);
+    const s = simulate(d.items, dayOf(d), base, sunset);
     sims.set(d, s);
     return s;
   };
@@ -610,7 +624,7 @@ function assemble(
       .sort((a, b) => distance(center(a), it.pos) / 1000 + absent(a.day, it.r) * ABSENT_KM - (distance(center(b), it.pos) / 1000 + absent(b.day, it.r) * ABSENT_KM));
     for (const d of options) {
       d.items.push(it);
-      const s = simulate(d.items, d.day, base, sunset);
+      const s = simulate(d.items, dayOf(d), base, sunset);
       if (!s.dropped.length) {
         sims.set(d, s);
         return true;
@@ -637,7 +651,7 @@ function assemble(
         // Se fuerza a que entre (como si fuera fijo) para ver qué hay que sacar.
         const wasPinned = it.pinned;
         it.pinned = true;
-        const s = simulate([...d.items, it], d.day, base, sunset);
+        const s = simulate([...d.items, it], dayOf(d), base, sunset);
         it.pinned = wasPinned;
         if (s.dropped.includes(it)) continue;
         const snapshot = days.map((x) => [...x.items]); // copia: tryAdd agrega en el mismo arreglo
@@ -720,13 +734,15 @@ function assemble(
       d.night = null;
     }
     const lastEnd = (sims.get(d)?.entries ?? []).reduce((m, e) => Math.max(m, e.end), 0);
-    const night = d.night ? mk(d.night, Math.max(nightStart(d.night, d.day), lastEnd + 30), 0) : null;
+    const night = d.night
+      ? mk(d.night, d.night.r.card.slots.length ? nightStart(d.night, d.day) : Math.max(nightStart(d.night, d.day), lastEnd + 30), 0)
+      : null;
     if (night) night.end = night.start + d.night!.minutes;
     if (d.fullDay) {
       const [start, end] = fullDaySpan(d.day, d.fullDay) ?? [from, to];
       return { day: d.day, start: from, end: to, entries: [mk(d.fullDay, start, end, { fullDay: true })], night, freeMinutes: Math.max(0, to - end), back: null };
     }
-    const s = sims.get(d) ?? simulate(d.items, d.day, base, sunset);
+    const s = sims.get(d) ?? simulate(d.items, dayOf(d), base, sunset);
     const busy = busyMinutes(s.entries, from, to);
     const last = [...s.entries].reverse().find((e): e is Visit => e.kind === "visita");
     const backT = last && !(night && far(d.night!)) ? travel([last.r.card.lat, last.r.card.lng], base) : null;
@@ -966,7 +982,7 @@ export function personalizeAll(general: Itinerary, results: Results, city: City,
       for (const d of p.days) {
         // Lo de la noche arranca después de lo último del día (con media hora para llegar).
         const lastEnd = d.entries.reduce((x, e) => Math.max(x, e.end), 0);
-        if (d.night && d.night.start < lastEnd + 30) {
+        if (d.night && d.night.start < lastEnd + 30 && !d.night.r.card.slots.length) {
           const len = d.night.end - d.night.start;
           d.night = { ...d.night, start: lastEnd + 30, end: lastEnd + 30 + len };
         }
@@ -991,6 +1007,8 @@ export function personalize(general: Itinerary, results: Results, city: City, de
 export type SavedItinerary = {
   generatedAt: string;
   by: string | null;
+  editedAt?: string; // última edición a mano
+  editedBy?: string | null;
   inputs: string; // con qué votos y mesa se generó, para avisar si cambiaron
   general: Itinerary;
   people: Record<string, Itinerary>;
@@ -1004,4 +1022,216 @@ export function inputsKey(results: Results, decisions: Record<string, Decision>,
     .sort();
   const days = city?.days.map((d) => [d.date, d.from, d.to, d.limit, !!d.no_night, d.present, d.people]);
   return JSON.stringify(days ? [cards, dec, days] : [cards, dec]);
+}
+
+// ---------- Edición a mano ----------
+// El itinerario generado es una base: se puede reordenar, mover de día, cambiar duraciones, sacar y agregar.
+// Al cambiar algo, el día se recalcula en el orden que quedó (no se reordena solo) y se avisa lo que no cierra.
+
+export function retimeDay(d: ItineraryDay, city: City): ItineraryDay {
+  const base: [number, number] = [city.base.lat, city.base.lng];
+  const wd = d.day.weekday;
+  const [from, to] = window(d.day);
+  const late = lateEnd(d.day);
+  const visits = d.entries.filter((e): e is Visit => e.kind === "visita");
+  if (visits.length === 1 && visits[0].fullDay) return d;
+  let now = from;
+  let pos = base;
+  let first = true;
+  let lunchDone = !(from <= LUNCH_FROM && to >= LUNCH_LATEST + LUNCH_MIN);
+  let lastName: string | null = null;
+  const entries: Entry[] = [];
+  const lunchNow = () => {
+    const s = Math.max(now, LUNCH_FROM - 30);
+    entries.push({ kind: "almuerzo", start: s, end: s + LUNCH_MIN, near: lastName });
+    now = s + LUNCH_MIN;
+    lunchDone = true;
+  };
+  for (const v of visits) {
+    if (!lunchDone && now >= LUNCH_FROM) lunchNow();
+    const it = toItem(v.r, true, v.variant);
+    const minutes = v.custom ?? it.minutes;
+    const t = travel(pos, it.pos);
+    let arrive = first ? now : now + t.minutes;
+    const open = opening(it, wd);
+    const slot = slotFor(it, wd);
+    let start = open ? (slot ?? Math.max(arrive, open[0])) : arrive;
+    let end = start + minutes;
+    // Si cruzaría el almuerzo y ya es hora, se come antes (un mercado o algo muy largo cuentan como almuerzo).
+    const asLunch = !lunchDone && start < LUNCH_LATEST && end > LUNCH_FROM && (it.r.card.category === "mercado" || (minutes >= 240 && start <= LUNCH_FROM));
+    if (!lunchDone && !asLunch && end > LUNCH_LATEST + 30 && start < LUNCH_LATEST && now >= LUNCH_FROM - 75 && !slot) {
+      lunchNow();
+      arrive = first ? now : now + t.minutes;
+      start = open ? Math.max(arrive, open[0]) : arrive;
+      end = start + minutes;
+    }
+    if (asLunch) lunchDone = true;
+    let warn: string | undefined;
+    if (!open) warn = "Ese día está cerrado.";
+    else if (slot != null && arrive > slot) warn = `Llegás tarde: empieza a las ${fmt(slot)}.`;
+    else if (end > open[1]) warn = `Cierra a las ${fmt(open[1])}.`;
+    else if (end > (late && canGoLate(it) ? late : to)) warn = `Termina a las ${fmt(end)}, después del horario de paseo.`;
+    else if (it.r.card.category === "parque" && end > toMin(city.sunset) + 30) warn = "Es un parque y para esa hora ya es de noche.";
+    entries.push({ ...v, start, end, travel: t.minutes ? t : null, lunch: asLunch || undefined, warn });
+    now = end;
+    pos = it.pos;
+    first = false;
+    lastName = it.r.card.name;
+  }
+  if (!lunchDone && now <= LUNCH_LATEST + 30 && Math.max(now, LUNCH_FROM - 30) + LUNCH_MIN <= to) lunchNow();
+  let night = d.night;
+  if (night) {
+    const len = night.end - night.start;
+    const last = entries.reduce((m, e) => Math.max(m, e.end), 0);
+    const ni = toItem(night.r, true, night.variant);
+    const start = ni.r.card.slots.length ? nightStart(ni, d.day) : Math.max(nightStart(ni, d.day), last + 30);
+    night = { ...night, start, end: start + len };
+  }
+  const lastVisit = [...entries].reverse().find((e): e is Visit => e.kind === "visita");
+  const back = lastVisit && !night ? travel([lastVisit.r.card.lat, lastVisit.r.card.lng], base) : null;
+  return { ...d, entries, night, freeMinutes: Math.max(0, to - from - busyMinutes(entries, from, to)), back: back && back.meters > FAR ? back : null };
+}
+
+function recost(plan: Itinerary): Itinerary {
+  const visits = plan.days.flatMap((d) => [...d.entries, ...(d.night ? [d.night] : [])]).filter((e): e is Visit => e.kind === "visita");
+  const cost = visits.reduce((s, v) => s + (toItem(v.r, true, v.variant).cost ?? 0), 0);
+  const ids = new Set(visits.map((v) => v.r.card.id));
+  const leftovers = plan.leftovers.filter((l) => !ids.has(l.r.card.id));
+  const coreScheduled = plan.person ? plan.coreScheduled : Math.max(0, plan.core - leftovers.length);
+  return { ...plan, cost, edited: true, coreScheduled, leftovers, mineLeftovers: plan.mineLeftovers.filter((l) => !ids.has(l.r.card.id)) };
+}
+
+function withDays(plan: Itinerary, city: City, change: (days: ItineraryDay[]) => number[]): Itinerary {
+  const days = plan.days.map((d) => ({ ...d, entries: [...d.entries] }));
+  const touched = change(days);
+  for (const i of new Set(touched)) days[i] = retimeDay(days[i], city);
+  return recost({ ...plan, days });
+}
+
+const visitsOf = (d: ItineraryDay) => d.entries.filter((e): e is Visit => e.kind === "visita");
+const findVisit = (plan: Itinerary, id: string) => {
+  for (let di = 0; di < plan.days.length; di++) {
+    const d = plan.days[di];
+    const i = d.entries.findIndex((e) => e.kind === "visita" && e.r.card.id === id);
+    if (i >= 0) return { di, i };
+    if (d.night?.r.card.id === id) return { di, i: -1 };
+  }
+  return null;
+};
+
+// Sube o baja una parada dentro del día (saltando el almuerzo, que se vuelve a ubicar solo).
+export function moveWithinDay(plan: Itinerary, city: City, id: string, dir: -1 | 1): Itinerary {
+  return withDays(plan, city, (days) => {
+    const at = findVisit(plan, id);
+    if (!at || at.i < 0) return [];
+    const d = days[at.di];
+    const list = visitsOf(d);
+    const k = list.findIndex((v) => v.r.card.id === id);
+    const j = k + dir;
+    if (j < 0 || j >= list.length) return [];
+    [list[k], list[j]] = [list[j], list[k]];
+    d.entries = list;
+    return [at.di];
+  });
+}
+
+// Pasa una parada (o lo de la noche) a otro día; va al final de ese día.
+export function moveToDay(plan: Itinerary, city: City, id: string, target: number): Itinerary {
+  return withDays(plan, city, (days) => {
+    const at = findVisit(plan, id);
+    if (!at || at.di === target) return [];
+    const from = days[at.di];
+    if (at.i < 0) {
+      if (days[target].night) return [];
+      days[target] = { ...days[target], night: from.night };
+      days[at.di] = { ...from, night: null };
+      return [at.di, target];
+    }
+    const v = from.entries[at.i] as Visit;
+    from.entries = from.entries.filter((_, i) => i !== at.i);
+    days[target].entries = [...visitsOf(days[target]), { ...v, fullDay: undefined }];
+    return [at.di, target];
+  });
+}
+
+export function setDuration(plan: Itinerary, city: City, id: string, minutes: number): Itinerary {
+  return withDays(plan, city, (days) => {
+    const at = findVisit(plan, id);
+    if (!at) return [];
+    const d = days[at.di];
+    if (at.i < 0) {
+      if (d.night) d.night = { ...d.night, custom: minutes, end: d.night.start + minutes };
+    } else d.entries[at.i] = { ...(d.entries[at.i] as Visit), custom: Math.max(5, minutes) };
+    return [at.di];
+  });
+}
+
+// Saca una parada: queda en la lista de lo que no entró.
+export function removeVisit(plan: Itinerary, city: City, id: string): Itinerary {
+  const at = findVisit(plan, id);
+  if (!at) return plan;
+  const d = plan.days[at.di];
+  const v = at.i < 0 ? d.night! : (d.entries[at.i] as Visit);
+  const next = withDays(plan, city, (days) => {
+    if (at.i < 0) days[at.di] = { ...days[at.di], night: null };
+    else days[at.di].entries = days[at.di].entries.filter((_, i) => i !== at.i);
+    return [at.di];
+  });
+  const left = { r: v.r, reason: "Lo sacaron del itinerario a mano." };
+  return v.personal ? { ...next, mineLeftovers: [...next.mineLeftovers, left] } : { ...next, leftovers: [...next.leftovers, left] };
+}
+
+// Agrega algo que había quedado afuera, al final del día elegido (o a la noche, si es de noche).
+export function addVisit(plan: Itinerary, city: City, r: CardResult, variant: string | null, target: number, personal?: string[]): Itinerary {
+  const it = toItem(r, true, variant);
+  const v: Visit = { kind: "visita", r, variant, variantLabel: it.variantLabel, start: 0, end: it.minutes, travel: null, personal };
+  return withDays(plan, city, (days) => {
+    const d = days[target];
+    if (it.night && !d.night) days[target] = { ...d, night: v };
+    else d.entries = [...visitsOf(d), v];
+    return [target];
+  });
+}
+
+// Arrastrar y soltar: pone la parada antes de otra (beforeId) o al final del día elegido (beforeId = null).
+export function moveVisit(plan: Itinerary, city: City, id: string, target: number, beforeId: string | null): Itinerary {
+  if (id === beforeId) return plan;
+  return withDays(plan, city, (days) => {
+    const at = findVisit(plan, id);
+    if (!at || at.i < 0) return [];
+    const v = days[at.di].entries[at.i] as Visit;
+    days[at.di].entries = days[at.di].entries.filter((_, i) => i !== at.i);
+    const list = visitsOf(days[target]);
+    const k = beforeId ? list.findIndex((x) => x.r.card.id === beforeId) : -1;
+    list.splice(k < 0 ? list.length : k, 0, { ...v, fullDay: undefined });
+    days[target].entries = list;
+    return [at.di, target];
+  });
+}
+
+// ---------- Pasar por el alojamiento antes de la noche ----------
+// Si entre lo último del día y el plan de la noche hay más de 2 horas, se vuelve al alojamiento y se sale de nuevo.
+export const NIGHT_BREAK = 120;
+
+export type NightBreak = { backAt: number; back: Travel; leaveAt: number; go: Travel };
+
+export function nightBreak(d: ItineraryDay, base: [number, number]): NightBreak | null {
+  if (!d.night) return null;
+  const last = [...d.entries].reverse().find((e): e is Visit => e.kind === "visita");
+  const lastEnd = d.entries.reduce((m, e) => Math.max(m, e.end), d.start);
+  if (d.night.start - lastEnd <= NIGHT_BREAK) return null;
+  const from: [number, number] = last ? [last.r.card.lat, last.r.card.lng] : base;
+  const nightPos: [number, number] = [d.night.r.card.lat, d.night.r.card.lng];
+  // Para mostrar se usa el tiempo real aunque sea corto (acá sí importa a qué hora salir).
+  const back = rawTravel(distance(from, base));
+  const go = rawTravel(distance(base, nightPos));
+  return { backAt: lastEnd, back, leaveAt: d.night.start - Math.max(go.minutes, 5), go };
+}
+
+// Al final del día siempre se vuelve al alojamiento: desde lo de la noche, o desde la última parada.
+export function dayEnd(d: ItineraryDay, base: [number, number]): { at: number; back: Travel } | null {
+  const last = d.night ?? [...d.entries].reverse().find((e): e is Visit => e.kind === "visita");
+  if (!last) return null;
+  const at = d.night ? d.night.end : d.entries.reduce((m, e) => Math.max(m, e.end), d.start);
+  return { at, back: rawTravel(distance([last.r.card.lat, last.r.card.lng], base)) };
 }
