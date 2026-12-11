@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated": "2026-12-09",
-  "about": "El viaje real: dónde duerme cada uno (stays) y cómo se mueve (legs). Horas en hora local. source dice de dónde sale el dato: 'reserva' = se vio la reserva o el pasaje; 'cronograma' = sale del cronograma del grupo, sin comprobante; 'pere' = lo cargó Pere en el mazo. Todavía no lo usa ninguna pantalla.",
+  "updated": "2026-12-10",
+  "about": "El viaje real: dónde duerme cada uno (stays) y cómo se mueve (legs). Horas en hora local. source dice de dónde sale el dato: 'reserva' = se vio la reserva o el pasaje; 'cronograma' = sale del cronograma del grupo, sin comprobante; 'pere' = lo cargó Pere en el mazo. En cada tramo, depart.wait y arrive.wait son los minutos en la terminal (antes de salir; migraciones y valijas al llegar) y access los minutos entre el alojamiento y esa terminal: si no están se usa lo de siempre para ese transporte (src/lib/schedule.ts).",
   "members": [
     "Rapo",
     "Romi",
@@ -94,7 +94,9 @@
       "city": "londres",
       "lodging": {
         "name": "Airbnb (habitación privada para 6, zona 1)",
-        "address": "Ranston St, London NW1 6SY"
+        "address": "Ranston St, London NW1 6SY",
+        "lat": 51.5222,
+        "lng": -0.1668
       },
       "who": [
         "Pere",
@@ -401,7 +403,9 @@
       "arrive": {
         "date": "2027-01-13",
         "time": "10:50",
-        "place": "London Gatwick (LGW)"
+        "place": "London Gatwick (LGW)",
+        "wait": 75,
+        "access": 70
       },
       "source": "reserva"
     },
@@ -417,12 +421,16 @@
       "depart": {
         "date": "2027-01-16",
         "time": "13:30",
-        "place": "London Stansted (STN)"
+        "place": "London Stansted (STN)",
+        "wait": 180,
+        "access": 90
       },
       "arrive": {
         "date": "2027-01-16",
         "time": "16:15",
-        "place": "Berlin Brandenburg (BER)"
+        "place": "Berlin Brandenburg (BER)",
+        "wait": 45,
+        "access": 60
       },
       "source": "reserva"
     },
@@ -462,12 +470,16 @@
       "depart": {
         "date": "2027-01-17",
         "time": "08:30",
-        "place": "London Finchley Road (Stop CL), 235 Finchley Road, NW3 6NN"
+        "place": "London Finchley Road (Stop CL), 235 Finchley Road, NW3 6NN",
+        "wait": 20,
+        "access": 40
       },
       "arrive": {
         "date": "2027-01-17",
         "time": "13:50",
-        "place": "Liverpool One Bus Station, Canning Place, L1 8JX"
+        "place": "Liverpool One Bus Station, Canning Place, L1 8JX",
+        "wait": 10,
+        "access": 15
       },
       "source": "reserva"
     },
@@ -488,7 +500,9 @@
       "depart": {
         "date": "2027-01-18",
         "time": "23:45",
-        "place": "Liverpool One Bus Station, Canning Place, L1 8JX"
+        "place": "Liverpool One Bus Station, Canning Place, L1 8JX",
+        "wait": 20,
+        "access": 30
       },
       "arrive": {
         "date": "2027-01-19",
@@ -514,7 +528,9 @@
       "arrive": {
         "date": "2027-01-19",
         "time": "15:35",
-        "place": "Paris Charles de Gaulle (CDG)"
+        "place": "Paris Charles de Gaulle (CDG)",
+        "wait": 40,
+        "access": 60
       },
       "source": "reserva",
       "note": "Escala en Fráncfort: llega 12:10 y sale 14:15."
@@ -583,12 +599,16 @@
       "depart": {
         "date": "2027-01-22",
         "time": "21:00",
-        "place": "Paris (Bercy Seine)"
+        "place": "Paris (Bercy Seine)",
+        "wait": 20,
+        "access": 40
       },
       "arrive": {
         "date": "2027-01-23",
         "time": "10:15",
-        "place": "Berlin central bus station (ZOB)"
+        "place": "Berlin central bus station (ZOB)",
+        "wait": 10,
+        "access": 45
       },
       "source": "reserva"
     },
@@ -627,12 +647,16 @@
       "depart": {
         "date": "2027-01-26",
         "time": "07:28",
-        "place": "Berlin Hbf"
+        "place": "Berlin Hbf",
+        "wait": 20,
+        "access": 25
       },
       "arrive": {
         "date": "2027-01-26",
         "time": "11:25",
-        "place": "Praha hl.n."
+        "place": "Praha hl.n.",
+        "wait": 10,
+        "access": 15
       },
       "source": "reserva"
     },
@@ -651,7 +675,9 @@
       "depart": {
         "date": "2027-01-26",
         "time": "20:00",
-        "place": "Berlin Brandenburg (BER)"
+        "place": "Berlin Brandenburg (BER)",
+        "wait": 180,
+        "access": 45
       },
       "arrive": {
         "date": "2027-01-26",
@@ -674,12 +700,16 @@
       "depart": {
         "date": "2027-01-27",
         "time": "23:45",
-        "place": "Praha ÚAN Florenc"
+        "place": "Praha ÚAN Florenc",
+        "wait": 20,
+        "access": 30
       },
       "arrive": {
         "date": "2027-01-28",
         "time": "06:25",
-        "place": "Budapest Népliget"
+        "place": "Budapest Népliget",
+        "wait": 10,
+        "access": 25
       },
       "source": "reserva"
     },
@@ -721,7 +751,9 @@
       "depart": {
         "date": "2027-01-30",
         "time": "16:15",
-        "place": "Budapest (BUD)"
+        "place": "Budapest (BUD)",
+        "wait": 180,
+        "access": 50
       },
       "arrive": {
         "date": "2027-01-30",

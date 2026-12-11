@@ -4,13 +4,15 @@ import { minutesLabel } from "./ui";
 
 // reserva: se vio la reserva o el pasaje. cronograma: lo dice el cronograma del grupo, sin comprobante. pere: lo cargó Pere en el mazo.
 export type Source = "reserva" | "cronograma" | "pere";
-export type Moment = { date: string | null; time: string | null; place?: string | null };
+// wait: minutos en esa terminal (antes de salir: control y embarque; al llegar: migraciones y valijas).
+// access: minutos entre el alojamiento y esa terminal. Si faltan, se usa lo de siempre para ese transporte (schedule.ts).
+export type Moment = { date: string | null; time: string | null; place?: string | null; wait?: number; access?: number };
 
 export type Stay = {
   id: string;
   place: string;
   city: string | null;
-  lodging?: { name: string; address: string | null };
+  lodging?: { name: string; address: string | null; lat?: number; lng?: number };
   who: string[];
   with?: string; // alguien de afuera del grupo
   in: Moment;

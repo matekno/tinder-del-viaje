@@ -122,6 +122,21 @@ body {
   line-height: 1;
   filter: drop-shadow(0 1px 2px #000);
 }
+/* El número de parada en el mapa de un día */
+.pin b {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: var(--ring, #ff6b3d);
+  color: #0b0910;
+  font: 800 11px/19px system-ui, sans-serif;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
 .pin-selected {
   border-color: #fff;
   box-shadow: 0 0 0 4px var(--ring, #5b5368), 0 4px 16px rgba(0, 0, 0, 0.8);
@@ -129,6 +144,12 @@ body {
 .pin-faded {
   opacity: 0.4;
   filter: grayscale(1);
+}
+/* En el mapa del itinerario, lo que no está en el plan se tiene que poder encontrar */
+.plan-map .pin-faded {
+  opacity: 0.8;
+  filter: grayscale(0.7);
+  border-style: dashed;
 }
 .pin-base {
   background: #ff6b3d;
@@ -138,4 +159,16 @@ body {
 /* OpenStreetMap en modo oscuro */
 .map-tiles {
   filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(85%) saturate(60%);
+}
+
+/* Agenda del editor de itinerarios: 1 px por minuto, una raya por hora y otra más suave cada media */
+.agenda-col {
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 60px, 100% 30px;
+}
+.agenda-off {
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 6px, rgba(0, 0, 0, 0.25) 6px 12px);
+}
+.agenda-fixed {
+  background: repeating-linear-gradient(135deg, #2b2636 0 8px, #241f2e 8px 16px);
 }
