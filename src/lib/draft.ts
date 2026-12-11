@@ -3,7 +3,7 @@
 // Los traslados entre bloques, el tiempo libre y los avisos se deducen al mostrarlo.
 // Un borrador es el plan de todos: el del grupo y el de cada persona son vistas del mismo documento.
 import { distance } from "./geo";
-import { MIN_TRAVEL, fmt, opening, rawTravel, slotFor, toItem, toMin, type Entry, type Itinerary, type ItineraryDay, type SavedItinerary, type Travel, type Visit } from "./itinerary";
+import { MIN_TRAVEL, SLACK, eatsLunch, fmt, grid, opening, rawTravel, slotFor, toItem, toMin, type Entry, type Itinerary, type ItineraryDay, type SavedItinerary, type Travel, type Visit } from "./itinerary";
 import { effective } from "./results";
 import type { Agenda, Avail } from "./schedule";
 import type { CardResult, City, CityId, Results, Weekday } from "./types";
@@ -167,8 +167,11 @@ export function previous(ctx: Ctx, blocks: Block[], b: Block, viewer: string | n
 // ---------- avisos: nunca mueve nada, solo dice qué no cierra ----------
 
 export type Warning = { level: "no" | "ojo"; text: string };
+// ¿Le falta tiempo de viaje para llegar desde lo anterior?
+export const short = (pr: Previous) => pr.travel.minutes > MIN_TRAVEL && pr.free < pr.travel.minutes - SLACK;
 
 export const TIGHT = 10;
+export const SHORT_HOP = 20; // un traslado de hasta 20 minutos sin margen es un "justo": son estimados
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -191,7 +194,8 @@ export function check(ctx: Ctx, blocks: Block[], b: Block, viewer: string | null
       else {
         if (slot !== undefined && s !== slot) out.push({ level: "no", text: `Tiene hora fija: empieza a las ${fmt(slot)}` });
         if (s < open[0]) out.push({ level: "no", text: `Abre a las ${fmt(open[0])}` });
-        else if (e > open[1]) out.push({ level: "no", text: `Cierra a las ${fmt(open[1])}` });
+        // Un bar que cierra a las 2 de la mañana cierra al otro día.
+        else if (e > (open[1] <= open[0] ? open[1] + 24 * 60 : open[1])) out.push({ level: "no", text: `Cierra a las ${fmt(open[1])}` });
       }
       if (r.card.category === "parque" && e > ctx.sunset + 30) out.push({ level: "ojo", text: `Es un parque: a las ${fmt(ctx.sunset + 30)} ya es de noche` });
       // Se puede achicar todo lo que se quiera: solo se avisa que la visita lleva más.
@@ -233,10 +237,11 @@ export function check(ctx: Ctx, blocks: Block[], b: Block, viewer: string | null
     });
   }
 
-  // Los traslados son estimados por distancia: si faltan menos de 10 minutos es un "justo", no un "no llegás".
+  // Los traslados son estimados por distancia: si faltan menos de 5 minutos no se dice nada (la recomendación redondea igual),
+  // y si faltan menos de 10, o el traslado es corto, es un "justo", no un "no llegás".
   const pr = previous(ctx, blocks, b, viewer);
-  if (pr && pr.travel.minutes > MIN_TRAVEL && pr.free < pr.travel.minutes) {
-    const tight = pr.travel.minutes - pr.free <= TIGHT;
+  if (pr && short(pr)) {
+    const tight = pr.travel.minutes - pr.free <= TIGHT || pr.travel.minutes <= SHORT_HOP;
     out.push({ level: tight ? "ojo" : "no", text: `${tight ? "Justo" : "No llegás"}: son ${pr.travel.minutes} min desde ${nameOf(ctx, pr.block)} y hay ${Math.max(0, pr.free)}` });
   }
   return out;
@@ -256,7 +261,7 @@ const overlap = (ctx: Ctx, a: Block, b: Block, viewer: string | null) => a.start
 function fits(ctx: Ctx, all: Block[], o: Block, anchors: Set<string>, viewer: string | null) {
   for (const x of all) if (anchors.has(x.id) && x.date === o.date && overlap(ctx, o, x, viewer) && shared(ctx, o, x, viewer).length > 0) return false;
   const pr = previous(ctx, all, o, viewer);
-  return !(pr && anchors.has(pr.block.id) && pr.travel.minutes > MIN_TRAVEL && pr.free < pr.travel.minutes);
+  return !(pr && anchors.has(pr.block.id) && short(pr));
 }
 
 export type Room = {
@@ -365,10 +370,10 @@ export function swapDays(ctx: Ctx, blocks: Block[], a: string, b: string): Swap 
   return { blocks: out, moved, stay, bad };
 }
 
-// ¿Le falta el almuerzo a ese día? Solo si se está al mediodía.
+// ¿Le falta el almuerzo a ese día? Solo si a la hora de comer se está libre (aunque recién se llegue).
 export function needsLunch(ctx: Ctx, blocks: Block[], date: string, viewer: string | null) {
   const a = availOf(ctx, date, viewer);
-  if (a.away || (a.from ?? 0) > 12 * 60 + 30 || (a.until ?? 24 * 60) < 15 * 60) return false;
+  if (a.away || !eatsLunch(a.from ?? 0, a.until ?? 24 * 60)) return false;
   return !blocks.some(
     (b) => b.date === date && (b.kind === "almuerzo" || b.lunch) && (viewer ? attends(ctx, b, viewer) : !b.who) && b.start < 16 * 60 && b.start + b.minutes > 11 * 60 + 30,
   );
@@ -439,7 +444,7 @@ export function settle(blocks: Block[], ctx: Ctx): Block[] {
       const pos = posOf(ctx, b);
       const t = pos && place ? rawTravel(distance(posOf(ctx, place)!, pos)).minutes : 0;
       const need = last.start + last.minutes + (t > MIN_TRAVEL && place === last ? t : 0);
-      if (s < need) s = Math.ceil(need / SNAP) * SNAP;
+      if (s < need - SLACK) s = grid(need);
     }
     b.start = s;
     out.push(b);

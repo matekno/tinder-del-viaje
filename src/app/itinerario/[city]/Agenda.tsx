@@ -4,7 +4,7 @@
 // No decide nada: dibuja los bloques donde están y, al lado, lo que se deduce (traslados, ratos libres, avisos).
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
-import { LUNCH, SNAP, TIGHT, attends, availOf, cardOf, check, endFor, goers, invited, layout, minutesFor, needsLunch, posOf, previous, shared, variantFor, type Block, type Ctx } from "@/lib/draft";
+import { LUNCH, SNAP, TIGHT, attends, availOf, cardOf, check, endFor, goers, invited, layout, minutesFor, needsLunch, posOf, previous, shared, variantFor, type Block, type Ctx, SHORT_HOP } from "@/lib/draft";
 import { distance } from "@/lib/geo";
 import { MIN_TRAVEL, fmt, rawTravel, type Travel } from "@/lib/itinerary";
 import { KIND } from "@/lib/itineraryPdf";
@@ -132,7 +132,7 @@ export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragg
           const pr = previous(ctx, blocks, b, viewer);
           if (pr) {
             const t = pr.travel.minutes;
-            const short = t > MIN_TRAVEL && t - pr.free > TIGHT;
+            const short = t > SHORT_HOP && t - pr.free > TIGHT;
             if (t > MIN_TRAVEL) {
               const top = Math.max(b.start - t, pr.end);
               extras.push(<div key={`t${b.id}`} className={cx("pointer-events-none absolute left-0.5 z-[4] w-1 rounded", short ? "bg-no" : "bg-accent/70")} style={{ top: y(top), height: Math.max(4, b.start - top) }} />);

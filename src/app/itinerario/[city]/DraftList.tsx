@@ -3,7 +3,7 @@
 // El borrador en el teléfono: la lista del día con los mismos avisos que la agenda. Cada renglón se toca para cambiarlo.
 import { Fragment } from "react";
 import { Avatar } from "@/components/Avatar";
-import { LUNCH, TIGHT, attends, availOf, cardOf, check, goers, invited, minutesFor, needsLunch, previous, variantFor, type Block, type Ctx } from "@/lib/draft";
+import { LUNCH, SHORT_HOP, TIGHT, attends, availOf, cardOf, check, goers, invited, minutesFor, needsLunch, previous, variantFor, type Block, type Ctx } from "@/lib/draft";
 import { MIN_TRAVEL, fmt } from "@/lib/itinerary";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
 import type { FixedItem } from "@/lib/schedule";
@@ -77,7 +77,7 @@ export function DraftList({ ctx, members, blocks, viewer, readOnly, onSelect, on
                 return (
                   <Fragment key={b.id}>
                     {pr && pr.travel.minutes > MIN_TRAVEL && (
-                      <li className={cx("flex gap-3 py-0.5 text-xs", pr.travel.minutes - pr.free > TIGHT ? "font-bold text-[#ff8fa3]" : "text-muted")}>
+                      <li className={cx("flex gap-3 py-0.5 text-xs", pr.travel.minutes > SHORT_HOP && pr.travel.minutes - pr.free > TIGHT ? "font-bold text-[#ff8fa3]" : "text-muted")}>
                         <span className="w-12 shrink-0" />
                         <span>
                           {MODE[pr.travel.mode]} {pr.travel.minutes} min de viaje

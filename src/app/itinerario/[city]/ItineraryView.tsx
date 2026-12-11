@@ -189,8 +189,9 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
           <p className="mt-2 text-sm text-muted">
             El general usa lo que tuvo quórum: lo marcado <b className="text-white">✅ Va</b> en la mesa o, si no la hicieron, los matches. Después cada uno tiene el
             suyo: el general más lo que votó y no llegó al quórum, metido en los huecos y coordinado con los que también lo votaron. Los días salen del viaje real:
-            arranca cuando llegan, corta antes de cada traslado y cuenta solo a los que están ese día. Respeta horarios, días de apertura y distancias, y pasea de 9 a
-            19 con una hora para almorzar.
+            arranca cuando llegan, corta antes de cada traslado y cuenta solo a los que están ese día. Respeta horarios y días de apertura, y pasea de 9 a 19 con una
+            hora para almorzar todos los días (también el de llegada). Entre una cosa y la siguiente deja el viaje, o al menos 10 minutos. Lo que votaron todos va un
+            día en que están todos, y el walking tour, lo antes posible y a la mañana.
           </p>
           {blocked && <p className="mt-3 rounded-2xl bg-white/5 px-3 py-2 text-sm">⏳ {blocked}</p>}
           {plans && (
@@ -201,7 +202,7 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
           )}
           {stale && (
             <p className="mt-2 rounded-2xl bg-must/15 px-3 py-2 text-sm text-must">
-              ⚠️ Cambiaron los votos, la mesa o los horarios del viaje desde que se generó. Volvé a generarlo para actualizarlo.
+              ⚠️ Cambiaron los votos, la mesa, los horarios del viaje o la forma de armarlo desde que se generó. Volvé a generarlo para actualizarlo.
             </p>
           )}
           <motion.button
