@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { CITY_IDS, photos, seedCards, trip } from "./data";
+import type { Block, Draft, DraftMeta, LogEntry } from "./draft";
 import type { Card, CityId, Decision, DecisionStatus, MyVote, VoteValue } from "./types";
 
 const SCHEMA = `
@@ -31,6 +32,18 @@ CREATE TABLE IF NOT EXISTS decisions (
   status TEXT NOT NULL,
   variant TEXT,
   updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS drafts (
+  id TEXT PRIMARY KEY,
+  city TEXT NOT NULL,
+  name TEXT NOT NULL,
+  author TEXT,
+  rev INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  updated_by TEXT,
+  data TEXT NOT NULL,
+  deleted_at TEXT
 );
 `;
 
@@ -170,6 +183,76 @@ export function saveItinerary(city: CityId, data: unknown) {
 export function deleteSavedItinerary(city?: CityId) {
   if (city) db().prepare("DELETE FROM state WHERE key = ?").run(`itinerario:${city}`);
   else db().prepare("DELETE FROM state WHERE key LIKE 'itinerario:%'").run();
+}
+
+// ---------- Borradores del itinerario ----------
+// La recomendación (arriba) se puede volver a generar cuando quieran: los borradores no se tocan nunca desde ahí.
+// Cada guardado sube rev; si alguien guarda con un rev viejo es que otro editó en el medio, y no se pisa nada.
+
+type DraftRow = { id: string; city: CityId; name: string; author: string | null; rev: number; created_at: string; updated_at: string; updated_by: string | null; count?: number; data?: string };
+
+const META = "id, city, name, author, rev, created_at, updated_at, updated_by";
+
+function draftMeta(r: DraftRow): DraftMeta {
+  return { id: r.id, city: r.city, name: r.name, author: r.author, rev: r.rev, createdAt: r.created_at, updatedAt: r.updated_at, updatedBy: r.updated_by, count: r.count ?? 0 };
+}
+
+export function listDrafts(city: CityId): DraftMeta[] {
+  const rows = db()
+    .prepare(`SELECT ${META}, json_array_length(data, '$.blocks') AS count FROM drafts WHERE city = ? AND deleted_at IS NULL ORDER BY created_at, id`)
+    .all(city) as DraftRow[];
+  return rows.map(draftMeta);
+}
+
+export function getDraft(id: string): Draft | null {
+  const row = db().prepare(`SELECT ${META}, data FROM drafts WHERE id = ? AND deleted_at IS NULL`).get(id) as DraftRow | undefined;
+  if (!row) return null;
+  const data = JSON.parse(row.data!) as { blocks: Block[]; log: LogEntry[] };
+  return { ...draftMeta(row), count: data.blocks.length, blocks: data.blocks, log: data.log ?? [] };
+}
+
+export function createDraft(city: CityId, name: string, author: string | null, blocks: Block[], log: LogEntry[]): Draft {
+  const id = crypto.randomBytes(6).toString("hex");
+  const now = new Date().toISOString();
+  db()
+    .prepare("INSERT INTO drafts (id, city, name, author, rev, created_at, updated_at, updated_by, data) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?)")
+    .run(id, city, name, author, now, now, author, JSON.stringify({ blocks, log }));
+  return getDraft(id)!;
+}
+
+// Guarda solo si nadie guardó desde ese rev. Devuelve cómo quedó (o cómo está, si hubo choque).
+export function saveDraft(id: string, rev: number, by: string | null, blocks: Block[], log: LogEntry[]): { ok: boolean; draft: Draft | null } {
+  const done = db()
+    .prepare("UPDATE drafts SET data = ?, rev = rev + 1, updated_at = ?, updated_by = ? WHERE id = ? AND rev = ? AND deleted_at IS NULL")
+    .run(JSON.stringify({ blocks, log }), new Date().toISOString(), by, id, rev);
+  return { ok: done.changes === 1, draft: getDraft(id) };
+}
+
+// El nombre no cambia el rev: no tiene por qué chocar con quien está editando los bloques.
+export function renameDraft(id: string, name: string) {
+  db().prepare("UPDATE drafts SET name = ? WHERE id = ? AND deleted_at IS NULL").run(name, id);
+}
+
+export function removeDraft(id: string) {
+  const conn = db();
+  conn.transaction(() => {
+    conn.prepare("UPDATE drafts SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL").run(new Date().toISOString(), id);
+    conn.prepare("DELETE FROM state WHERE key LIKE 'definitivo:%' AND value = ?").run(id);
+  })();
+}
+
+// El borrador marcado como definitivo en esa ciudad (uno solo).
+export function getFinalDraft(city: CityId): string | null {
+  const row = db().prepare("SELECT value FROM state WHERE key = ?").get(`definitivo:${city}`) as { value: string } | undefined;
+  return row?.value ?? null;
+}
+
+export function setFinalDraft(city: CityId, id: string | null) {
+  if (!id) db().prepare("DELETE FROM state WHERE key = ?").run(`definitivo:${city}`);
+  else
+    db()
+      .prepare("INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+      .run(`definitivo:${city}`, id);
 }
 
 // ---------- Votos ----------

@@ -56,7 +56,7 @@ export type Itinerary = {
   extras: number;
 };
 
-type Item = {
+export type Item = {
   r: CardResult;
   core: boolean;
   variant: string | null;
@@ -74,7 +74,7 @@ type Item = {
   outdoor: boolean;
 };
 
-const toMin = (t: string) => {
+export const toMin = (t: string) => {
   const [h, m] = t.split(":").map(Number);
   const v = h * 60 + (m || 0);
   return v === 0 ? 24 * 60 : v;
@@ -86,9 +86,9 @@ export function fmt(min: number) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
-const MIN_TRAVEL = 20; // los traslados de hasta 20 minutos no se muestran ni se cuentan
+export const MIN_TRAVEL = 20; // los traslados de hasta 20 minutos no se muestran ni se cuentan
 
-function rawTravel(d: number): Travel {
+export function rawTravel(d: number): Travel {
   if (d <= 1500) return { minutes: Math.round((d * 1.3) / 80), mode: "caminando", meters: d };
   if (d <= 15000) return { minutes: Math.round(10 + (d * 1.3) / 400), mode: "transporte", meters: d };
   return { minutes: Math.round(20 + d / 1000), mode: "tren", meters: d };
@@ -134,7 +134,7 @@ function opensLate(it: Item) {
   return !it.hours || toMin(it.hours.default[1]) > DAY_END;
 }
 
-function opening(it: Item, wd: Weekday): [number, number] | null {
+export function opening(it: Item, wd: Weekday): [number, number] | null {
   if (it.closed.includes(wd)) return null;
   if (it.only.length && !it.only.includes(wd)) return null;
   const h = it.hours;
@@ -144,7 +144,7 @@ function opening(it: Item, wd: Weekday): [number, number] | null {
 }
 
 // Si tiene horarios fijos (un show, un cambio de guardia), el turno de ese día.
-function slotFor(it: Item, wd: Weekday): number | null | undefined {
+export function slotFor(it: Item, wd: Weekday): number | null | undefined {
   const slots = it.r.card.slots;
   if (!slots.length) return undefined;
   const s = slots.find((x) => x.days.includes(wd));
@@ -181,7 +181,7 @@ function nightFits(it: Item, day: CityDay) {
   return !day.no_night && (!day.limit || nightStart(it, day) + it.minutes <= toMin(day.limit) + 30);
 }
 
-function toItem(r: CardResult, core: boolean, variant: string | null): Item {
+export function toItem(r: CardResult, core: boolean, variant: string | null): Item {
   const e = effective(r.card, variant);
   const v = r.card.variants?.find((x) => x.id === variant);
   return {
