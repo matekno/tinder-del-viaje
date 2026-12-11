@@ -6,13 +6,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { Avatar } from "@/components/Avatar";
 import { Toast } from "@/components/Toast";
 import { getJSON, sendJSON } from "@/lib/client";
-import { SNAP, fitStart, nameOf, newLunch, newOwn, patch, room, roomLabel, snap, stamp, swapDays, toItinerary, type Block, type Ctx, type Draft, type DraftMeta, type LogEntry } from "@/lib/draft";
+import { SNAP, fitStart, nameOf, newLunch, newOwn, newVisit, patch, room, roomLabel, snap, stamp, swapDays, toItinerary, type Block, type Ctx, type Draft, type DraftMeta, type LogEntry } from "@/lib/draft";
 import { fmt } from "@/lib/itinerary";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
 import type { CityId, Trip } from "@/lib/types";
 import { cx, minutesLabel } from "@/lib/ui";
 import { Agenda, blockTitle, dayShort } from "./Agenda";
 import { AddPanel, FixedInfo, Inspector, LogPanel, SwapDialog, ago, type Apply } from "./BlockPanel";
+import { DayMap, StopList } from "./DayMap";
 import { DraftList } from "./DraftList";
 import { DayImage, DownloadAll } from "./Downloads";
 
@@ -63,6 +64,8 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
   const [adding, setAdding] = useState<string | null>(null); // en el teléfono: a qué día se está agregando
   const [slot, setSlot] = useState<{ date: string; start: number } | null>(null); // en la agenda: el hueco donde va lo próximo
   const [swapping, setSwapping] = useState<string | null>(null); // el día que se quiere intercambiar con otro
+  const [mode, setMode] = useState<"agenda" | "mapa">("agenda");
+  const [mapDate, setMapDate] = useState<string | null>(ctx.city.days[0].date); // qué día muestra el mapa (null: todos)
   const [drag, setDrag] = useState<Drag | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const latest = useRef<Block[]>([]);
@@ -178,6 +181,20 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
     const stay = res.stay.length ? ` ${res.stay.length === 1 ? "Se quedó donde estaba" : "Se quedaron donde estaban"}: ${res.stay.map((x) => x.name).join(", ")}.` : "";
     const bad = res.bad.length ? ` Quedó en rojo para acomodar: ${res.bad.join(", ")}.` : "";
     setToast(`⇄ Listo: ${dayShort(ctx, a)} y ${dayShort(ctx, b)} intercambiados.${stay}${bad}`);
+  };
+  // Desde el mapa: suma la carta al día que se está mirando, en el primer hueco donde entra.
+  const addCard = (cardId: string, date: string) => {
+    const b = newVisit(ctx, cardId, date, 0, viewer);
+    const start = fitStart(ctx, latest.current, date, b.minutes);
+    apply(`agregó ${nameOf(ctx, b)} el ${dayShort(ctx, date)} a las ${fmt(start)}`, (bs) => [...bs, { ...b, date, start }]);
+    setSelected(b.id);
+  };
+  // Al pasar al mapa se abre en el día de lo que estaba elegido.
+  const show = (next: "agenda" | "mapa") => {
+    const b = selected ? latest.current.find((x) => x.id === selected) : null;
+    if (next === "mapa" && b && mapDate !== null) setMapDate(b.date);
+    setSlot(null);
+    setMode(next);
   };
   const removeBlock = (b: Block) => {
     setSelected((cur) => (cur === b.id ? null : cur));
@@ -375,6 +392,7 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
     <FixedInfo fixed={fixed} onClose={() => setSelected(null)} />
   ) : null;
   const pill = "rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold disabled:opacity-40";
+  const mapProps = { ctx, blocks, viewer, date: mapDate, selected, readOnly, onDate: setMapDate, onSelect: select, onAdd: addCard };
 
   return (
     <section className="mt-3 px-4">
@@ -416,7 +434,14 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
       </div>
 
       <div className="no-scrollbar mt-3 flex items-center gap-2 overflow-x-auto">
-        <span className="shrink-0 text-sm text-muted">Ver el plan de</span>
+        <div className="flex shrink-0 rounded-full bg-white/10 p-0.5">
+          {(["agenda", "mapa"] as const).map((m) => (
+            <button key={m} type="button" onClick={() => show(m)} className={cx("rounded-full px-3 py-1 text-sm font-semibold", mode === m ? "bg-white text-black" : "text-white")}>
+              {m === "mapa" ? "🗺️ Mapa" : wide ? "📅 Agenda" : "☰ Lista"}
+            </button>
+          ))}
+        </div>
+        <span className="shrink-0 pl-1 text-sm text-muted">Ver el plan de</span>
         {[null, ...ctx.members].map((m) => (
           <button
             key={m ?? "grupo"}
@@ -437,7 +462,8 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
 
       {wide ? (
         <div className="mt-3 flex items-start gap-3">
-          <div ref={scroller} className="h-[calc(100dvh-13.5rem)] min-h-[420px] min-w-0 flex-1 overflow-auto rounded-3xl border border-line bg-surface">
+          {mode === "mapa" && <DayMap {...mapProps} className="h-[calc(100dvh-13.5rem)] min-h-[420px] min-w-0 flex-1" />}
+          <div ref={scroller} className={cx("h-[calc(100dvh-13.5rem)] min-h-[420px] min-w-0 flex-1 overflow-auto rounded-3xl border border-line bg-surface", mode === "mapa" && "hidden")}>
             <Agenda
               ctx={ctx}
               members={trip.members}
@@ -482,7 +508,8 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
               <div className={cx("rounded-3xl border border-dashed p-4 text-center text-sm font-semibold", drag.over ? "border-no bg-no/15 text-[#ff8fa3]" : "border-line text-muted")}>🗑 Soltá acá para sacarlo del plan</div>
             )}
             {detail}
-            {!readOnly && (
+            {mode === "mapa" && <StopList ctx={ctx} blocks={blocks} viewer={viewer} date={mapDate} selected={selected} onSelect={select} />}
+            {!readOnly && mode === "agenda" && (
               <AddPanel
                 ctx={ctx}
                 blocks={blocks}
@@ -501,7 +528,14 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
         </div>
       ) : (
         <div className="mt-3 space-y-4">
-          <DraftList ctx={ctx} members={trip.members} blocks={blocks} viewer={viewer} readOnly={readOnly} onSelect={setSelected} onAdd={setAdding} onSwap={setSwapping} />
+          {mode === "mapa" ? (
+            <>
+              <DayMap {...mapProps} className="h-[56dvh] min-h-[320px]" />
+              <StopList ctx={ctx} blocks={blocks} viewer={viewer} date={mapDate} selected={selected} onSelect={setSelected} />
+            </>
+          ) : (
+            <DraftList ctx={ctx} members={trip.members} blocks={blocks} viewer={viewer} readOnly={readOnly} onSelect={setSelected} onAdd={setAdding} onSwap={setSwapping} />
+          )}
           <DownloadAll plan={plan} trip={trip} city={city} />
           {plan.days.map((d) => (
             <details key={d.day.date} className="overflow-hidden rounded-3xl border border-line bg-surface">
