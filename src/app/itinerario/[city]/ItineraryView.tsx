@@ -5,7 +5,7 @@ import { Fragment, useCallback, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { PhoneHeader } from "@/components/PhoneHeader";
 import { Photo } from "@/components/Photo";
-import { getJSON, sendJSON, useMember, usePolling, useWide } from "@/lib/client";
+import { getJSON, sendJSON, setMember, useMember, usePolling, useWide } from "@/lib/client";
 import { fromRecommendation, makeCtx, stamp, type Draft, type DraftMeta } from "@/lib/draft";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
 import { buildItinerary, fmt, inputsKey, personalizeAll, type Itinerary, type SavedItinerary, type Travel, type Visit } from "@/lib/itinerary";
@@ -68,8 +68,8 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
   const allVoted = !!progress && total > 0 && missing.length === 0;
 
   // Siempre con la mesa recién bajada, por si alguien la cambió en la tele.
-  async function generate() {
-    if (!results) return;
+  async function generate(): Promise<SavedItinerary | null> {
+    if (!results) return null;
     setBusy(true);
     setGenError(null);
     try {
@@ -84,8 +84,10 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
       setFresh(saved);
       // Se guarda para todo el grupo; si falla, igual se ve en este celu.
       await sendJSON("/api/itinerary", "POST", { city, data: saved }).catch(() => setGenError("Se armó, pero no se pudo guardar para el resto."));
+      return saved;
     } catch (e) {
       setGenError((e as Error).message);
+      return null;
     } finally {
       setBusy(false);
     }
@@ -112,14 +114,20 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
   const askName = (title: string, initial: string, done: (name: string) => void) => setNaming({ title, initial, done });
   const [draftError, setDraftError] = useState<string | null>(null);
 
-  // Un borrador nuevo sale de la recomendación guardada: se copia y de ahí en más es independiente.
-  const newDraft = () => {
+  // Un borrador nuevo sale de la recomendación: se copia y de ahí en más es independiente.
+  // Hay que saber quién sos (queda a tu nombre y sin eso no se puede editar), y si la recomendación quedó vieja
+  // (cambiaron los votos o los horarios del viaje) primero se vuelve a generar, para no copiar algo que ya no cierra.
+  const [asking, setAsking] = useState(false);
+  const newDraft = (as: string | null | undefined = member) => {
     if (!plans || !ctx) return;
-    askName("Nombre del borrador", drafts.length ? `Borrador de ${member ?? "alguien"}` : "Plan del grupo", async (name) => {
+    if (!as) return setAsking(true);
+    askName("Nombre del borrador", drafts.length ? `Borrador de ${as}` : "Plan del grupo", async (name) => {
       setDraftError(null);
       try {
-        const blocks = fromRecommendation(plans, ctx);
-        const res = await sendJSON<{ draft: Draft }>("/api/drafts", "POST", { city, name, author: member ?? null, blocks, log: stamp([], member ?? null, "creó el borrador a partir de la recomendación") });
+        const base = stale ? await generate() : plans;
+        if (!base) return setDraftError("No se pudo actualizar la recomendación para copiarla. Probá de nuevo.");
+        const blocks = fromRecommendation(base, ctx);
+        const res = await sendJSON<{ draft: Draft }>("/api/drafts", "POST", { city, name, author: as, blocks, log: stamp([], as, "creó el borrador a partir de la recomendación") });
         refresh();
         setTab(res.draft.id);
       } catch (e) {
@@ -151,13 +159,25 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
             </button>
           ))}
           {plans && ctx && (
-            <button onClick={newDraft} className="shrink-0 rounded-full border border-dashed border-white/30 px-3 py-1.5 text-sm font-semibold">
+            <button onClick={() => newDraft()} className="shrink-0 rounded-full border border-dashed border-white/30 px-3 py-1.5 text-sm font-semibold">
               ＋ Nuevo borrador
             </button>
           )}
         </nav>
       )}
       {draftError && <p className="mx-4 mb-3 rounded-2xl bg-no/15 px-3 py-2 text-sm text-no">{draftError}</p>}
+      {/* Sin saber quién sos no se puede editar: se elige acá mismo, sin volver al inicio. */}
+      {member === null && revealed && (open || asking) && (
+        <Who
+          members={trip.members}
+          title={open ? "👋 ¿Quién sos? Elegí tu nombre para poder editar" : "👋 ¿Quién sos? El borrador queda a tu nombre"}
+          onPick={(m) => {
+            setMember(m);
+            if (asking) newDraft(m);
+            setAsking(false);
+          }}
+        />
+      )}
 
       {open && ctx ? (
         <DraftEditor key={open.id} trip={trip} city={city} ctx={ctx} member={member} meta={open} isFinal={list?.final === open.id} wide={wide} onList={refresh} onOpen={setTab} askName={askName} />
@@ -186,7 +206,7 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
           )}
           <motion.button
             whileTap={{ scale: 0.97 }}
-            onClick={generate}
+            onClick={() => void generate()}
             disabled={!!blocked || !results || busy}
             className="mt-4 w-full rounded-2xl bg-accent py-4 font-display text-xl font-extrabold disabled:opacity-50"
           >
@@ -204,9 +224,9 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
               Esto es una recomendación para arrancar: se puede volver a generar y nunca se edita. Para mover cosas, cambiar duraciones o el almuerzo, creen un borrador: es una copia
               con nombre que se edita entre todos, se puede duplicar para probar otra versión, y uno queda marcado como el definitivo.
             </p>
-            {stale && <p className="mt-2 text-sm text-must">⚠️ Esta recomendación quedó vieja: conviene volver a generarla antes de copiarla a un borrador.</p>}
-            <button onClick={newDraft} className="mt-3 w-full rounded-2xl bg-white py-3 font-bold text-black">
-              ＋ Crear un borrador a partir de esta recomendación
+            {stale && <p className="mt-2 text-sm text-must">⚠️ Esta recomendación quedó vieja: al crear el borrador se vuelve a generar primero, así sale con los horarios de hoy.</p>}
+            <button onClick={() => newDraft()} disabled={busy} className="mt-3 w-full rounded-2xl bg-white py-3 font-bold text-black disabled:opacity-50">
+              {busy ? "Armando…" : stale ? "＋ Actualizar la recomendación y crear un borrador" : "＋ Crear un borrador a partir de esta recomendación"}
             </button>
           </div>
         </section>
@@ -235,6 +255,22 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
 
       {naming && <NameDialog {...naming} onClose={() => setNaming(null)} />}
     </main>
+  );
+}
+
+// Elegir quién sos sin salir de la pantalla (lo mismo que en el inicio).
+function Who({ members, title, onPick }: { members: string[]; title: string; onPick: (m: string) => void }) {
+  return (
+    <section className="mx-4 mb-3 rounded-3xl border border-accent bg-accent/10 p-4">
+      <h2 className="font-display text-xl font-extrabold">{title}</h2>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {members.map((m) => (
+          <button key={m} type="button" onClick={() => onPick(m)} className="flex items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-3 text-sm font-bold hover:bg-white/20">
+            <Avatar name={m} members={members} size="sm" /> {m}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 

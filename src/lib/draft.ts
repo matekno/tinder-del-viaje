@@ -7,7 +7,7 @@ import { MIN_TRAVEL, fmt, opening, rawTravel, slotFor, toItem, toMin, type Entry
 import { effective } from "./results";
 import type { Agenda, Avail } from "./schedule";
 import type { CardResult, City, CityId, Results, Weekday } from "./types";
-import { daysEs, joinEs } from "./ui";
+import { daysEs, joinEs, minutesLabel } from "./ui";
 
 export const SNAP = 15;
 export const LUNCH = {
@@ -194,6 +194,9 @@ export function check(ctx: Ctx, blocks: Block[], b: Block, viewer: string | null
         else if (e > open[1]) out.push({ level: "no", text: `Cierra a las ${fmt(open[1])}` });
       }
       if (r.card.category === "parque" && e > ctx.sunset + 30) out.push({ level: "ojo", text: `Es un parque: a las ${fmt(ctx.sunset + 30)} ya es de noche` });
+      // Se puede achicar todo lo que se quiera: solo se avisa que la visita lleva más.
+      const needs = effective(r.card, variantFor(b, viewer)).duration.minutes;
+      if (e - s <= needs - SNAP) out.push({ level: "ojo", text: `Queda corto: le diste ${minutesLabel(e - s)} y lleva ${minutesLabel(needs)}` });
     }
   }
 
@@ -237,6 +240,78 @@ export function check(ctx: Ctx, blocks: Block[], b: Block, viewer: string | null
     out.push({ level: tight ? "ojo" : "no", text: `${tight ? "Justo" : "No llegás"}: son ${pr.travel.minutes} min desde ${nameOf(ctx, pr.block)} y hay ${Math.max(0, pr.free)}` });
   }
   return out;
+}
+
+// ---------- hacer lugar: lo único que mueve otros bloques, y solo cuando lo piden ----------
+
+// Lo que tiene hora fija ese día (un tour, un partido) no se corre.
+export function pinned(ctx: Ctx, b: Block): boolean {
+  const r = cardOf(ctx, b);
+  return !!r && typeof slotFor(toItem(r, false, b.variant ?? null), ctx.weekday[b.date]) === "number";
+}
+
+const overlap = (ctx: Ctx, a: Block, b: Block, viewer: string | null) => a.start < endFor(ctx, b, viewer) && b.start < endFor(ctx, a, viewer);
+
+// ¿Entra o donde está, mirando solo lo que no se mueve (anchors)? Ni se pisa ni le falta viaje.
+function fits(ctx: Ctx, all: Block[], o: Block, anchors: Set<string>, viewer: string | null) {
+  for (const x of all) if (anchors.has(x.id) && x.date === o.date && overlap(ctx, o, x, viewer) && shared(ctx, o, x, viewer).length > 0) return false;
+  const pr = previous(ctx, all, o, viewer);
+  return !(pr && anchors.has(pr.block.id) && pr.travel.minutes > MIN_TRAVEL && pr.free < pr.travel.minutes);
+}
+
+export type Room = {
+  blocks: Block[]; // cómo queda el plan
+  start: number | null; // si el bloque mismo se corre (cayó en medio de otra cosa), a qué hora queda
+  delta: number; // cuánto se corre lo que sigue: positivo más tarde, negativo más temprano
+  count: number; // cuántos bloques se corren
+};
+
+// Qué habría que mover para que b entre donde está: si cayó en medio de otra cosa, empieza cuando esa termina;
+// y lo que viene después ese día se corre todo junto lo justo (o se adelanta, si quedó un hueco y pull es true).
+export function room(ctx: Ctx, blocks: Block[], id: string, viewer: string | null, pull = false): Room | null {
+  const src = blocks.find((x) => x.id === id);
+  if (!src) return null;
+  const [, to] = ctx.axis;
+  const day = blocks.filter((x) => x.date === src.date && x.id !== id);
+  let b = src;
+
+  // 1. Si empieza en medio de algo que ya venía, va después (con el viaje, si hace falta).
+  const before = day.filter((x) => x.start < b.start && shared(ctx, b, x, viewer).length > 0);
+  const busy = before.filter((x) => endFor(ctx, x, viewer) > b.start);
+  if (busy.length && !pinned(ctx, b)) {
+    const ids = new Set(before.map((x) => x.id));
+    let s = Math.ceil(Math.max(...busy.map((x) => endFor(ctx, x, viewer))) / SNAP) * SNAP;
+    while (s < to - SNAP && !fits(ctx, [...day, { ...b, start: s }], { ...b, start: s }, ids, viewer)) s += SNAP;
+    b = { ...b, start: s };
+  }
+
+  // 2. Lo que sigue (menos lo que tiene hora fija) se corre todo junto.
+  const follow = day.filter((x) => x.start >= src.start && !pinned(ctx, x) && shared(ctx, b, x, viewer).length > 0).sort((p, q) => p.start - q.start);
+  const next = follow[0];
+  const moving = next ? day.filter((x) => x.start >= next.start && !pinned(ctx, x)) : [];
+  const anchors = new Set([b.id, ...day.filter((x) => x.start < src.start).map((x) => x.id)]);
+  const shifted = (d: number) => [...day.map((x) => (moving.includes(x) ? { ...x, start: x.start + d } : x)), b];
+  const ok = (d: number) => {
+    const all = shifted(d);
+    return moving.every((x) => fits(ctx, all, all.find((o) => o.id === x.id)!, anchors, viewer));
+  };
+  let delta = 0;
+  if (next) {
+    const last = Math.max(...moving.map((x) => x.start));
+    while (!ok(delta) && last + delta < to - SNAP) delta += SNAP;
+    if (!ok(delta)) delta = 0;
+    else if (delta === 0 && pull) while (next.start + delta - SNAP >= endFor(ctx, b, viewer) && ok(delta - SNAP)) delta -= SNAP;
+  }
+  if (b === src && delta === 0) return null;
+  return { blocks: blocks.map((x) => (x.id === id ? b : moving.includes(x) ? { ...x, start: x.start + delta } : x)), start: b === src ? null : b.start, delta, count: delta ? moving.length : 0 };
+}
+
+// Cómo contarlo, en un botón o en el registro.
+export function roomLabel(r: Room) {
+  const parts: string[] = [];
+  if (r.start != null) parts.push(`empieza a las ${fmt(r.start)}`);
+  if (r.delta) parts.push(`lo que sigue se ${r.delta > 0 ? "corre" : "adelanta"} ${minutesLabel(Math.abs(r.delta))}`);
+  return parts.join(" y ");
 }
 
 // ¿Le falta el almuerzo a ese día? Solo si se está al mediodía.

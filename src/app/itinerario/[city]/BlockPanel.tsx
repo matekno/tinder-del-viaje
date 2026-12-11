@@ -2,7 +2,7 @@
 
 // Los paneles del editor: el detalle de un bloque (con los botones para cambiarlo), lo que quedó afuera y el registro.
 // Se usan al costado de la agenda en computadora y como hoja desde abajo en el teléfono.
-import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import { useMemo, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import {
   LUNCH,
@@ -19,6 +19,8 @@ import {
   newOwn,
   newVisit,
   patch,
+  room,
+  roomLabel,
   unplaced,
   variantFor,
   variantMinutes,
@@ -78,6 +80,17 @@ export function Inspector({ ctx, members, blocks, block: b, viewer, readOnly, ap
   const can = goers(ctx, b);
   const set = (text: string, fn: (x: Block) => Block) => apply(text, (bs) => patch(bs, b.id, fn));
   const [from, to] = ctx.axis;
+  const remove = () => {
+    apply(`sacó ${name}`, (bs) => bs.filter((x) => x.id !== b.id));
+    onClose();
+  };
+  // Hacer lugar: si se pisa con lo que tiene alrededor, o si quedó un hueco antes de lo que sigue.
+  const [push, pull] = useMemo(() => {
+    if (readOnly) return [null, null];
+    const now = room(ctx, blocks, b.id, viewer);
+    return [now, now ? null : room(ctx, blocks, b.id, viewer, true)];
+  }, [ctx, blocks, b.id, viewer, readOnly]);
+  const makeRoom = (wide: boolean) => apply(`hizo lugar para ${name}`, (bs) => room(ctx, bs, b.id, viewer, wide)?.blocks ?? bs);
 
   // La duración: mirando el plan de una persona se cambia la suya; si no, la del bloque.
   const setMinutes = (minutes: number) =>
@@ -115,10 +128,28 @@ export function Inspector({ ctx, members, blocks, block: b, viewer, readOnly, ap
             {viewer ? ` · plan de ${viewer}` : ""}
           </div>
         </div>
+        {!readOnly && (
+          <button type="button" onClick={remove} className="h-8 shrink-0 rounded-full bg-no/15 px-3 text-xs font-bold text-[#ff8fa3]" title="Sacar del plan (o la tecla Supr)">
+            🗑 Sacar
+          </button>
+        )}
         <button type="button" onClick={onClose} className="h-8 w-8 shrink-0 rounded-full bg-white/10" aria-label="Cerrar">
           ✕
         </button>
       </div>
+
+      {push && (
+        <button type="button" onClick={() => makeRoom(false)} className="mt-3 w-full rounded-2xl bg-accent px-3 py-2 text-left text-sm font-bold">
+          ↕ Hacer lugar
+          <span className="block text-xs font-normal opacity-90">{capital(roomLabel(push))}. Lo que tiene hora fija no se toca.</span>
+        </button>
+      )}
+      {pull && (
+        <button type="button" onClick={() => makeRoom(true)} className="mt-3 w-full rounded-2xl bg-white/10 px-3 py-2 text-left text-sm font-semibold">
+          ⤒ Cerrar el hueco que sigue
+          <span className="block text-xs font-normal text-muted">{capital(roomLabel(pull))}.</span>
+        </button>
+      )}
 
       {warnings.length > 0 && (
         <ul className="mt-3 space-y-1">
@@ -310,18 +341,6 @@ export function Inspector({ ctx, members, blocks, block: b, viewer, readOnly, ap
         </p>
       )}
 
-      {!readOnly && (
-        <button
-          type="button"
-          onClick={() => {
-            apply(`sacó ${name}`, (bs) => bs.filter((x) => x.id !== b.id));
-            onClose();
-          }}
-          className="mt-4 w-full rounded-2xl bg-no/15 py-2.5 text-sm font-bold text-[#ff8fa3]"
-        >
-          🗑 Sacar del plan
-        </button>
-      )}
     </div>
   );
 }
@@ -376,9 +395,10 @@ type AddProps = {
   onGrab?: (e: ReactPointerEvent, block: Block, label: string) => void;
   onPick?: (block: Block) => void;
   date: string;
+  hint?: string; // si hay un hueco elegido en la agenda: dónde cae lo que se toque
 };
 
-export function AddPanel({ ctx, blocks, viewer, onGrab, onPick, date }: AddProps) {
+export function AddPanel({ ctx, blocks, viewer, onGrab, onPick, date, hint }: AddProps) {
   const left = unplaced(ctx, blocks);
   const quorum = left.filter((r) => r.category === "total" || r.category === "match");
   const rest = left.filter((r) => !quorum.includes(r));
@@ -402,7 +422,11 @@ export function AddPanel({ ctx, blocks, viewer, onGrab, onPick, date }: AddProps
   return (
     <div className="rounded-3xl border border-line bg-surface p-4">
       <div className="font-display text-lg font-extrabold">＋ Agregar</div>
-      <p className="mt-0.5 text-xs text-muted">{onGrab ? "Arrastrá al día y la hora que quieras. Para sacar algo del plan, arrastralo hasta acá." : `Tocá para sumarlo el ${dayShort(ctx, date)}.`}</p>
+      {hint ? (
+        <p className="mt-1 rounded-xl bg-accent/15 px-2.5 py-1.5 text-xs font-semibold text-accent">{hint}</p>
+      ) : (
+        <p className="mt-0.5 text-xs text-muted">{onGrab ? "Arrastrá al día y la hora, o tocá primero un hueco de la agenda y después lo que quieras sumar." : `Tocá para sumarlo el ${dayShort(ctx, date)}.`}</p>
+      )}
       <div className="mt-2 grid grid-cols-2 gap-1.5">
         {item("almuerzo", () => newLunch(date, 0), "🍽️ Almuerzo", "1 h", "#5f7f6b")}
         {item("propio", () => newOwn(date, 0), "✏️ Bloque propio", "1 h", "#4a7fb5")}

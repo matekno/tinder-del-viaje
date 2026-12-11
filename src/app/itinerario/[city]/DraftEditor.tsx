@@ -6,12 +6,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { Avatar } from "@/components/Avatar";
 import { Toast } from "@/components/Toast";
 import { getJSON, sendJSON } from "@/lib/client";
-import { SNAP, fitStart, nameOf, patch, snap, stamp, toItinerary, type Block, type Ctx, type Draft, type DraftMeta, type LogEntry } from "@/lib/draft";
+import { SNAP, fitStart, nameOf, newLunch, newOwn, patch, room, roomLabel, snap, stamp, toItinerary, type Block, type Ctx, type Draft, type DraftMeta, type LogEntry } from "@/lib/draft";
 import { fmt } from "@/lib/itinerary";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
 import type { CityId, Trip } from "@/lib/types";
 import { cx, minutesLabel } from "@/lib/ui";
-import { Agenda, dayShort } from "./Agenda";
+import { Agenda, blockTitle, dayShort } from "./Agenda";
 import { AddPanel, FixedInfo, Inspector, LogPanel, ago, type Apply } from "./BlockPanel";
 import { DraftList } from "./DraftList";
 import { DayImage, DownloadAll } from "./Downloads";
@@ -19,14 +19,16 @@ import { DayImage, DownloadAll } from "./Downloads";
 type At = { date: string; start: number };
 type Drag =
   | { kind: "move"; id: string; grab: number; moved: boolean; at: At | null; over: boolean }
-  | { kind: "resize"; id: string; date: string; start: number; minutes: number; moved: boolean }
+  | { kind: "resize"; top: boolean; id: string; date: string; start: number; minutes: number; moved: boolean }
   | { kind: "new"; block: Block; label: string; grab: number; moved: boolean; at: At | null; over: boolean };
 
 // Cómo queda el plan con lo que se está arrastrando (lo mismo que se guarda al soltar).
 function withDrag(blocks: Block[], d: Drag | null, viewer: string | null): Block[] {
   if (!d?.moved) return blocks;
   if (d.kind === "resize")
-    return patch(blocks, d.id, (b) => (viewer ? { ...b, options: { ...b.options, [viewer]: { ...b.options?.[viewer], minutes: d.minutes } } } : { ...b, minutes: d.minutes, manual: true }));
+    return patch(blocks, d.id, (b) =>
+      viewer ? { ...b, options: { ...b.options, [viewer]: { ...b.options?.[viewer], minutes: d.minutes } } } : { ...b, start: d.start, minutes: d.minutes, manual: b.manual || d.minutes !== b.minutes },
+    );
   if (d.kind === "move") return d.over ? blocks.filter((b) => b.id !== d.id) : d.at ? patch(blocks, d.id, (b) => ({ ...b, ...d.at })) : blocks;
   return d.at ? [...blocks, { ...d.block, ...d.at }] : blocks;
 }
@@ -59,6 +61,7 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
   const [viewer, setViewer] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null); // en el teléfono: a qué día se está agregando
+  const [slot, setSlot] = useState<{ date: string; start: number } | null>(null); // en la agenda: el hueco donde va lo próximo
   const [drag, setDrag] = useState<Drag | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const latest = useRef<Block[]>([]);
@@ -158,28 +161,46 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
 
   // ---------- arrastrar y estirar ----------
 
+  // Sumar algo en un lugar preciso (el hueco elegido, o donde se soltó).
+  const addAt = (b: Block, at: At) => {
+    apply(`agregó ${nameOf(ctx, b)} el ${dayShort(ctx, at.date)} a las ${fmt(at.start)}`, (bs) => [...bs, { ...b, ...at }]);
+    setSlot(null);
+    setSelected(b.id);
+  };
+  const removeBlock = (b: Block) => {
+    setSelected((cur) => (cur === b.id ? null : cur));
+    apply(`sacó ${nameOf(ctx, b)}`, (bs) => bs.filter((x) => x.id !== b.id));
+  };
+
   const finish = (d: Drag) => {
     if (!d.moved) {
-      if (d.kind !== "new") setSelected(d.id);
+      // Un toque sin arrastrar: elige el bloque; si es algo del panel, va al hueco elegido.
+      if (d.kind !== "new") select(d.id);
+      else if (slot) addAt(d.block, slot);
+      else setToast("Arrastralo hasta el día y la hora, o tocá primero un hueco de la agenda.");
       return;
     }
-    const current = d.kind === "new" ? d.block : latest.current.find((b) => b.id === d.id);
+    if (d.kind === "new") {
+      if (d.at) addAt(d.block, d.at);
+      return;
+    }
+    const current = latest.current.find((b) => b.id === d.id);
     if (!current) return;
     const name = nameOf(ctx, current);
     const change = (text: string) => apply(text, (bs) => withDrag(bs, d, viewer));
-    if (d.kind === "resize") return change(viewer ? `puso ${minutesLabel(d.minutes)} para ${viewer} en ${name}` : `cambió la duración de ${name} a ${minutesLabel(d.minutes)}`);
-    if (d.kind === "move") {
-      if (d.over) {
-        setSelected(null);
-        return change(`sacó ${name}`);
-      }
-      if (!d.at || (d.at.date === current.date && d.at.start === current.start)) return;
-      return change(d.at.date === current.date ? `movió ${name} a las ${fmt(d.at.start)}` : `movió ${name} al ${dayShort(ctx, d.at.date)} a las ${fmt(d.at.start)}`);
+    if (d.kind === "move" && d.over) {
+      setSelected(null);
+      return change(`sacó ${name}`);
     }
-    if (d.at) {
-      change(`agregó ${name} el ${dayShort(ctx, d.at.date)} a las ${fmt(d.at.start)}`);
-      setSelected(d.block.id);
+    // Lo que se acaba de tocar queda elegido: ahí aparece "Hacer lugar" si se pisa con algo.
+    select(d.id);
+    if (d.kind === "resize") {
+      if (d.start === current.start && d.minutes === (viewer ? (current.options?.[viewer]?.minutes ?? current.minutes) : current.minutes)) return;
+      if (viewer) return change(`puso ${minutesLabel(d.minutes)} para ${viewer} en ${name}`);
+      return change(d.start !== current.start ? `puso ${name} de ${fmt(d.start)} a ${fmt(d.start + d.minutes)}` : `cambió la duración de ${name} a ${minutesLabel(d.minutes)}`);
     }
+    if (!d.at || (d.at.date === current.date && d.at.start === current.start)) return;
+    change(d.at.date === current.date ? `movió ${name} a las ${fmt(d.at.start)}` : `movió ${name} al ${dayShort(ctx, d.at.date)} a las ${fmt(d.at.start)}`);
   };
 
   const begin = (e: ReactPointerEvent, first: Drag) => {
@@ -203,8 +224,13 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
       if (cur.kind === "resize") {
         const el = cols.current.get(cur.date);
         if (!el) return;
-        const end = Math.min(to, snap(from + ev.clientY - el.getBoundingClientRect().top));
-        next = { ...cur, moved: true, minutes: Math.max(SNAP, end - cur.start) };
+        const at = Math.max(from, Math.min(to, snap(from + ev.clientY - el.getBoundingClientRect().top)));
+        if (cur.top) {
+          // Desde arriba cambia a qué hora empieza; el final queda donde estaba.
+          const end = first.kind === "resize" ? first.start + first.minutes : at;
+          const start = Math.min(at, end - SNAP);
+          next = { ...cur, moved: true, start, minutes: end - start };
+        } else next = { ...cur, moved: true, minutes: Math.max(SNAP, at - cur.start) };
       } else {
         const p = panel.current?.getBoundingClientRect();
         const over = cur.kind === "move" && !!p && ev.clientX >= p.left && ev.clientX <= p.right && ev.clientY >= p.top && ev.clientY <= p.bottom;
@@ -236,9 +262,16 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
     window.addEventListener("pointercancel", up);
   };
 
-  const grabBlock = (e: ReactPointerEvent, b: Block, mode: "move" | "resize") => {
-    if (mode === "resize") return begin(e, { kind: "resize", id: b.id, date: b.date, start: b.start, minutes: b.minutes, moved: false });
-    if (readOnly) return setSelected(b.id);
+  const select = (id: string | null) => {
+    setSelected(id);
+    if (id) setSlot(null);
+  };
+  const grabBlock = (e: ReactPointerEvent, b: Block, mode: "move" | "resize" | "resize-top") => {
+    if (mode !== "move") {
+      const minutes = viewer ? (b.options?.[viewer]?.minutes ?? b.minutes) : b.minutes;
+      return begin(e, { kind: "resize", top: mode === "resize-top", id: b.id, date: b.date, start: b.start, minutes, moved: false });
+    }
+    if (readOnly) return select(b.id);
     const top = (e.currentTarget as HTMLElement).getBoundingClientRect().top;
     begin(e, { kind: "move", id: b.id, grab: e.clientY - top, moved: false, at: null, over: false });
   };
@@ -261,7 +294,10 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
         e.preventDefault();
         return undo();
       }
-      if (e.key === "Escape") return setSelected(null);
+      if (e.key === "Escape") {
+        setSlot(null);
+        return setSelected(null);
+      }
       const b = selected ? latest.current.find((x) => x.id === selected) : null;
       if (!b || readOnly) return;
       if (e.key === "Delete" || e.key === "Backspace") {
@@ -309,6 +345,8 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
   };
 
   const shown = useMemo(() => withDrag(blocks, drag, viewer), [blocks, drag, viewer]);
+  // Lo que habría que correr para que lo elegido entre donde está (null si ya entra).
+  const fix = useMemo(() => (selected && !readOnly && !selected.startsWith("fix:") ? room(ctx, blocks, selected, viewer) : null), [ctx, blocks, selected, viewer, readOnly]);
   const plan = useMemo(() => toItinerary(ctx, blocks, viewer), [ctx, blocks, viewer]);
 
   if (loadError) return <p className="mx-4 mt-4 rounded-2xl bg-no/15 px-3 py-2 text-sm text-no">No se pudo abrir el borrador: {loadError}</p>;
@@ -362,7 +400,6 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
           </>
         )}
       </div>
-      {readOnly && <p className="mt-2 rounded-2xl bg-white/5 px-3 py-2 text-sm">👀 Para editar, elegí quién sos en la pantalla de inicio. Así queda quién cambió cada cosa.</p>}
 
       <div className="no-scrollbar mt-3 flex items-center gap-2 overflow-x-auto">
         <span className="shrink-0 text-sm text-muted">Ver el plan de</span>
@@ -395,10 +432,32 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
               readOnly={readOnly}
               selected={selected}
               dragging={drag?.moved ? (drag.kind === "new" ? drag.block.id : drag.id) : null}
-              onSelect={setSelected}
+              onSelect={select}
               onGrab={grabBlock}
+              onRemove={removeBlock}
+              slot={slot}
+              onSlot={setSlot}
+              onQuick={(k) => slot && addAt(k === "almuerzo" ? newLunch(slot.date, slot.start) : newOwn(slot.date, slot.start), slot)}
               column={column}
             />
+            {/* Si lo elegido se pisa con lo que tiene alrededor: un clic y entra. */}
+            {block && fix && !drag && (
+              <div className="pointer-events-none sticky bottom-3 z-30 flex justify-center px-3">
+                <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-2xl border border-accent bg-surface-2 py-1.5 pl-3 pr-1.5 text-sm shadow-2xl">
+                  <span className="min-w-0 truncate">
+                    <b>{blockTitle(ctx, block)}</b> se pisa con lo que tiene alrededor
+                  </span>
+                  <button
+                    type="button"
+                    title={`${roomLabel(fix)}. Lo que tiene hora fija no se toca.`}
+                    onClick={() => apply(`hizo lugar para ${nameOf(ctx, block)}`, (bs) => room(ctx, bs, block.id, viewer)?.blocks ?? bs)}
+                    className="shrink-0 rounded-xl bg-accent px-3 py-1.5 font-bold"
+                  >
+                    ↕ Hacer lugar
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
           <aside
             ref={panel}
@@ -408,7 +467,16 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
               <div className={cx("rounded-3xl border border-dashed p-4 text-center text-sm font-semibold", drag.over ? "border-no bg-no/15 text-[#ff8fa3]" : "border-line text-muted")}>🗑 Soltá acá para sacarlo del plan</div>
             )}
             {detail}
-            {!readOnly && <AddPanel ctx={ctx} blocks={blocks} viewer={viewer} date={ctx.city.days[0].date} onGrab={grabNew} />}
+            {!readOnly && (
+              <AddPanel
+                ctx={ctx}
+                blocks={blocks}
+                viewer={viewer}
+                date={ctx.city.days[0].date}
+                onGrab={grabNew}
+                hint={slot ? `Tocá algo y va el ${dayShort(ctx, slot.date)} a las ${fmt(slot.start)}. Esc para cancelar.` : undefined}
+              />
+            )}
             <LogPanel log={log} members={trip.members} />
             <div className="rounded-3xl border border-line bg-surface p-4">
               <DownloadAll plan={plan} trip={trip} city={city} />

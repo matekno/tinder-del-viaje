@@ -4,7 +4,7 @@
 // No decide nada: dibuja los bloques donde están y, al lado, lo que se deduce (traslados, ratos libres, avisos).
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
-import { LUNCH, TIGHT, attends, availOf, cardOf, check, endFor, goers, invited, layout, minutesFor, needsLunch, posOf, previous, shared, variantFor, type Block, type Ctx } from "@/lib/draft";
+import { LUNCH, SNAP, TIGHT, attends, availOf, cardOf, check, endFor, goers, invited, layout, minutesFor, needsLunch, posOf, previous, shared, variantFor, type Block, type Ctx } from "@/lib/draft";
 import { distance } from "@/lib/geo";
 import { MIN_TRAVEL, fmt, rawTravel, type Travel } from "@/lib/itinerary";
 import { KIND } from "@/lib/itineraryPdf";
@@ -38,13 +38,18 @@ type Props = {
   selected: string | null;
   dragging: string | null;
   onSelect: (id: string | null) => void;
-  onGrab: (e: ReactPointerEvent, b: Block, mode: "move" | "resize") => void;
+  onGrab: (e: ReactPointerEvent, b: Block, mode: "move" | "resize" | "resize-top") => void;
+  onRemove: (b: Block) => void;
+  // Un hueco tocado: ahí se agrega lo próximo (un almuerzo, un bloque propio o algo del panel).
+  slot: { date: string; start: number } | null;
+  onSlot: (slot: { date: string; start: number } | null) => void;
+  onQuick: (kind: "almuerzo" | "propio") => void;
   column: (date: string) => (el: HTMLDivElement | null) => void;
 };
 
 type Item = { s: number; e: number; fixed?: boolean; block?: Block; fix?: Fixed; item?: FixedItem };
 
-export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragging, onSelect, onGrab, column }: Props) {
+export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragging, onSelect, onGrab, onRemove, slot, onSlot, onQuick, column }: Props) {
   const [from, to] = ctx.axis;
   const height = to - from;
   const y = (min: number) => min - from;
@@ -157,7 +162,14 @@ export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragg
             className="agenda-col relative border-l border-line"
             style={{ height }}
             onPointerDown={(e) => {
-              if (e.target === e.currentTarget) onSelect(null);
+              if (e.target !== e.currentTarget || e.button !== 0) return;
+              onSelect(null);
+              // Tocar un hueco marca dónde va lo próximo que se agregue.
+              const at = from + Math.floor((e.clientY - e.currentTarget.getBoundingClientRect().top) / SNAP) * SNAP;
+              // El borde finito al lado de un bloque no es un hueco.
+              const taken = visible.some((b) => b.start <= at && at < b.start + minutesFor(ctx, b, viewer));
+              if (readOnly || taken || (slot && slot.date === date && Math.abs(slot.start - at) < 30)) return onSlot(null);
+              onSlot({ date, start: Math.max(from, Math.min(at, to - 60)) });
             }}
           >
             <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-black/25" style={{ top: y(ctx.sunset + 30) }} />
@@ -197,6 +209,20 @@ export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragg
                     </span>
                   </button>
                 ))}
+
+            {slot && slot.date === date && (
+              <div className="absolute inset-x-1.5 z-[8] rounded-lg border border-dashed border-accent bg-[#2b1a15] px-1.5 py-1 text-[11px] leading-tight shadow-xl" style={{ top: y(slot.start), height: 59 }}>
+                <div className="font-bold text-accent">＋ {fmt(slot.start)} · ¿qué va acá?</div>
+                <div className="mt-1 flex gap-1">
+                  {(["almuerzo", "propio"] as const).map((k) => (
+                    <button key={k} type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => onQuick(k)} className="rounded-md bg-white/15 px-1.5 py-0.5 font-semibold hover:bg-white/25">
+                      {k === "almuerzo" ? "🍽️ Almuerzo" : "✏️ Otra cosa"}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-0.5 truncate text-muted">o tocá algo del panel →</div>
+              </div>
+            )}
 
             {placed.map((p) => {
               const left = `calc(6px + (100% - 10px) * ${p.col / p.cols})`;
@@ -247,7 +273,7 @@ export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragg
                     onPointerDown={(e) => onGrab(e, b, "move")}
                     title={warnings.map((w) => w.text).join(" · ") || undefined}
                     className={cx(
-                      "absolute touch-none select-none overflow-hidden rounded-lg border border-l-[3px] px-1.5 text-xs leading-tight shadow-md",
+                      "group absolute touch-none select-none overflow-hidden rounded-lg border border-l-[3px] px-1.5 text-xs leading-tight shadow-md",
                       size === "xs" ? "py-0" : "py-1",
                       b.kind === "almuerzo" ? "bg-[#1c2a22]" : b.kind === "propio" ? "bg-[#18242f]" : "bg-surface-2",
                       worst === "no" ? "border-no" : worst === "ojo" ? "border-must/70" : "border-line",
@@ -285,16 +311,45 @@ export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragg
                         {b.who ? "subgrupo" : `van ${going.length} de ${ctx.members.length}`}
                       </div>
                     )}
+                    {/* Estirar o achicar: desde abajo cambia cuánto dura; desde arriba, a qué hora empieza. */}
+                    {!readOnly && !away && !viewer && h >= 40 && (
+                      <div
+                        onPointerDown={(e) => {
+                          e.stopPropagation();
+                          onGrab(e, b, "resize-top");
+                        }}
+                        className="absolute inset-x-0 top-0 h-1.5 cursor-ns-resize hover:bg-white/25"
+                      />
+                    )}
                     {!readOnly && !away && (
                       <div
                         onPointerDown={(e) => {
                           e.stopPropagation();
                           onGrab(e, b, "resize");
                         }}
-                        className="absolute inset-x-0 bottom-0 h-2 cursor-ns-resize"
+                        className={cx("absolute inset-x-0 bottom-0 flex cursor-ns-resize items-end justify-center hover:bg-white/20", size === "xs" ? "h-1.5" : "h-2.5")}
                       >
-                        <div className="mx-auto mt-1 h-0.5 w-6 rounded bg-white/30" />
+                        <div className="mb-0.5 h-0.5 w-8 rounded bg-white/40 group-hover:bg-white/80" />
                       </div>
+                    )}
+                    {!readOnly && (
+                      <button
+                        type="button"
+                        aria-label="Sacar del plan"
+                        title="Sacar del plan (o la tecla Supr)"
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onRemove(b);
+                        }}
+                        className={cx(
+                          "absolute right-0.5 hidden items-center justify-center rounded bg-black/70 text-[10px] leading-none text-white/90 hover:bg-no hover:text-white group-hover:flex",
+                          size === "xs" ? "top-0 h-3 w-4" : "top-0.5 h-[18px] w-[18px]",
+                          selected === b.id && "!flex",
+                        )}
+                      >
+                        ✕
+                      </button>
                     )}
                   </div>
                   {/* En el plan de una persona: si su opción es más corta, el resto es lo que sigue haciendo el grupo. */}
