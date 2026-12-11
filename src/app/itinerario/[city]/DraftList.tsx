@@ -18,11 +18,12 @@ type Props = {
   readOnly: boolean;
   onSelect: (id: string) => void;
   onAdd: (date: string) => void;
+  onSwap: (date: string) => void;
 };
 
 type Row = { at: number; block?: Block; fixed?: FixedItem; fixedId?: string };
 
-export function DraftList({ ctx, members, blocks, viewer, readOnly, onSelect, onAdd }: Props) {
+export function DraftList({ ctx, members, blocks, viewer, readOnly, onSelect, onAdd, onSwap }: Props) {
   return (
     <div className="space-y-4">
       {ctx.city.days.map((d) => {
@@ -121,10 +122,15 @@ export function DraftList({ ctx, members, blocks, viewer, readOnly, onSelect, on
               })}
             </ol>
             {!readOnly && (
-              <div className="border-t border-line p-3">
-                <button type="button" onClick={() => onAdd(d.date)} className="w-full rounded-2xl bg-white/10 py-2.5 text-sm font-semibold">
+              <div className="flex gap-2 border-t border-line p-3">
+                <button type="button" onClick={() => onAdd(d.date)} className="flex-1 rounded-2xl bg-white/10 py-2.5 text-sm font-semibold">
                   ＋ Agregar a este día
                 </button>
+                {ctx.city.days.length > 1 && (
+                  <button type="button" onClick={() => onSwap(d.date)} className="rounded-2xl bg-white/10 px-3 py-2.5 text-sm font-semibold">
+                    ⇄ Intercambiar
+                  </button>
+                )}
               </div>
             )}
           </section>

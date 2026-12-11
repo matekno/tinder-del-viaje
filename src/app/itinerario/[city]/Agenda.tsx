@@ -44,12 +44,13 @@ type Props = {
   slot: { date: string; start: number } | null;
   onSlot: (slot: { date: string; start: number } | null) => void;
   onQuick: (kind: "almuerzo" | "propio") => void;
+  onSwap: (date: string) => void;
   column: (date: string) => (el: HTMLDivElement | null) => void;
 };
 
 type Item = { s: number; e: number; fixed?: boolean; block?: Block; fix?: Fixed; item?: FixedItem };
 
-export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragging, onSelect, onGrab, onRemove, slot, onSlot, onQuick, column }: Props) {
+export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragging, onSelect, onGrab, onRemove, slot, onSlot, onQuick, onSwap, column }: Props) {
   const [from, to] = ctx.axis;
   const height = to - from;
   const y = (min: number) => min - from;
@@ -68,7 +69,17 @@ export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragg
               <span className="font-display text-base font-extrabold">
                 {WD[d.weekday]} {Number(d.date.slice(8))}
               </span>
-              <span className="truncate text-[11px] text-muted">· {(KIND[d.kind] ?? d.kind).toLowerCase()}</span>
+              <span className="min-w-0 flex-1 truncate text-[11px] text-muted">· {(KIND[d.kind] ?? d.kind).toLowerCase()}</span>
+              {!readOnly && days.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => onSwap(d.date)}
+                  title="Intercambiar lo de este día con lo de otro"
+                  className="shrink-0 self-center rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold text-white/80 hover:bg-white/20"
+                >
+                  ⇄ Intercambiar
+                </button>
+              )}
             </div>
             <div className="mt-0.5 flex min-h-5 flex-wrap items-center gap-1 text-[11px] text-muted">
               {here.length < ctx.members.length && (

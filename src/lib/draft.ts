@@ -314,6 +314,57 @@ export function roomLabel(r: Room) {
   return parts.join(" y ");
 }
 
+// ---------- intercambiar dos días ----------
+
+// ¿Puede pasar este bloque a ese otro día, a la misma hora? Si no, por qué se queda.
+// Lo que tiene hora fija y también se hace ese otro día va, pero a la hora de ese día.
+function moveTo(ctx: Ctx, b: Block, date: string): { why: string | null; start: number } {
+  let start = b.start;
+  const r = cardOf(ctx, b);
+  if (r) {
+    const wd = ctx.weekday[date];
+    const it = toItem(r, false, b.variant ?? null);
+    const slot = slotFor(it, wd);
+    if (slot === null) return { why: `solo hay los ${daysEs([...new Set(r.card.slots.flatMap((x) => x.days))])}`, start };
+    if (!opening(it, wd)) return { why: it.only.length && !it.only.includes(wd) ? `solo abre los ${daysEs(it.only)}` : `los ${daysEs([wd])} está cerrado`, start };
+    if (typeof slot === "number") start = slot;
+  }
+  // El horario de ese otro día: lo que cae antes de llegar o después de salir para un traslado no entra.
+  if (!b.who) return { why: absence(availOf(ctx, date, null), start, start + b.minutes), start };
+  // Un plan de subgrupo se queda si alguno de los que hoy van no puede ese otro día.
+  const can = goers(ctx, { ...b, date, start });
+  const lost = goers(ctx, b).filter((m) => !can.includes(m));
+  return { why: lost.length ? `${joinEs(lost)} no ${lost.length > 1 ? "están" : "está"} ese día a esa hora` : null, start };
+}
+
+export type Swap = {
+  blocks: Block[]; // cómo queda el plan
+  moved: number; // cuántos bloques cambian de día
+  stay: { name: string; date: string; why: string }[]; // los que se quedan donde están, y por qué
+  bad: string[]; // los que quedarían con algo que no cierra (en rojo) y antes estaban bien
+};
+
+// Intercambia lo de dos días, todo lo que se pueda: cada bloque pasa al otro día a la misma hora.
+// Se queda donde está lo que tiene día fijo, lo que ese otro día no abre y lo que cae fuera del horario del grupo.
+export function swapDays(ctx: Ctx, blocks: Block[], a: string, b: string): Swap {
+  const stay: Swap["stay"] = [];
+  let moved = 0;
+  const out = blocks.map((x) => {
+    if (x.date !== a && x.date !== b) return x;
+    const { why, start } = moveTo(ctx, x, x.date === a ? b : a);
+    if (why) {
+      stay.push({ name: nameOf(ctx, x), date: x.date, why });
+      return x;
+    }
+    moved++;
+    return { ...x, date: x.date === a ? b : a, start };
+  });
+  const red = (all: Block[], x: Block) => check(ctx, all, x, null).some((w) => w.level === "no");
+  const before = new Set(blocks.filter((x) => red(blocks, x)).map((x) => x.id));
+  const bad = out.filter((x) => (x.date === a || x.date === b) && !before.has(x.id) && red(out, x)).map((x) => nameOf(ctx, x));
+  return { blocks: out, moved, stay, bad };
+}
+
 // ¿Le falta el almuerzo a ese día? Solo si se está al mediodía.
 export function needsLunch(ctx: Ctx, blocks: Block[], date: string, viewer: string | null) {
   const a = availOf(ctx, date, viewer);

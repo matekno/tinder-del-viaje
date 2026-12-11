@@ -21,6 +21,7 @@ import {
   patch,
   room,
   roomLabel,
+  swapDays,
   unplaced,
   variantFor,
   variantMinutes,
@@ -30,6 +31,7 @@ import {
   type LunchSize,
 } from "@/lib/draft";
 import { fmt } from "@/lib/itinerary";
+import { KIND } from "@/lib/itineraryPdf";
 import type { Fixed } from "@/lib/schedule";
 import { CATEGORY, cx, joinEs, minutesLabel, money } from "@/lib/ui";
 import { blockTitle, dayShort } from "./Agenda";
@@ -442,6 +444,64 @@ export function AddPanel({ ctx, blocks, viewer, onGrab, onPick, date, hint }: Ad
         </Section>
       )}
       {!left.length && <p className="mt-3 text-xs text-muted">Todo lo que tuvo algún voto ya está en el plan.</p>}
+    </div>
+  );
+}
+
+// Intercambiar un día con otro: muestra, para cada día posible, qué se movería y qué se queda (y por qué) antes de hacerlo.
+export function SwapDialog({ ctx, blocks, date, onPick, onClose }: { ctx: Ctx; blocks: Block[]; date: string; onPick: (other: string) => void; onClose: () => void }) {
+  const options = useMemo(() => ctx.city.days.filter((d) => d.date !== date).map((d) => ({ d, swap: swapDays(ctx, blocks, date, d.date) })), [ctx, blocks, date]);
+  return (
+    <div className="fixed inset-0 z-[85] flex items-end justify-center bg-black/70 sm:items-center sm:p-4" onClick={onClose}>
+      <div className="max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-line bg-surface p-5 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start gap-2">
+          <h3 className="min-w-0 flex-1 font-display text-xl font-extrabold">⇄ Intercambiar el {dayShort(ctx, date)} con…</h3>
+          <button type="button" onClick={onClose} className="h-8 w-8 shrink-0 rounded-full bg-white/10" aria-label="Cerrar">
+            ✕
+          </button>
+        </div>
+        <p className="mt-1 text-sm text-muted">
+          Cada cosa pasa al otro día a la misma hora. Se queda donde está lo que tiene día fijo, lo que ese día no abre y lo que cae fuera del horario del grupo (antes de llegar o
+          después de salir para un traslado).
+        </p>
+        <div className="mt-3 space-y-2">
+          {options.map(({ d, swap }) => (
+            <button
+              key={d.date}
+              type="button"
+              disabled={!swap.moved}
+              onClick={() => onPick(d.date)}
+              className="w-full rounded-2xl border border-line bg-surface-2 p-3 text-left hover:border-white/40 disabled:opacity-50"
+            >
+              <div className="flex items-baseline gap-2">
+                <b className="text-base capitalize">{dayShort(ctx, d.date)}</b>
+                <span className="text-xs text-muted">{(KIND[d.kind] ?? d.kind).toLowerCase()}</span>
+                <span className="flex-1" />
+                <span className={cx("text-xs font-semibold", !swap.moved ? "text-muted" : swap.stay.length ? "text-must" : "text-si")}>
+                  {!swap.moved ? "no hay nada que se pueda pasar" : swap.stay.length ? `se mueven ${swap.moved} · se quedan ${swap.stay.length}` : `se mueve todo (${swap.moved})`}
+                </span>
+              </div>
+              {swap.moved > 0 && swap.stay.length > 0 && (
+                <ul className="mt-1.5 space-y-0.5 text-xs text-muted">
+                  {swap.stay.slice(0, 4).map((x, i) => (
+                    <li key={i}>
+                      🔒 <b className="text-white/80">{capital(x.name)}</b> se queda el {dayShort(ctx, x.date)} ({x.why})
+                    </li>
+                  ))}
+                  {swap.stay.length > 4 && <li>…y {swap.stay.length - 4} más</li>}
+                </ul>
+              )}
+              {swap.moved > 0 && swap.bad.length > 0 && (
+                <div className="mt-1.5 text-xs font-semibold text-[#ff8fa3]">
+                  ⚠ {swap.bad.length === 1 ? "Quedaría 1 cosa" : `Quedarían ${swap.bad.length} cosas`} en rojo para acomodar: {swap.bad.slice(0, 3).join(", ")}
+                  {swap.bad.length > 3 ? "…" : ""}
+                </div>
+              )}
+            </button>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-muted">Si no te convence, se deshace con ↩ Deshacer.</p>
+      </div>
     </div>
   );
 }

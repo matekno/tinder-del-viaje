@@ -6,13 +6,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { Avatar } from "@/components/Avatar";
 import { Toast } from "@/components/Toast";
 import { getJSON, sendJSON } from "@/lib/client";
-import { SNAP, fitStart, nameOf, newLunch, newOwn, patch, room, roomLabel, snap, stamp, toItinerary, type Block, type Ctx, type Draft, type DraftMeta, type LogEntry } from "@/lib/draft";
+import { SNAP, fitStart, nameOf, newLunch, newOwn, patch, room, roomLabel, snap, stamp, swapDays, toItinerary, type Block, type Ctx, type Draft, type DraftMeta, type LogEntry } from "@/lib/draft";
 import { fmt } from "@/lib/itinerary";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
 import type { CityId, Trip } from "@/lib/types";
 import { cx, minutesLabel } from "@/lib/ui";
 import { Agenda, blockTitle, dayShort } from "./Agenda";
-import { AddPanel, FixedInfo, Inspector, LogPanel, ago, type Apply } from "./BlockPanel";
+import { AddPanel, FixedInfo, Inspector, LogPanel, SwapDialog, ago, type Apply } from "./BlockPanel";
 import { DraftList } from "./DraftList";
 import { DayImage, DownloadAll } from "./Downloads";
 
@@ -62,6 +62,7 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
   const [selected, setSelected] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null); // en el teléfono: a qué día se está agregando
   const [slot, setSlot] = useState<{ date: string; start: number } | null>(null); // en la agenda: el hueco donde va lo próximo
+  const [swapping, setSwapping] = useState<string | null>(null); // el día que se quiere intercambiar con otro
   const [drag, setDrag] = useState<Drag | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const latest = useRef<Block[]>([]);
@@ -166,6 +167,17 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
     apply(`agregó ${nameOf(ctx, b)} el ${dayShort(ctx, at.date)} a las ${fmt(at.start)}`, (bs) => [...bs, { ...b, ...at }]);
     setSlot(null);
     setSelected(b.id);
+  };
+  // Intercambiar dos días: pasa todo lo que se puede y cuenta qué se quedó.
+  const swap = (a: string, b: string) => {
+    const res = swapDays(ctx, latest.current, a, b);
+    apply(`intercambió el ${dayShort(ctx, a)} con el ${dayShort(ctx, b)}`, (bs) => swapDays(ctx, bs, a, b).blocks);
+    setSwapping(null);
+    setSelected(null);
+    setSlot(null);
+    const stay = res.stay.length ? ` ${res.stay.length === 1 ? "Se quedó donde estaba" : "Se quedaron donde estaban"}: ${res.stay.map((x) => x.name).join(", ")}.` : "";
+    const bad = res.bad.length ? ` Quedó en rojo para acomodar: ${res.bad.join(", ")}.` : "";
+    setToast(`⇄ Listo: ${dayShort(ctx, a)} y ${dayShort(ctx, b)} intercambiados.${stay}${bad}`);
   };
   const removeBlock = (b: Block) => {
     setSelected((cur) => (cur === b.id ? null : cur));
@@ -290,6 +302,8 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
     const key = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT")) return;
+      // Con el diálogo de intercambiar abierto, el teclado solo lo cierra.
+      if (swapping) return e.key === "Escape" ? setSwapping(null) : undefined;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
         return undo();
@@ -313,7 +327,7 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [selected, readOnly, apply, undo, ctx]);
+  }, [selected, swapping, readOnly, apply, undo, ctx]);
 
   // ---------- el borrador: nombre, copia, definitivo ----------
 
@@ -438,6 +452,7 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
               slot={slot}
               onSlot={setSlot}
               onQuick={(k) => slot && addAt(k === "almuerzo" ? newLunch(slot.date, slot.start) : newOwn(slot.date, slot.start), slot)}
+              onSwap={setSwapping}
               column={column}
             />
             {/* Si lo elegido se pisa con lo que tiene alrededor: un clic y entra. */}
@@ -486,7 +501,7 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
         </div>
       ) : (
         <div className="mt-3 space-y-4">
-          <DraftList ctx={ctx} members={trip.members} blocks={blocks} viewer={viewer} readOnly={readOnly} onSelect={setSelected} onAdd={setAdding} />
+          <DraftList ctx={ctx} members={trip.members} blocks={blocks} viewer={viewer} readOnly={readOnly} onSelect={setSelected} onAdd={setAdding} onSwap={setSwapping} />
           <DownloadAll plan={plan} trip={trip} city={city} />
           {plan.days.map((d) => (
             <details key={d.day.date} className="overflow-hidden rounded-3xl border border-line bg-surface">
@@ -533,6 +548,8 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
       >
         {drag?.kind === "new" ? drag.label : ""}
       </div>
+
+      {swapping && !readOnly && <SwapDialog ctx={ctx} blocks={blocks} date={swapping} onPick={(other) => swap(swapping, other)} onClose={() => setSwapping(null)} />}
 
       {conflict && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-4">
