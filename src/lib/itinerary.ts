@@ -198,9 +198,34 @@ function fullDaySpan(day: CityDay, it: Item): [number, number] | null {
   return end <= deadline ? [from, end] : null;
 }
 
+// Entre lo último del día y lo de la noche queda al menos media hora (o lo que se tarde en llegar, si es más).
+const NIGHT_GAP = 30;
+
+// A qué hora arranca lo de la noche: a su hora si la tiene (un partido a las 19:15), y si no desde las 20.
 function nightStart(it: Item, day: CityDay) {
-  return Math.max(DAY_END + 60, slotFor(it, day.weekday) ?? 0);
+  return slotFor(it, day.weekday) ?? DAY_END + 60;
 }
+
+// Lo de esa noche, visto desde el paseo del día: a qué hora arranca, dónde es y si esa hora es fija.
+type NightPlan = { at: number; pos: [number, number]; fixed: boolean };
+const nightPlan = (it: Item | null, day: CityDay): NightPlan | null =>
+  it ? { at: nightStart(it, day), pos: it.pos, fixed: slotFor(it, day.weekday) != null } : null;
+
+const lastStop = (entries: Entry[]): [number, number] | null => {
+  const v = [...entries].reverse().find((e): e is Visit => e.kind === "visita");
+  return v ? [v.r.card.lat, v.r.card.lng] : null;
+};
+// Lo de la noche tiene hora ese día (un partido, un show con turno): no se corre.
+const fixedNight = (v: Visit, wd: Weekday) => v.r.card.slots.some((s) => s.days.includes(wd));
+// Cuánto hay que dejar entre lo último del día (en `from`) y lo de la noche (en `to`).
+const nightGap = (from: [number, number] | null, to: [number, number]) => Math.max(NIGHT_GAP, from ? travel(from, to).minutes : 0);
+// Cuándo puede arrancar lo de la noche después de lo que haya ese día: nunca antes de su hora.
+// Con hora fija no se redondea: o se llega o no.
+const nightAfter = (it: Item, day: CityDay, entries: Entry[]) => {
+  const ready = entries.reduce((m, e) => Math.max(m, e.end), 0) + nightGap(lastStop(entries), it.pos);
+  const slot = slotFor(it, day.weekday);
+  return slot != null ? Math.max(slot, ready) : Math.max(nightStart(it, day), grid(ready));
+};
 
 // El plan de noche tiene que terminar antes de la hora de irse (con media hora de gracia).
 function nightFits(it: Item, day: CityDay) {
@@ -245,10 +270,11 @@ function noRoom(it: Item) {
 type Sim = { entries: Entry[]; dropped: Item[]; end: number; pos: [number, number] };
 
 // Agenda un día en un orden dado: cada cosa a la hora más temprana en que se puede, con el almuerzo en el medio.
-// lateLimit: si esa noche hay un plan, lo que se estira después de la hora de fin tiene que terminar antes.
-function runOrder(order: Item[], day: CityDay, base: [number, number], sunset: number, lateLimit = Infinity): Sim & { cost: number } {
+// night: si esa noche hay un plan, lo que se estira después de la hora de fin termina media hora antes; y si ese plan
+// tiene hora fija (un partido), todo lo del día termina con tiempo para llegar hasta ahí.
+function runOrder(order: Item[], day: CityDay, base: [number, number], sunset: number, night: NightPlan | null = null): Sim & { cost: number } {
   const [from, to] = window(day);
-  const late = lateEnd(day) === null ? null : Math.min(lateEnd(day)!, Math.max(to, lateLimit));
+  const late = lateEnd(day) === null ? null : Math.min(lateEnd(day)!, Math.max(to, night ? night.at - NIGHT_GAP : Infinity));
   const wd = day.weekday;
   let now = from;
   let pos = base;
@@ -283,6 +309,7 @@ function runOrder(order: Item[], day: CityDay, base: [number, number], sunset: n
     // Los parques, con luz: hasta media hora después del atardecer.
     const limit = it.r.card.category === "parque" ? Math.min(to, sunset + 30) : late && canGoLate(it) ? late : to;
     if (end > Math.min(open[1], limit)) return null;
+    if (night?.fixed && end + Math.max(hopOf(it.pos, night.pos).minutes, NIGHT_GAP) > night.at) return null;
     return { t, arrive, start, end, open };
   };
 
@@ -406,11 +433,11 @@ function slotOrder(items: Item[], day: CityDay, base: [number, number]): Item[] 
 }
 
 // Prueba órdenes posibles del día y se queda con el que no deja nada afuera y camina menos.
-function simulate(items: Item[], day: CityDay, base: [number, number], sunset: number, lateLimit = Infinity): Sim & { cost: number } {
-  if (!items.length) return runOrder([], day, base, sunset, lateLimit);
+function simulate(items: Item[], day: CityDay, base: [number, number], sunset: number, night: NightPlan | null = null): Sim & { cost: number } {
+  if (!items.length) return runOrder([], day, base, sunset, night);
   let best: (Sim & { cost: number }) | null = null;
   const consider = (order: Item[]) => {
-    const s = runOrder(order, day, base, sunset, lateLimit);
+    const s = runOrder(order, day, base, sunset, night);
     if (!best || s.cost < best.cost) best = s;
   };
   if (items.length <= 6) for (const o of permutations(items)) consider(o);
@@ -647,15 +674,15 @@ function assemble(
   // 4) Se simula cada día; lo que no entra se prueba en otro día, y al final se rellena con lo de "si da el tiempo".
   type Plan = (typeof days)[number];
   const sims = new Map<Plan, Sim>();
-  // Si esa noche hay plan, el día termina media hora antes de que arranque.
-  const lateLimit = (d: Plan) => (d.night ? nightStart(d.night, d.day) - 30 : Infinity);
+  // Si esa noche hay plan, el día termina antes de que arranque.
+  const nightOf = (d: Plan) => nightPlan(d.night, d.day);
   // La misma lista de cosas en el mismo día da siempre lo mismo: se simula una sola vez.
   const memo = new Map<string, Sim & { cost: number }>();
   const simulateDay = (list: Item[], d: Plan) => {
     const sorted = [...list].sort((a, b) => a.r.card.id.localeCompare(b.r.card.id));
-    const key = `${d.day.date}|${sorted.map((x) => x.r.card.id + (x.pinned ? "!" : "")).join(",")}`;
+    const key = `${d.day.date}|${d.night?.r.card.id ?? ""}|${sorted.map((x) => x.r.card.id + (x.pinned ? "!" : "")).join(",")}`;
     let s = memo.get(key);
-    if (!s) memo.set(key, (s = simulate(sorted, d.day, base, sunset, lateLimit(d))));
+    if (!s) memo.set(key, (s = simulate(sorted, d.day, base, sunset, nightOf(d))));
     return s;
   };
   const run = (d: Plan) => {
@@ -790,7 +817,7 @@ function assemble(
         // Se fuerza a que entre (como si fuera fijo) para ver qué hay que sacar.
         const wasPinned = it.pinned;
         it.pinned = true;
-        const s = simulate([...d.items, it], d.day, base, sunset, lateLimit(d));
+        const s = simulate([...d.items, it], d.day, base, sunset, nightOf(d));
         it.pinned = wasPinned;
         if (s.dropped.includes(it)) continue;
         d.items = [...d.items, it].filter((x) => !s.dropped.includes(x));
@@ -867,8 +894,7 @@ function assemble(
       leftovers.push({ r: d.night.r, reason: `Es de noche en ${zoneLabel(d.night.r.card.zone)} y no hay un día que termine allá.` });
       d.night = null;
     }
-    const lastEnd = (sims.get(d)?.entries ?? []).reduce((m, e) => Math.max(m, e.end), 0);
-    const night = d.night ? mk(d.night, Math.max(nightStart(d.night, d.day), grid(lastEnd + 30)), 0) : null;
+    const night = d.night ? mk(d.night, nightAfter(d.night, d.day, d.fullDay ? [] : (sims.get(d)?.entries ?? [])), 0) : null;
     if (night) night.end = night.start + d.night!.minutes;
     if (d.fullDay) {
       const [start, end] = fullDaySpan(d.day, d.fullDay) ?? [from, to];
@@ -925,6 +951,8 @@ function gapsFor(d: ItineraryDay, it: Item, base: [number, number], sunset: numb
   const late = d.end >= dayTo ? lateEnd(d.day) : null;
   const lastLimit = late && canGoLate(it) ? Math.min(late, d.night ? d.night.start - 30 : late) : d.end;
   const parkLimit = it.r.card.category === "parque" ? Math.min(d.end, sunset + 30) : Infinity;
+  // Si lo de la noche tiene hora (un partido), lo que se sume termina con tiempo para llegar.
+  const nightCap = d.night && fixedNight(d.night, wd) ? d.night.start - nightGap(it.pos, [d.night.r.card.lat, d.night.r.card.lng]) : Infinity;
   // A la hora de inicio ya se está en la primera parada, salvo el día que llegan o si esa persona arranca más tarde.
   const fromLodging = d.day.kind !== "llegada" && d.start <= dayFrom;
   const raw = (a: [number, number], b: [number, number]) => rawTravel(distance(a, b)).minutes + (distance(a, b) / 1000) * 4;
@@ -941,7 +969,7 @@ function gapsFor(d: ItineraryDay, it: Item, base: [number, number], sunset: numb
     const lo = grid(Math.max(arrive, open[0]));
     const nextPos = next ? posOf(next, it.pos) : null;
     const after = next?.kind === "visita" ? hop(it.pos, nextPos!) : 0;
-    const hi = Math.min(next ? next.start - after : lastLimit, open[1], parkLimit) - it.minutes;
+    const hi = Math.min(next ? next.start - after : lastLimit, open[1], parkLimit, nightCap) - it.minutes;
     const detour = raw(prevPos, it.pos) + (nextPos ? raw(it.pos, nextPos) - raw(prevPos, nextPos) : 0);
     if (slot !== undefined) {
       if (slot >= arrive && slot <= hi) out.push({ lo: slot, hi: slot, index: i, detour });
@@ -1052,8 +1080,8 @@ export function personalizeAll(general: Itinerary, results: Results, city: City,
           if (lateBack || !nightFits(it, gd.day)) return;
           const ns = nightStart(it, gd.day);
           const fixed = slotFor(it, gd.day.weekday) != null;
-          // Lo de la noche arranca después de lo último del día, con media hora para llegar.
-          const ready = (m: string) => grid(mine(m).entries.reduce((x, e) => Math.max(x, e.end), 0) + 30);
+          // Lo de la noche arranca después de lo último del día, con tiempo para llegar (media hora como mínimo).
+          const ready = (m: string) => nightAfter(it, gd.day, mine(m).entries);
           const free = (m: string) =>
             !mine(m).night && (gd.day.people ? !!gd.day.people[m]?.night : true) && (!isFar || goesThere(mine(m))) && (!fixed || ready(m) <= ns);
           const who = fans.filter(free);
@@ -1115,11 +1143,11 @@ export function personalizeAll(general: Itinerary, results: Results, city: City,
       const p = plans.get(m)!;
       let cost = 0;
       for (const d of p.days) {
-        // Lo de la noche arranca después de lo último del día (con media hora para llegar).
-        const lastEnd = d.entries.reduce((x, e) => Math.max(x, e.end), 0);
-        if (d.night && d.night.start < lastEnd + 30) {
-          const len = d.night.end - d.night.start;
-          d.night = { ...d.night, start: grid(lastEnd + 30), end: grid(lastEnd + 30) + len };
+        // Lo de la noche arranca después de lo último del día, con tiempo para llegar; si tiene hora fija no se corre.
+        if (d.night && !fixedNight(d.night, d.day.weekday)) {
+          const lastEnd = d.entries.reduce((x, e) => Math.max(x, e.end), 0);
+          const start = grid(lastEnd + nightGap(lastStop(d.entries), [d.night.r.card.lat, d.night.r.card.lng]));
+          if (start > d.night.start) d.night = { ...d.night, start, end: start + d.night.end - d.night.start };
         }
         const busy = busyMinutes(d.entries, d.start, d.end);
         const whole = d.entries.find((e): e is Visit => e.kind === "visita" && !!e.fullDay);
@@ -1148,7 +1176,7 @@ export type SavedItinerary = {
 };
 
 // Cambia cuando cambia la forma de armar el itinerario, para que lo guardado con la anterior avise que quedó viejo.
-const RULES = 2;
+const RULES = 3;
 
 // Resumen de lo que usa el itinerario (votos, mesa, los días del viaje y las reglas): si cambia, el guardado quedó viejo.
 export function inputsKey(results: Results, decisions: Record<string, Decision>, city?: City) {
@@ -1163,6 +1191,7 @@ export function inputsKey(results: Results, decisions: Record<string, Decision>,
 // ---------- Pasar por el alojamiento antes de la noche ----------
 // Si entre lo último del día y el plan de la noche hay más de 2 horas, se vuelve al alojamiento y se sale de nuevo.
 export const NIGHT_BREAK = 120;
+const NIGHT_REST = 45; // ...y solo si quedan al menos 45 minutos para estar ahí
 
 export type NightBreak = { backAt: number; back: Travel; leaveAt: number; go: Travel };
 
@@ -1170,19 +1199,31 @@ export function nightBreak(d: ItineraryDay, base: [number, number]): NightBreak 
   if (!d.night) return null;
   const last = [...d.entries].reverse().find((e): e is Visit => e.kind === "visita");
   const lastEnd = d.entries.reduce((m, e) => Math.max(m, e.end), d.start);
-  if (d.night.start - lastEnd <= NIGHT_BREAK) return null;
-  const from: [number, number] = last ? [last.r.card.lat, last.r.card.lng] : base;
+  if (!last || d.night.start - lastEnd <= NIGHT_BREAK) return null;
+  const from: [number, number] = [last.r.card.lat, last.r.card.lng];
   const nightPos: [number, number] = [d.night.r.card.lat, d.night.r.card.lng];
   // Para mostrar se usa el tiempo real aunque sea corto (acá sí importa a qué hora salir).
   const back = rawTravel(distance(from, base));
   const go = rawTravel(distance(base, nightPos));
+  // Si entre ir y volver casi no queda rato en el alojamiento (lo de la noche es lejos), se va directo.
+  if (d.night.start - lastEnd - back.minutes - go.minutes < NIGHT_REST) return null;
   return { backAt: lastEnd, back, leaveAt: d.night.start - Math.max(go.minutes, 5), go };
+}
+
+// Sin pasar por el alojamiento: a qué hora salir de lo último del día para llegar a lo de la noche, si no es ahí nomás.
+export function nightGo(d: ItineraryDay, base: [number, number]): { leaveAt: number; go: Travel } | null {
+  if (!d.night || nightBreak(d, base)) return null;
+  const last = [...d.entries].reverse().find((e): e is Visit => e.kind === "visita");
+  if (!last || last.fullDay) return null;
+  const go = travel([last.r.card.lat, last.r.card.lng], [d.night.r.card.lat, d.night.r.card.lng]);
+  return go.minutes ? { leaveAt: Math.max(last.end, d.night.start - go.minutes), go } : null;
 }
 
 // Al final del día siempre se vuelve al alojamiento: desde lo de la noche, o desde la última parada.
 export function dayEnd(d: ItineraryDay, base: [number, number]): { at: number; back: Travel } | null {
   const last = d.night ?? [...d.entries].reverse().find((e): e is Visit => e.kind === "visita");
-  if (!last) return null;
+  // Una excursión de día entero ya trae su vuelta.
+  if (!last || last.fullDay) return null;
   const at = d.night ? d.night.end : d.entries.reduce((m, e) => Math.max(m, e.end), d.start);
   return { at, back: rawTravel(distance([last.r.card.lat, last.r.card.lng], base)) };
 }

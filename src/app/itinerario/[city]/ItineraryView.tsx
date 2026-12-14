@@ -8,7 +8,7 @@ import { Photo } from "@/components/Photo";
 import { getJSON, sendJSON, setMember, useMember, usePolling, useWide } from "@/lib/client";
 import { fromRecommendation, makeCtx, stamp, type Draft, type DraftMeta } from "@/lib/draft";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
-import { buildItinerary, dayEnd, fmt, inputsKey, nightBreak, personalizeAll, type Itinerary, type SavedItinerary, type Travel, type Visit } from "@/lib/itinerary";
+import { buildItinerary, dayEnd, fmt, inputsKey, nightBreak, nightGo, personalizeAll, type Itinerary, type SavedItinerary, type Travel, type Visit } from "@/lib/itinerary";
 import type { Agenda } from "@/lib/schedule";
 import type { CityId, Decision, Results, Trip } from "@/lib/types";
 import { CATEGORY, CITY_FLAGS, CITY_NAMES, cityVoters, cx, joinEs, minutesLabel, money } from "@/lib/ui";
@@ -17,6 +17,7 @@ import { DayImage, DownloadAll } from "./Downloads";
 import { DraftEditor } from "./DraftEditor";
 
 const MODE: Record<Travel["mode"], string> = { caminando: "🚶", transporte: "🚇", tren: "🚆" };
+const how = (t: Travel, minutes = t.minutes) => `${MODE[t.mode]} ${minutes} min ${t.mode === "caminando" ? "caminando" : t.mode === "tren" ? "en tren" : "en transporte"}`;
 
 // A qué hora salir para estar en la primera parada a la hora de inicio del día.
 function leaveAt(d: Itinerary["days"][number]) {
@@ -191,7 +192,8 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
             suyo: el general más lo que votó y no llegó al quórum, metido en los huecos y coordinado con los que también lo votaron. Los días salen del viaje real:
             arranca cuando llegan, corta antes de cada traslado y cuenta solo a los que están ese día. Respeta horarios y días de apertura, y pasea de 9 a 19 con una
             hora para almorzar todos los días (también el de llegada). Entre una cosa y la siguiente deja el viaje, o al menos 10 minutos. Lo que votaron todos va un
-            día en que están todos, y el walking tour, lo antes posible y a la mañana.
+            día en que están todos, y el walking tour, lo antes posible y a la mañana. Si lo de la noche tiene hora (un partido), el paseo de ese día termina con
+            tiempo para llegar.
           </p>
           {blocked && <p className="mt-3 rounded-2xl bg-white/5 px-3 py-2 text-sm">⏳ {blocked}</p>}
           {plans && (
@@ -404,21 +406,27 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
               </li>
             )}
             {(() => {
-              const b = nightBreak(d, [cityInfo.base.lat, cityInfo.base.lng]);
-              if (!b || !d.night) return null;
-              const how = (t: Travel) => `${MODE[t.mode]} ${t.minutes} min ${t.mode === "caminando" ? "caminando" : t.mode === "tren" ? "en tren" : "en transporte"}`;
+              // Antes de lo de la noche: si hay más de dos horas se pasa por el alojamiento; si no, a qué hora salir para llegar.
+              if (!d.night) return null;
+              const base: [number, number] = [cityInfo.base.lat, cityInfo.base.lng];
+              const b = nightBreak(d, base);
+              const go = b ? { leaveAt: b.leaveAt, go: b.go } : nightGo(d, base);
+              if (!go) return null;
               return (
                 <>
-                  <li className="mt-3 flex gap-3 border-t border-line pt-3 text-sm">
-                    <span className="w-12 shrink-0 text-right tabular-nums text-muted">{fmt(b.backAt)}</span>
+                  {b && (
+                    <li className="mt-3 flex gap-3 border-t border-line pt-3 text-sm">
+                      <span className="w-12 shrink-0 text-right tabular-nums text-muted">{fmt(b.backAt)}</span>
+                      <span>
+                        🏠 <b>Vuelta al alojamiento</b> <span className="text-muted">· {how(b.back)} · descanso hasta la noche</span>
+                      </span>
+                    </li>
+                  )}
+                  <li className={cx("flex gap-3 text-sm", b ? "py-2" : "mt-3 border-t border-line pt-3")}>
+                    <span className="w-12 shrink-0 text-right tabular-nums text-muted">{fmt(go.leaveAt)}</span>
                     <span>
-                      🏠 <b>Vuelta al alojamiento</b> <span className="text-muted">· {how(b.back)} · descanso hasta la noche</span>
-                    </span>
-                  </li>
-                  <li className="flex gap-3 py-2 text-sm">
-                    <span className="w-12 shrink-0 text-right tabular-nums text-muted">{fmt(b.leaveAt)}</span>
-                    <span>
-                      🏠 <b>Salida hacia {d.night.r.card.name}</b> <span className="text-muted">· {how(b.go)}</span>
+                      {b && "🏠 "}
+                      <b>Salida hacia {d.night.r.card.name}</b> <span className="text-muted">· {how(go.go)}</span>
                     </span>
                   </li>
                 </>
@@ -436,15 +444,14 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
             {(() => {
               const end = dayEnd(d, [cityInfo.base.lat, cityInfo.base.lng]);
               if (!end) return null;
-              const t = end.back;
+              const minutes = Math.max(end.back.minutes, 5);
               return (
                 <li className="mt-3 flex gap-3 border-t border-line pt-3 text-sm">
                   <span className="w-12 shrink-0 text-right tabular-nums text-muted">{fmt(end.at)}</span>
                   <span>
                     🏠 <b>Vuelta al alojamiento</b>{" "}
                     <span className="text-muted">
-                      · {MODE[t.mode]} {Math.max(t.minutes, 5)} min {t.mode === "caminando" ? "caminando" : t.mode === "tren" ? "en tren" : "en transporte"} · llegás
-                      cerca de las {fmt(end.at + Math.max(t.minutes, 5))}
+                      · {how(end.back, minutes)} · se llega cerca de las {fmt(end.at + minutes)}
                     </span>
                   </span>
                 </li>

@@ -2,7 +2,7 @@
 
 // Dibuja una imagen (JPG) de un día del itinerario: mapa con el recorrido numerado y la lista con horarios.
 // Se arma en el navegador con un canvas y los mismos tiles de OpenStreetMap que el mapa de la app, sin librerías extra.
-import { dayEnd, fmt, nightBreak, type ItineraryDay, type Visit } from "./itinerary";
+import { dayEnd, fmt, nightBreak, nightGo, type ItineraryDay, type Visit } from "./itinerary";
 
 const W = 1080;
 const M = 40; // margen
@@ -307,6 +307,12 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
   if (day.night && brk) {
     rows.push({ time: fmt(brk.backAt), label: "Vuelta al alojamiento", detail: `${brk.back.minutes} min · descanso hasta la noche`, color: C.base, num: "🏠", muted: true });
     rows.push({ time: fmt(brk.leaveAt), label: `Salida hacia ${day.night.r.card.name}`, detail: `${brk.go.minutes} min`, color: C.base, num: "🏠", muted: true });
+  }
+  // Sin pasar por el alojamiento: a qué hora salir para llegar a lo de la noche.
+  const go = nightGo(day, basePt);
+  if (day.night && go) {
+    const icon = go.go.mode === "caminando" ? "🚶" : go.go.mode === "tren" ? "🚆" : "🚇";
+    rows.push({ time: fmt(go.leaveAt), label: `Salida hacia ${day.night.r.card.name}`, detail: `${go.go.minutes} min`, color: "#3a3646", num: icon, muted: true });
   }
   if (day.night) {
     n++;
