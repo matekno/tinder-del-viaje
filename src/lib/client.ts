@@ -85,7 +85,8 @@ export async function sendJSON<T>(url: string, method: string, payload: unknown,
   if (admin) headers["x-admin-key"] = getAdminKey() || "";
   const res = await fetch(url, { method, headers, body: JSON.stringify(payload) });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.error || "Error"), { status: res.status });
+  // data: lo que mandó el servidor con el error (por ejemplo, cómo quedó algo que otro editó).
+  if (!res.ok) throw Object.assign(new Error(data.error || "Error"), { status: res.status, data });
   return data as T;
 }
 
@@ -136,4 +137,17 @@ export function usePolling<T>(url: string | null, ms: number) {
     };
   }, [url, ms]);
   return { data, error, setData };
+}
+
+// ¿La pantalla es de computadora? (ancho de sobra para la agenda del editor). En el servidor, no.
+export function useWide(query = "(min-width: 1024px)") {
+  return useSyncExternalStore(
+    (callback) => {
+      const mq = window.matchMedia(query);
+      mq.addEventListener("change", callback);
+      return () => mq.removeEventListener("change", callback);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
 }

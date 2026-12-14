@@ -10,7 +10,8 @@ import { cx } from "@/lib/ui";
 
 type LatLng = [number, number];
 
-export type Pin = { id: string; lat: number; lng: number; emoji: string; ring: string; badge: string | null; faded: boolean; title: string };
+// order: el número de parada (en el mapa de un día del itinerario).
+export type Pin = { id: string; lat: number; lng: number; emoji: string; ring: string; badge: string | null; faded: boolean; title: string; order?: number };
 export type MapZone = Zone & { color: string; dim: boolean };
 export type MapStation = Station & { color: string };
 export type View = { key: number; bounds: LatLng[]; maxZoom: number };
@@ -24,6 +25,7 @@ type Props = {
   selected: string | null;
   view: View;
   tv?: boolean;
+  still?: boolean; // no mover el mapa al elegir un lugar (cuando no hay una ficha que lo tape)
   onPin: (id: string) => void;
   onZone: (id: string) => void;
   onBase: () => void;
@@ -36,7 +38,7 @@ function pinIcon(p: Pin, selected: boolean, tv?: boolean) {
   const size = (tv ? 46 : 36) * (selected ? 1.3 : 1);
   const html =
     `<div class="${cx("pin", selected && "pin-selected", p.faded && "pin-faded")}" style="--ring:${p.ring};width:${size}px;height:${size}px;font-size:${size * 0.5}px" title="${esc(p.title)}">` +
-    `<span>${esc(p.emoji)}</span>${p.badge ? `<i>${esc(p.badge)}</i>` : ""}</div>`;
+    `<span>${esc(p.emoji)}</span>${p.badge ? `<i>${esc(p.badge)}</i>` : ""}${p.order ? `<b>${p.order}</b>` : ""}</div>`;
   return L.divIcon({ html, className: "", iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
 }
 
@@ -95,7 +97,7 @@ function ZoomClasses({ onBackground }: { onBackground: () => void }) {
   return null;
 }
 
-export function LeafletMap({ base, pins, zones, stations, route, selected, view, tv, onPin, onZone, onBase, onBackground }: Props) {
+export function LeafletMap({ base, pins, zones, stations, route, selected, view, tv, still, onPin, onZone, onBase, onBackground }: Props) {
   const icons = useMemo(() => new Map(pins.map((p) => [p.id, pinIcon(p, p.id === selected, tv)])), [pins, selected, tv]);
   const home = useMemo(() => baseIcon(tv), [tv]);
 
@@ -120,7 +122,7 @@ export function LeafletMap({ base, pins, zones, stations, route, selected, view,
       />
       <Fitter view={view} padding={tv ? 60 : 28} />
       <ZoomClasses onBackground={onBackground} />
-      <KeepVisible pin={pins.find((p) => p.id === selected)} tv={tv} />
+      {!still && <KeepVisible pin={pins.find((p) => p.id === selected)} tv={tv} />}
 
       {zones.map(
         (z) =>
