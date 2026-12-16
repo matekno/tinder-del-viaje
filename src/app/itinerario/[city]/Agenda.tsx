@@ -5,14 +5,13 @@
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import { LUNCH, SNAP, TIGHT, attends, availOf, cardOf, check, endFor, goers, invited, layout, minutesFor, needsLunch, posOf, previous, shared, variantFor, type Block, type Ctx, SHORT_HOP } from "@/lib/draft";
-import { distance } from "@/lib/geo";
-import { MIN_TRAVEL, fmt, rawTravel, type Travel } from "@/lib/itinerary";
+import { fmt } from "@/lib/itinerary";
 import { KIND } from "@/lib/itineraryPdf";
 import type { Fixed, FixedItem } from "@/lib/schedule";
+import { MIN_TRAVEL, MODE_ICON, rawTravel } from "@/lib/travel";
 import type { Weekday } from "@/lib/types";
 import { CATEGORY, cx, memberColor, minutesLabel } from "@/lib/ui";
 
-export const MODE: Record<Travel["mode"], string> = { caminando: "🚶", transporte: "🚇", tren: "🚆" };
 const SMALL = 14; // lo mínimo que se dibuja un bloque, para poder agarrarlo
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const WD: Record<Weekday, string> = { mon: "Lun", tue: "Mar", wed: "Mié", thu: "Jue", fri: "Vie", sat: "Sáb", sun: "Dom" };
@@ -136,14 +135,14 @@ export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragg
             if (t > MIN_TRAVEL) {
               const top = Math.max(b.start - t, pr.end);
               extras.push(<div key={`t${b.id}`} className={cx("pointer-events-none absolute left-0.5 z-[4] w-1 rounded", short ? "bg-no" : "bg-accent/70")} style={{ top: y(top), height: Math.max(4, b.start - top) }} />);
-              if (b.start - pr.end >= 14) label(`tl${b.id}`, y(b.start) - 14, `${MODE[pr.travel.mode]} ${t} min de viaje`, short ? "bg-no/25 font-bold text-[#ff8fa3]" : "text-[#ffb8a3]", left);
+              if (b.start - pr.end >= 14) label(`tl${b.id}`, y(b.start) - 14, `${MODE_ICON[pr.travel.mode]} ${t} min de viaje`, short ? "bg-no/25 font-bold text-[#ff8fa3]" : "text-[#ffb8a3]", left);
             }
           } else if (!b.who && a.from == null && day && b.start < 14 * 60) {
             // Lo primero del día: a qué hora salir del alojamiento.
             const pos = posOf(ctx, b);
-            const t = pos ? rawTravel(distance(day.start, pos)) : null;
+            const t = pos ? rawTravel(day.start, pos) : null;
             const first = !visible.some((o) => o.id !== b.id && o.kind === "visita" && o.start < b.start && shared(ctx, o, b, viewer).length > 0);
-            if (t && first && t.minutes >= 5) label(`h${b.id}`, y(b.start) - 14, `🏠 salir ${fmt(b.start - t.minutes)} · ${MODE[t.mode]} ${t.minutes}′`, "text-muted", left);
+            if (t && first && t.minutes >= 5) label(`h${b.id}`, y(b.start) - 14, `🏠 salir ${fmt(b.start - t.minutes)} · ${MODE_ICON[t.mode]} ${t.minutes}′`, "text-muted", left);
           }
         }
 
@@ -161,9 +160,9 @@ export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragg
         const lastPos = last && posOf(ctx, last);
         if (last && lastPos && day && a.until == null) {
           const end = endFor(ctx, last, viewer);
-          const t = rawTravel(distance(lastPos, day.home));
+          const t = rawTravel(lastPos, day.home);
           const min = Math.max(5, t.minutes);
-          if (end + 16 < to && !placed.some((it) => it.s >= end && it.s < end + 16)) label(`back`, y(end) + 2, `🏠 vuelta · ${MODE[t.mode]} ${min}′ · llegan ${fmt(end + min)}`, "text-muted");
+          if (end + 16 < to && !placed.some((it) => it.s >= end && it.s < end + 16)) label(`back`, y(end) + 2, `🏠 vuelta · ${MODE_ICON[t.mode]} ${min}′ · llegan ${fmt(end + min)}`, "text-muted");
         }
 
         return (

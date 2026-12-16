@@ -62,6 +62,7 @@ export function computeResults(trip: Trip, city: City, cards: Card[], votes: Vot
     for (const v of list) counts[v.value]++;
     const likers = members.filter((m) => list.some((v) => v.member === m && LIKE.includes(v.value)));
     const musts = members.filter((m) => list.some((v) => v.member === m && v.value === "imperdible"));
+    const against = members.filter((m) => list.some((v) => v.member === m && v.value === "no"));
     const likes = counts.si + counts.imperdible;
     const score = list.reduce((s, v) => s + values[v.value], 0);
     const variants = (card.variants || []).map((variant) => {
@@ -75,6 +76,7 @@ export function computeResults(trip: Trip, city: City, cards: Card[], votes: Vot
       score,
       musts,
       likers,
+      against,
       noVotes: members.length - list.length,
       variants,
       topVariant: topVariant(card, list),

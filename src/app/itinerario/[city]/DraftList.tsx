@@ -4,11 +4,12 @@
 import { Fragment } from "react";
 import { Avatar } from "@/components/Avatar";
 import { LUNCH, SHORT_HOP, TIGHT, attends, availOf, cardOf, check, goers, invited, minutesFor, needsLunch, previous, variantFor, type Block, type Ctx } from "@/lib/draft";
-import { MIN_TRAVEL, fmt } from "@/lib/itinerary";
+import { fmt } from "@/lib/itinerary";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
 import type { FixedItem } from "@/lib/schedule";
+import { MIN_TRAVEL, MODE_ICON, routeLabel } from "@/lib/travel";
 import { CATEGORY, cx, minutesLabel } from "@/lib/ui";
-import { MODE, blockTitle, fixedFor } from "./Agenda";
+import { blockTitle, fixedFor } from "./Agenda";
 
 type Props = {
   ctx: Ctx;
@@ -80,7 +81,7 @@ export function DraftList({ ctx, members, blocks, viewer, readOnly, onSelect, on
                       <li className={cx("flex gap-3 py-0.5 text-xs", pr.travel.minutes > SHORT_HOP && pr.travel.minutes - pr.free > TIGHT ? "font-bold text-[#ff8fa3]" : "text-muted")}>
                         <span className="w-12 shrink-0" />
                         <span>
-                          {MODE[pr.travel.mode]} {pr.travel.minutes} min de viaje
+                          {MODE_ICON[pr.travel.mode]} {pr.travel.minutes} min {routeLabel(pr.travel) ? `· ${routeLabel(pr.travel)}` : pr.travel.mode === "tren" ? "en tren" : "caminando"}
                         </span>
                       </li>
                     )}

@@ -2,10 +2,10 @@
 // copia con nombre y autor que se toca a mano. Guarda bloques con su hora: nada se recalcula ni se reordena solo.
 // Los traslados entre bloques, el tiempo libre y los avisos se deducen al mostrarlo.
 // Un borrador es el plan de todos: el del grupo y el de cada persona son vistas del mismo documento.
-import { distance } from "./geo";
-import { MIN_TRAVEL, SLACK, eatsLunch, fmt, grid, opening, rawTravel, slotFor, toItem, toMin, type Entry, type Itinerary, type ItineraryDay, type SavedItinerary, type Travel, type Visit } from "./itinerary";
+import { SLACK, eatsLunch, fmt, grid, opening, slotFor, toItem, toMin, type Entry, type Itinerary, type ItineraryDay, type SavedItinerary, type Visit } from "./itinerary";
 import { effective } from "./results";
 import type { Agenda, Avail } from "./schedule";
+import { MIN_TRAVEL, rawTravel, type Travel } from "./travel";
 import type { CardResult, City, CityId, Results, Weekday } from "./types";
 import { daysEs, joinEs, minutesLabel } from "./ui";
 
@@ -161,7 +161,7 @@ export function previous(ctx: Ctx, blocks: Block[], b: Block, viewer: string | n
   if (!best) return null;
   const from = best.end;
   const between = mine.filter((o) => !posOf(ctx, o) && o.start >= from && endFor(ctx, o, viewer) <= b.start).reduce((sum, o) => sum + minutesFor(ctx, o, viewer), 0);
-  return { block: best.block, end: best.end, travel: rawTravel(distance(best.pos, pos)), free: b.start - best.end - between };
+  return { block: best.block, end: best.end, travel: rawTravel(best.pos, pos), free: b.start - best.end - between };
 }
 
 // ---------- avisos: nunca mueve nada, solo dice qué no cierra ----------
@@ -194,8 +194,8 @@ export function check(ctx: Ctx, blocks: Block[], b: Block, viewer: string | null
       else {
         if (slot !== undefined && s !== slot) out.push({ level: "no", text: `Tiene hora fija: empieza a las ${fmt(slot)}` });
         if (s < open[0]) out.push({ level: "no", text: `Abre a las ${fmt(open[0])}` });
-        // Un bar que cierra a las 2 de la mañana cierra al otro día.
-        else if (e > (open[1] <= open[0] ? open[1] + 24 * 60 : open[1])) out.push({ level: "no", text: `Cierra a las ${fmt(open[1])}` });
+        // Un bar que cierra a las 2 de la mañana cierra al otro día, y lo que no tiene horario no cierra a medianoche.
+        else if (it.hours && e > (open[1] <= open[0] ? open[1] + 24 * 60 : open[1])) out.push({ level: "no", text: `Cierra a las ${fmt(open[1])}` });
       }
       if (r.card.category === "parque" && e > ctx.sunset + 30) out.push({ level: "ojo", text: `Es un parque: a las ${fmt(ctx.sunset + 30)} ya es de noche` });
       // Se puede achicar todo lo que se quiera: solo se avisa que la visita lleva más.
@@ -237,7 +237,7 @@ export function check(ctx: Ctx, blocks: Block[], b: Block, viewer: string | null
     });
   }
 
-  // Los traslados son estimados por distancia: si faltan menos de 5 minutos no se dice nada (la recomendación redondea igual),
+  // Los traslados son estimados: si faltan menos de 5 minutos no se dice nada (la recomendación redondea igual),
   // y si faltan menos de 10, o el traslado es corto, es un "justo", no un "no llegás".
   const pr = previous(ctx, blocks, b, viewer);
   if (pr && short(pr)) {
@@ -442,7 +442,7 @@ export function settle(blocks: Block[], ctx: Ctx): Block[] {
     if (last && slot == null) {
       const place = [...mates].reverse().find((o) => posOf(ctx, o));
       const pos = posOf(ctx, b);
-      const t = pos && place ? rawTravel(distance(posOf(ctx, place)!, pos)).minutes : 0;
+      const t = pos && place ? rawTravel(posOf(ctx, place)!, pos).minutes : 0;
       const need = last.start + last.minutes + (t > MIN_TRAVEL && place === last ? t : 0);
       if (s < need - SLACK) s = grid(need);
     }

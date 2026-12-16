@@ -53,19 +53,25 @@ Al abrirse, la app actualiza las cartas del mazo sin tocar los votos. Si se vuel
 | `npm run fotos` | Busca en Wikipedia/Wikimedia Commons la foto de cada carta y la guarda en `data/fotos.json` (ya viene generado). |
 | `npm run seed` | Vuelve a cargar las cartas del mazo en la base. No borra votos. Igual se hace solo cuando cambian `mazo.json` o `fotos.json`. |
 | `npm run simular` | Inventa votos de los 7 para probar. Con `-- --revelar` además revela las dos ciudades. No corre con `NODE_ENV=production` (salvo `--forzar`). |
+| `npm run traslados` | Compara los traslados que calcula la app con los del planificador oficial de Londres (TfL), ya guardados en el script. |
 
 ### Datos
 
 - `data/mazo.json`: viaje, integrantes, ciudades, zonas y cartas (con sus opciones).
 - `data/fotos.json`: fotos resueltas por `npm run fotos`. Para forzar una foto puntual, poné `image.file` con el nombre de un archivo de Commons en la carta.
-- `data/transporte.json`: estaciones, líneas y "cómo llegar desde el alojamiento" para el mapa.
+- `data/transporte.json`: estaciones, líneas y "cómo llegar desde el alojamiento" para el mapa, y la red con la que se calculan los traslados. Las que tienen `zones: []` están solo para poder combinar y no se dibujan.
 - Las cartas agregadas desde la app viven solo en la base (no en `mazo.json`). En el mapa van al centro de su zona.
+
+### Traslados
+
+No salen de internet: `src/lib/travel.ts` arma el camino con las estaciones y líneas de `data/transporte.json` (caminar a la estación, esperar, viajar, combinar y caminar hasta el lugar) y lo compara con el bus, a pie y en auto. Se va caminando si son hasta 20 minutos o si el transporte casi no ahorra. En Londres le erra unos 3 minutos en promedio contra TfL; las otras ciudades usan los mismos tiempos y no están comparadas.
 
 ### Estructura
 
 - `src/app`: páginas (celu, `/tv`) y API (`src/app/api`).
 - `src/lib/db.ts`: SQLite (cartas, votos, estado, decisiones).
 - `src/lib/results.ts`: el cálculo de resultados.
+- `src/lib/itinerary.ts`: la recomendación del itinerario (el plan del grupo, los subgrupos en paralelo y el de cada uno).
 - `src/components/map`: el mapa (Leaflet + OpenStreetMap).
 
 ## Deploy

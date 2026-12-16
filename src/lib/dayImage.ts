@@ -3,6 +3,7 @@
 // Dibuja una imagen (JPG) de un día del itinerario: mapa con el recorrido numerado y la lista con horarios.
 // Se arma en el navegador con un canvas y los mismos tiles de OpenStreetMap que el mapa de la app, sin librerías extra.
 import { fmt, type ItineraryDay, type Visit } from "./itinerary";
+import { MODE_ICON } from "./travel";
 
 const W = 1080;
 const M = 40; // margen
@@ -291,7 +292,7 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
       continue;
     }
     n++;
-    const how = e.travel ? `${e.travel.mode === "caminando" ? "🚶" : e.travel.mode === "tren" ? "🚆" : "🚇"} ${e.travel.minutes} min · ` : "";
+    const how = e.travel ? `${MODE_ICON[e.travel.mode]} ${e.travel.minutes} min · ` : "";
     const extra = e.personal ? (e.personal.length ? ` · con ${e.personal.join(", ")}` : " · por tu cuenta") : "";
     rows.push({
       time: e.fullDay ? "Todo el día" : `${fmt(e.start)}–${fmt(e.end)}`,
@@ -311,6 +312,9 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
       num: String(n),
     });
   }
+  // En el del grupo: los ratos en que se separan, cada plan con los que van.
+  for (const s of day.splits ?? [])
+    for (const p of s.plans) rows.push({ time: `${fmt(p.v.start)}–${fmt(p.v.end)}`, label: `${p.v.r.card.emoji} ${p.v.r.card.name}`, detail: `Se dividen: ${p.who.join(", ")}`, color: C.personal, num: "⇄" });
   if (!rows.length) rows.push({ time: "", label: "Día libre", detail: "No hay nada con quórum que abra este día.", color: "#3a3646", num: "·", muted: true });
 
   const ROW = 96;
