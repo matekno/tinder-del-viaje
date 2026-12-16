@@ -628,7 +628,7 @@ export function toItinerary(ctx: Ctx, blocks: Block[], viewer: string | null): I
     }
     const start = entries[0]?.start ?? Math.max(9 * 60, a.from ?? 0);
     const end = entries.reduce((x, e) => Math.max(x, e.end), start);
-    return { day, start, end, entries, night: null, freeMinutes: 0, back: null, ...(viewer && a.away ? { away: true } : {}) };
+    return { day, start, end, entries, night: null, freeMinutes: 0, ...(viewer && a.away ? { away: true } : {}) };
   });
   const group = new Set(blocks.filter((b) => b.kind === "visita" && !b.who).map((b) => b.card));
   return { person: viewer, source: "votos", days, leftovers: [], mineLeftovers: [], cost, core: group.size, coreScheduled: group.size, extras: blocks.filter((b) => b.kind === "visita" && b.who && (!viewer || b.who.includes(viewer))).length };

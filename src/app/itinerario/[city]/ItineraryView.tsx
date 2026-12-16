@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useCallback, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { PhoneHeader } from "@/components/PhoneHeader";
 import { Photo } from "@/components/Photo";
 import { getJSON, sendJSON, setMember, useMember, usePolling, useWide } from "@/lib/client";
 import { fromRecommendation, makeCtx, stamp, type Draft, type DraftMeta } from "@/lib/draft";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
-import { buildAll, fmt, homeOf, inputsKey, leaveAt, type Itinerary, type ItineraryDay, type SavedItinerary, type Split, type Visit } from "@/lib/itinerary";
+import { buildAll, dayEnd, fmt, homeOf, inputsKey, leaveAt, nightBreak, nightGo, travelTotal, type Itinerary, type ItineraryDay, type SavedItinerary, type Split, type Visit } from "@/lib/itinerary";
 import type { Agenda } from "@/lib/schedule";
 import { rawTravel } from "@/lib/travel";
 import { shortZoneName } from "@/lib/geo";
@@ -183,7 +183,8 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
           <p className="mt-2 text-sm text-muted">
             El general usa lo que tuvo quórum: lo marcado <b className="text-white">✅ Va</b> en la mesa o, si no la hicieron, los matches. En los ratos que quedan{" "}
             <b className="text-white">se dividen</b>: cada subgrupo hace lo suyo a la misma hora, de día y de noche. Nadie va a algo que votó que no, pero se puede sumar a algo que
-            le daba igual para no quedarse sin plan. El viaje desde el departamento cuenta, y nunca se sale antes de las 8:30.
+            le daba igual para no quedarse sin plan. El viaje desde el departamento cuenta, y nunca se sale antes de las 8:30. Si lo de la noche tiene hora (un partido), el paseo
+            termina con tiempo para llegar.
           </p>
           {blocked && <p className="mt-3 rounded-2xl bg-white/5 px-3 py-2 text-sm">⏳ {blocked}</p>}
           {plans && (
@@ -323,14 +324,6 @@ function nearby(plan: Itinerary, d: ItineraryDay) {
     .slice(0, 2);
 }
 
-// Cuánto se viaja en el día, de puerta a puerta.
-function travelTotal(d: ItineraryDay, base: [number, number]) {
-  const stops = visitsOf(d);
-  if (!stops.length || stops.some((v) => v.fullDay)) return 0;
-  const path = [base, ...stops.map(at), homeOf(d.day, base)];
-  return path.slice(1).reduce((sum, p, i) => sum + rawTravel(path[i], p).minutes, 0);
-}
-
 function Plan({ plan, general, trip, city, currency }: { plan: Itinerary; general: Itinerary; trip: Trip; city: CityId; currency: string }) {
   const cityInfo = trip.cities.find((c) => c.id === city)!;
   const voters = cityVoters(trip, city);
@@ -362,6 +355,16 @@ function Plan({ plan, general, trip, city, currency }: { plan: Itinerary; genera
         const total = travelTotal(d, base);
         const here = plan.person ? undefined : (d.day.present?.length ?? voters.length);
         const extra = nearby(plan, d);
+        // Cómo siguen después de lo último del día: pasar a descansar, ir a lo de la noche y volver.
+        const home = homeOf(d.day, base);
+        const lastDay = d.entries.filter((e): e is Visit => e.kind === "visita").pop();
+        const lastVisit = d.night ?? lastDay;
+        const stop = nightBreak(d, base);
+        const nightOff = stop ?? nightGo(d, base);
+        const end = dayEnd(d, base);
+        // Lo que queda libre después de lo último del día (los ratos entre una cosa y otra se avisan en su lugar).
+        const lastEnd = d.entries.reduce((m, e) => Math.max(m, e.end), d.start);
+        const freeLeft = d.away || stop || splits.some((s) => s.end > lastEnd) ? 0 : (d.night ? (nightOff?.leaveAt ?? d.night.start) : d.end) - lastEnd;
         const beforeNight = (s: Split) => !d.night || s.start < d.night.start;
         return (
         <section key={d.day.date} className="overflow-hidden rounded-3xl border border-line bg-surface">
@@ -462,18 +465,29 @@ function Plan({ plan, general, trip, city, currency }: { plan: Itinerary; genera
                 </span>
               </li>
             ))}
-            {d.freeMinutes >= 60 && d.entries.length > 0 && (
+            {freeLeft >= 45 && d.entries.length > 0 && (
               <li className="flex gap-3 pt-2 text-sm text-muted">
                 <span className="w-12 shrink-0" />
-                <span>🕊️ Quedan ~{minutesLabel(Math.round(d.freeMinutes / 30) * 30)} libres para caminar o descansar.</span>
+                <span>🕊️ Quedan ~{minutesLabel(Math.round(freeLeft / 15) * 15)} libres para caminar o descansar.</span>
               </li>
+            )}
+            {d.night && nightOff && (
+              <>
+                {stop && (
+                  <TravelRow at={stop.backAt} title={`🏠 ${d.day.sleep ? "Al alojamiento nuevo" : "Vuelta al departamento"}, a descansar hasta la noche`}>
+                    <HowToGo t={stop.back} from={lastDay ? at(lastDay) : base} to={home} people={here} />
+                  </TravelRow>
+                )}
+                <TravelRow at={nightOff.leaveAt} title={`Salir hacia ${d.night.r.card.name}`}>
+                  <HowToGo t={nightOff.go} from={stop ? home : lastDay ? at(lastDay) : base} to={at(d.night)} people={here} />
+                </TravelRow>
+              </>
             )}
             {d.night && (
               <li className="mt-3 flex gap-3 border-t border-line pt-3">
                 <span className="w-12 shrink-0 pt-0.5 text-right text-sm tabular-nums text-muted">{fmt(d.night.start)}</span>
                 <div className="flex-1">
                   <div className="text-xs font-bold uppercase tracking-wider text-accent">🌙 A la noche</div>
-                  {d.night.travel && <HowToGo t={d.night.travel} className="mb-2 mt-1" people={here} />}
                   <VisitBody v={d.night} meanwhile={meanwhile(d.night)} />
                 </div>
               </li>
@@ -481,14 +495,10 @@ function Plan({ plan, general, trip, city, currency }: { plan: Itinerary; genera
             {splits.filter((s) => !beforeNight(s)).map((s) => (
               <SplitRow key={s.start} split={s} members={trip.members} />
             ))}
-            {d.back && !d.away && splits.length === 0 && (
-              <li className="mt-2 flex gap-3 border-t border-line pt-3 text-sm">
-                <span className="w-12 shrink-0 text-right tabular-nums text-muted">{fmt(Math.max(...visitsOf(d).map((v) => v.end)) + d.back.minutes)}</span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-muted">🏠 {d.day.sleep ? `En el alojamiento nuevo (${d.day.sleep.address.split(",")[0]})` : "De vuelta en el departamento"}</div>
-                  <HowToGo t={d.back} people={here} />
-                </div>
-              </li>
+            {end && (
+              <TravelRow at={end.at} title={`🏠 ${d.day.sleep ? `Al alojamiento nuevo (${d.day.sleep.address.split(",")[0]})` : "Vuelta al departamento"} · llegan cerca de las ${fmt(end.at + Math.max(end.back.minutes, 5))}`}>
+                <HowToGo t={end.back} from={lastVisit ? at(lastVisit) : base} to={home} people={here} />
+              </TravelRow>
             )}
             {extra.length > 0 && (
               <li className="mt-2 flex gap-3 border-t border-line pt-3 text-xs text-muted">
@@ -553,6 +563,19 @@ function Leftovers({ title, items }: { title: string; items: Itinerary["leftover
         ))}
       </ul>
     </section>
+  );
+}
+
+// Un momento de moverse: a qué hora salir, para dónde y cómo.
+function TravelRow({ at, title, children }: { at: number; title: string; children: ReactNode }) {
+  return (
+    <li className="mt-3 flex gap-3 border-t border-line pt-3 text-sm">
+      <span className="w-12 shrink-0 text-right tabular-nums">{fmt(at)}</span>
+      <div className="min-w-0 flex-1">
+        <div className="font-semibold">{title}</div>
+        {children}
+      </div>
+    </li>
   );
 }
 

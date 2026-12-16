@@ -2,7 +2,7 @@
 
 // Dibuja una imagen (JPG) de un día del itinerario: mapa con el recorrido numerado y la lista con horarios.
 // Se arma en el navegador con un canvas y los mismos tiles de OpenStreetMap que el mapa de la app, sin librerías extra.
-import { fmt, type ItineraryDay, type Visit } from "./itinerary";
+import { dayEnd, fmt, nightBreak, nightGo, type ItineraryDay, type Visit } from "./itinerary";
 import { MODE_ICON } from "./travel";
 
 const W = 1080;
@@ -262,7 +262,9 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
     ...visits.map((v) => ({ v, night: false, color: colorOf(v, false) })),
     ...(day.night ? [{ v: day.night, night: true, color: C.night }] : []),
   ];
-  const pts: Pt[] = [base, ...stops.map((s) => ({ lat: s.v.r.card.lat, lng: s.v.r.card.lng }))];
+  // Si esa noche duermen en otro lado, la vuelta es ahí y se marca aparte.
+  const bed = day.day.sleep;
+  const pts: Pt[] = [base, ...stops.map((s) => ({ lat: s.v.r.card.lat, lng: s.v.r.card.lng })), ...(bed ? [bed] : [])];
 
   // Zoom fraccionario: el recorrido ocupa todo el mapa. Se bajan tiles del zoom entero de arriba y se achican (quedan nítidos).
   const p0 = pts.map((p) => project(p, 0));
@@ -283,18 +285,19 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
   };
 
   // Filas de la lista
-  type Row = { time: string; label: string; detail: string; color: string; num: string; muted?: boolean };
+  type Row = { at: number; time: string; label: string; detail: string; color: string; num: string; muted?: boolean };
   const rows: Row[] = [];
   let n = 0;
   for (const e of day.entries) {
     if (e.kind === "almuerzo") {
-      rows.push({ time: fmt(e.start), label: "Almuerzo", detail: e.near ? `Cerca de ${e.near}` : "1 h", color: "#3a3646", num: "🍽", muted: true });
+      rows.push({ at: e.start, time: fmt(e.start), label: "Almuerzo", detail: e.near ? `Cerca de ${e.near}` : "1 h", color: "#3a3646", num: "🍽", muted: true });
       continue;
     }
     n++;
     const how = e.travel ? `${MODE_ICON[e.travel.mode]} ${e.travel.minutes} min · ` : "";
     const extra = e.personal ? (e.personal.length ? ` · con ${e.personal.join(", ")}` : " · por tu cuenta") : "";
     rows.push({
+      at: e.start,
       time: e.fullDay ? "Todo el día" : `${fmt(e.start)}–${fmt(e.end)}`,
       label: `${e.r.card.emoji} ${e.r.card.name}`,
       detail: `${how}${e.variantLabel ?? e.r.card.tagline}${extra}`,
@@ -302,9 +305,22 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
       num: String(n),
     });
   }
+  const basePt: [number, number] = [base.lat, base.lng];
+  const brk = nightBreak(day, basePt);
+  const end = dayEnd(day, basePt);
+  if (day.night && brk) {
+    rows.push({ at: brk.backAt, time: fmt(brk.backAt), label: "Vuelta al alojamiento", detail: `${MODE_ICON[brk.back.mode]} ${brk.back.minutes} min · descanso hasta la noche`, color: C.base, num: "🏠", muted: true });
+    rows.push({ at: brk.leaveAt, time: fmt(brk.leaveAt), label: `Salida hacia ${day.night.r.card.name}`, detail: `${MODE_ICON[brk.go.mode]} ${brk.go.minutes} min`, color: C.base, num: "🏠", muted: true });
+  }
+  // Sin pasar por el alojamiento: a qué hora salir para llegar a lo de la noche.
+  const go = nightGo(day, basePt);
+  if (day.night && go) {
+    rows.push({ at: go.leaveAt, time: fmt(go.leaveAt), label: `Salida hacia ${day.night.r.card.name}`, detail: `${go.go.minutes} min`, color: "#3a3646", num: MODE_ICON[go.go.mode], muted: true });
+  }
   if (day.night) {
     n++;
     rows.push({
+      at: day.night.start,
       time: fmt(day.night.start),
       label: `${day.night.r.card.emoji} ${day.night.r.card.name}`,
       detail: `A la noche${day.night.personal ? (day.night.personal.length ? ` · con ${day.night.personal.join(", ")}` : " · por tu cuenta") : ""}`,
@@ -314,8 +330,11 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
   }
   // En el del grupo: los ratos en que se separan, cada plan con los que van.
   for (const s of day.splits ?? [])
-    for (const p of s.plans) rows.push({ time: `${fmt(p.v.start)}–${fmt(p.v.end)}`, label: `${p.v.r.card.emoji} ${p.v.r.card.name}`, detail: `Se dividen: ${p.who.join(", ")}`, color: C.personal, num: "⇄" });
-  if (!rows.length) rows.push({ time: "", label: "Día libre", detail: "No hay nada con quórum que abra este día.", color: "#3a3646", num: "·", muted: true });
+    for (const p of s.plans)
+      rows.push({ at: p.v.start, time: `${fmt(p.v.start)}–${fmt(p.v.end)}`, label: `${p.v.r.card.emoji} ${p.v.r.card.name}`, detail: `Se dividen: ${p.who.join(", ")}`, color: C.personal, num: "⇄" });
+  if (end) rows.push({ at: end.at, time: fmt(end.at), label: day.day.sleep ? "Al alojamiento nuevo" : "Vuelta al alojamiento", detail: `${MODE_ICON[end.back.mode]} ${Math.max(end.back.minutes, 5)} min`, color: C.base, num: "🏠", muted: true });
+  rows.sort((a, b) => a.at - b.at); // las divisiones, en su lugar del día
+  if (!rows.length) rows.push({ at: 0, time: "", label: "Día libre", detail: "No hay nada con quórum que abra este día.", color: "#3a3646", num: "·", muted: true });
 
   const ROW = 96;
   const listTop = HEADER + MAP_H + 36;
@@ -389,10 +408,30 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
 
   // Recorrido: borde blanco y color encima; punteado cuando es en transporte
   const real = [toXY(base), ...stops.map((s) => toXY({ lat: s.v.r.card.lat, lng: s.v.r.card.lng }))];
+  const home = bed ? toXY(bed) : real[0];
+  // Vuelta al alojamiento: línea fina gris punteada.
+  const drawReturn = (a: XY, b: XY) => {
+    if (Math.hypot(b.x - a.x, b.y - a.y) < 4) return;
+    ctx.setLineDash([10, 12]);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  if (real.length > 1) drawReturn(real[real.length - 1], home);
   for (let i = 1; i < real.length; i++) {
-    const a = real[i - 1];
+    let a = real[i - 1];
     const b = real[i];
     const s = stops[i - 1];
+    // Si antes de la noche se pasa por el alojamiento, se dibuja la vuelta y se sale de nuevo desde ahí.
+    if (s.night && brk) {
+      drawReturn(a, home);
+      a = home;
+    }
     const walking = !s.v.travel || s.v.travel.mode === "caminando";
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -426,7 +465,7 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
   }
 
   // Posiciones de los marcadores: si se pisan, se separan (y queda una rayita al punto real)
-  const marks: XY[] = real.map((p) => ({ ...p }));
+  const marks: XY[] = [...real, ...(bed ? [home] : [])].map((p) => ({ ...p }));
   for (let it = 0; it < 120; it++) {
     let moved = false;
     for (let i = 0; i < marks.length; i++)
@@ -493,6 +532,7 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
   // Del último al primero, así el 1 queda arriba
   for (let i = stops.length - 1; i >= 0; i--) drawMarker(marks[i + 1], real[i + 1], stops[i].color, String(i + 1));
   drawMarker(marks[0], real[0], C.base, "🏠", true);
+  if (bed) drawMarker(marks[marks.length - 1], home, C.base, "🛏️", true);
 
   // Atribución (obligatoria)
   ctx.font = font(600, 17);
