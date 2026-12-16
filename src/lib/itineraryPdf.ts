@@ -3,7 +3,7 @@
 // PDF del itinerario: de una ciudad (portada + un día por página) o del viaje entero (todas las ciudades reveladas).
 import { getJSON } from "./client";
 import { renderCover, renderDay, toJpeg, type MapStyle } from "./dayImage";
-import { buildItinerary, fmt, personalize, type Itinerary, type SavedItinerary, type Visit } from "./itinerary";
+import { buildAll, fmt, type Itinerary, type SavedItinerary, type Visit } from "./itinerary";
 import { buildPdf, type PdfPage } from "./pdf";
 import type { CityId, Decision, Results, Trip, Weekday } from "./types";
 import { CITY_FLAGS, canVote, money } from "./ui";
@@ -71,6 +71,7 @@ export async function cityPages(trip: Trip, city: CityId, plan: Itinerary, style
           items: [
             ...d.entries.filter((e): e is Visit => e.kind === "visita").map((e) => `${fmt(e.start)} ${e.r.card.name}`),
             ...(d.night ? [`🌙 ${d.night.r.card.name}`] : []),
+            ...(d.splits ?? []).map((s) => `${fmt(s.start)} se dividen: ${s.plans.map((p) => `${p.v.r.card.name} (${p.who.join(", ")})`).join(" / ")}`),
           ],
         })),
         leftovers: plan.leftovers.map((l) => ({ name: `${l.r.card.emoji} ${l.r.card.name}`, reason: l.reason })),
@@ -113,8 +114,8 @@ export async function planFor(trip: Trip, city: CityId, member: string | null): 
       getJSON<Results>(`/api/results?city=${city}`),
       getJSON<{ decisions: Record<string, Decision> }>(`/api/decisions?city=${city}`),
     ]);
-    const general = buildItinerary(results, info, dec.decisions, trip.zones[city]);
-    return member && canVote(trip, member, city) ? personalize(general, results, info, dec.decisions, member) : general;
+    const { general, people } = buildAll(results, info, dec.decisions, trip.zones[city], info.voters ?? trip.members);
+    return member && canVote(trip, member, city) ? people[member] : general;
   } catch {
     return null;
   }

@@ -80,6 +80,7 @@ export type CityDay = {
   limit?: string;
   present?: string[];
   people?: Record<string, { from: string; to: string; night: boolean } | null>;
+  sleep?: { lat: number; lng: number; address: string }; // si esa noche duermen en otro alojamiento (se mudan)
 };
 
 export type City = {
@@ -108,6 +109,7 @@ export type Trip = {
   zones: Record<CityId, Record<string, string>>;
 };
 
+// zones vacío: estación de combinación, sirve para calcular cómo llegar pero no se muestra en el mapa.
 export type Station = { id: string; name: string; lat: number; lng: number; lines: string[]; zones: string[] };
 export type Line = { name: string; color: string; dark?: boolean };
 export type Transport = {
@@ -127,6 +129,7 @@ export type CardResult = {
   score: number;
   musts: string[];
   likers: string[];
+  against?: string[]; // los que votaron "no me interesa": en un plan de subgrupo no se los suma
   noVotes: number;
   variants: { id: string; label: string; count: number; names: string[] }[];
   topVariant: string | null;

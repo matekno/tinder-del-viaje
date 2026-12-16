@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useCallback, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { CardInfoProvider, INFO_DOT, InfoButton, useCardInfo } from "@/components/CardInfo";
 import { PhoneHeader } from "@/components/PhoneHeader";
@@ -9,22 +9,16 @@ import { Photo } from "@/components/Photo";
 import { getJSON, sendJSON, setMember, useMember, usePolling, useWide } from "@/lib/client";
 import { fromRecommendation, makeCtx, stamp, type Draft, type DraftMeta } from "@/lib/draft";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
-import { buildItinerary, dayEnd, fmt, inputsKey, nightBreak, nightGo, personalizeAll, type Itinerary, type SavedItinerary, type Travel, type Visit } from "@/lib/itinerary";
+import { buildAll, dayEnd, fmt, homeOf, inputsKey, leaveAt, nightBreak, nightGo, travelTotal, type Itinerary, type ItineraryDay, type SavedItinerary, type Split, type Visit } from "@/lib/itinerary";
 import type { Agenda } from "@/lib/schedule";
+import { rawTravel } from "@/lib/travel";
+import { shortZoneName } from "@/lib/geo";
 import type { CityId, Decision, Results, Trip } from "@/lib/types";
 import { CATEGORY, CITY_FLAGS, CITY_NAMES, cityVoters, cx, joinEs, minutesLabel, money } from "@/lib/ui";
-import { Avatar } from "@/components/Avatar";
+import { Avatar, AvatarStack } from "@/components/Avatar";
 import { DayImage, DownloadAll } from "./Downloads";
 import { DraftEditor } from "./DraftEditor";
-
-const MODE: Record<Travel["mode"], string> = { caminando: "🚶", transporte: "🚇", tren: "🚆" };
-const how = (t: Travel, minutes = t.minutes) => `${MODE[t.mode]} ${minutes} min ${t.mode === "caminando" ? "caminando" : t.mode === "tren" ? "en tren" : "en transporte"}`;
-
-// A qué hora salir para estar en la primera parada a la hora de inicio del día.
-function leaveAt(d: Itinerary["days"][number]) {
-  const first = d.entries[0];
-  return first && first.kind === "visita" && first.travel ? first.start - first.travel.minutes : d.start;
-}
+import { HowToGo } from "./HowToGo";
 
 function savedLabel(iso: string) {
   const d = new Date(iso);
@@ -80,8 +74,7 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
         getJSON<{ decisions: Record<string, Decision> }>(`/api/decisions?city=${city}`),
       ]);
       await new Promise((r) => setTimeout(r, 450));
-      const general = buildItinerary(res, cityInfo, d.decisions, trip.zones[city]);
-      const people = personalizeAll(general, res, cityInfo, d.decisions, voters);
+      const { general, people } = buildAll(res, cityInfo, d.decisions, trip.zones[city], voters);
       const saved: SavedItinerary = { generatedAt: new Date().toISOString(), by: member ?? null, inputs: inputsKey(res, d.decisions, cityInfo), general, people };
       setFresh(saved);
       // Se guarda para todo el grupo; si falla, igual se ve en este celu.
@@ -190,12 +183,10 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
         <div className="rounded-3xl border border-line bg-surface p-5">
           <h1 className="font-display text-3xl font-extrabold">🗓️ Armar el itinerario</h1>
           <p className="mt-2 text-sm text-muted">
-            El general usa lo que tuvo quórum: lo marcado <b className="text-white">✅ Va</b> en la mesa o, si no la hicieron, los matches. Después cada uno tiene el
-            suyo: el general más lo que votó y no llegó al quórum, metido en los huecos y coordinado con los que también lo votaron. Los días salen del viaje real:
-            arranca cuando llegan, corta antes de cada traslado y cuenta solo a los que están ese día. Respeta horarios y días de apertura, y pasea de 9 a 19 con una
-            hora para almorzar todos los días (también el de llegada). Entre una cosa y la siguiente deja el viaje, o al menos 10 minutos. Lo que votaron todos va un
-            día en que están todos, y el walking tour, lo antes posible y a la mañana. Si lo de la noche tiene hora (un partido), el paseo de ese día termina con
-            tiempo para llegar.
+            El general usa lo que tuvo quórum: lo marcado <b className="text-white">✅ Va</b> en la mesa o, si no la hicieron, los matches. En los ratos que quedan{" "}
+            <b className="text-white">se dividen</b>: cada subgrupo hace lo suyo a la misma hora, de día y de noche. Nadie va a algo que votó que no, pero se puede sumar a algo que
+            le daba igual para no quedarse sin plan. El viaje desde el departamento cuenta, y nunca se sale antes de las 8:30. Si lo de la noche tiene hora (un partido), el paseo
+            termina con tiempo para llegar.
           </p>
           {blocked && <p className="mt-3 rounded-2xl bg-white/5 px-3 py-2 text-sm">⏳ {blocked}</p>}
           {plans && (
@@ -254,7 +245,7 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
           ))}
         </div>
       )}
-      {plan && <Plan plan={plan} trip={trip} city={city} currency={cityInfo.currency} />}
+      {plan && plans && <Plan plan={plan} general={plans.general} trip={trip} city={city} currency={cityInfo.currency} />}
         </>
       )}
 
@@ -317,9 +308,29 @@ function NameDialog({ title, initial, done, onClose }: { title: string; initial:
   );
 }
 
-function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; city: CityId; currency: string }) {
+const at = (v: Visit): [number, number] => [v.r.card.lat, v.r.card.lng];
+const visitsOf = (d: ItineraryDay) => [...d.entries.filter((e): e is Visit => e.kind === "visita"), ...(d.night ? [d.night] : [])];
+const NEARBY = 25; // hasta cuántos minutos caminando se ofrece algo que quedó afuera
+
+// Lo que quedó afuera y está cerca de algo de ese día: para aprovechar que ya viajaron hasta ahí.
+function nearby(plan: Itinerary, d: ItineraryDay) {
+  if (d.away) return [];
+  return [...plan.leftovers, ...plan.mineLeftovers]
+    .filter((l) => !l.r.card.closed_days.includes(d.day.weekday) && l.r.card.duration.class !== "dia")
+    .flatMap((l) => {
+      const near = visitsOf(d)
+        .map((v) => ({ v, t: rawTravel(at(v), at({ r: l.r } as Visit)) }))
+        .sort((a, b) => (a.t.walk ?? 999) - (b.t.walk ?? 999))[0];
+      return near && (near.t.walk ?? 999) <= NEARBY ? [{ r: l.r, from: near.v.r.card.name, walk: near.t.walk! }] : [];
+    })
+    .sort((a, b) => b.r.score - a.r.score)
+    .slice(0, 2);
+}
+
+function Plan({ plan, general, trip, city, currency }: { plan: Itinerary; general: Itinerary; trip: Trip; city: CityId; currency: string }) {
   const cityInfo = trip.cities.find((c) => c.id === city)!;
   const voters = cityVoters(trip, city);
+  const base: [number, number] = [cityInfo.base.lat, cityInfo.base.lng];
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 space-y-4 px-4">
       <div className="flex flex-wrap gap-2 text-sm">
@@ -329,14 +340,36 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
         {plan.coreScheduled < plan.core && <span className="rounded-full bg-no/15 px-3 py-1.5 font-semibold text-no">⚠️ {plan.core - plan.coreScheduled} del grupo no entran</span>}
         {plan.extras > 0 && (
           <span className="rounded-full bg-white/10 px-3 py-1.5">
-            +{plan.extras} {plan.person ? "tuyas sin quórum" : "de \"Si da el tiempo\""}
+            +{plan.extras} {plan.person ? "en subgrupo" : "de \"Si da el tiempo\""}
           </span>
         )}
         <span className="rounded-full bg-white/10 px-3 py-1.5">~{money(plan.cost, currency)} por persona en entradas</span>
       </div>
       <DownloadAll plan={plan} trip={trip} city={city} />
 
-      {plan.days.map((d) => (
+      {plan.days.map((d, di) => {
+        const leave = d.away ? null : leaveAt(d, base);
+        const splits = (plan.person ? null : d.splits) ?? [];
+        // En el de una persona: qué hacen los demás mientras tanto.
+        const around = (plan.person && general.days[di]?.splits) || [];
+        const meanwhile = (v: Visit) => around.find((s) => s.plans.some((p) => p.v.r.card.id === v.r.card.id))?.plans.filter((p) => p.v.r.card.id !== v.r.card.id) ?? [];
+        const left = plan.person ? around.filter((s) => s.free.includes(plan.person!)) : [];
+        const zones = [...new Set(visitsOf(d).map((v) => v.r.card.zone))].map((z) => shortZoneName(trip.zones[city][z] ?? z));
+        const total = travelTotal(d, base);
+        const here = plan.person ? undefined : (d.day.present?.length ?? voters.length);
+        const extra = nearby(plan, d);
+        // Cómo siguen después de lo último del día: pasar a descansar, ir a lo de la noche y volver.
+        const home = homeOf(d.day, base);
+        const lastDay = d.entries.filter((e): e is Visit => e.kind === "visita").pop();
+        const lastVisit = d.night ?? lastDay;
+        const stop = nightBreak(d, base);
+        const nightOff = stop ?? nightGo(d, base);
+        const end = dayEnd(d, base);
+        // Lo que queda libre después de lo último del día (los ratos entre una cosa y otra se avisan en su lugar).
+        const lastEnd = d.entries.reduce((m, e) => Math.max(m, e.end), d.start);
+        const freeLeft = d.away || stop || splits.some((s) => s.end > lastEnd) ? 0 : (d.night ? (nightOff?.leaveAt ?? d.night.start) : d.end) - lastEnd;
+        const beforeNight = (s: Split) => !d.night || s.start < d.night.start;
+        return (
         <section key={d.day.date} className="overflow-hidden rounded-3xl border border-line bg-surface">
           <header className="border-b border-line p-4">
             <div className="flex items-baseline justify-between gap-3">
@@ -347,6 +380,12 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
               </span>
             </div>
             {d.day.note && <p className="mt-1 text-xs text-muted">{d.day.note}</p>}
+            {zones.length > 0 && (
+              <p className="mt-2 text-xs text-muted">
+                📍 <span className="text-white/90">{zones.join(" → ")}</span>
+                {total > 0 ? ` · ${minutesLabel(Math.round(total / 5) * 5)} de viaje en todo el día` : ""}
+              </p>
+            )}
             {!plan.person && d.day.present && d.day.present.length > 0 && d.day.present.length < voters.length && (
               <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                 Este día están
@@ -357,10 +396,22 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
             )}
           </header>
           <ol className="p-4">
-            {!d.away && d.end > d.start && (
+            {leave && (
+              <li className="pb-2 text-sm">
+                <div className="flex gap-3">
+                  <span className="w-12 shrink-0 text-right tabular-nums">{fmt(leave.at)}</span>
+                  <span className="font-semibold">🏠 Salir del departamento</span>
+                </div>
+                <div className="mt-1 flex gap-3">
+                  <span className="w-12 shrink-0" />
+                  <HowToGo t={leave.travel} from={base} to={at(d.entries[0] as Visit)} people={here} />
+                </div>
+              </li>
+            )}
+            {!leave && !d.away && d.end > d.start && (
               <li className="flex gap-3 pb-2 text-sm text-muted">
-                <span className="w-12 shrink-0 text-right tabular-nums">{fmt(d.day.kind === "llegada" ? d.start : leaveAt(d))}</span>
-                <span>{d.day.kind === "llegada" ? "🧳 Ya instalados, a pasear" : "🏠 Salida del alojamiento"}</span>
+                <span className="w-12 shrink-0 text-right tabular-nums">{fmt(d.start)}</span>
+                <span>{d.day.kind === "llegada" ? "🧳 Ya instalados, a pasear" : "🏠 Arranca el día"}</span>
               </li>
             )}
             {d.away && <li className="py-3 text-sm text-muted">Ese día no coincidís con el paseo del grupo: llegás después o te vas antes.</li>}
@@ -375,8 +426,12 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
                   : e.kind === "visita" && e.r.card.hours && fmt(e.start) === (e.r.card.hours[d.day.weekday] ?? e.r.card.hours.default)[0]
                     ? `hasta que abre ${e.r.card.name}`
                     : "para pasear o descansar";
+              const prevVisit = d.entries.slice(0, i).reverse().find((x): x is Visit => x.kind === "visita");
               return (
                 <Fragment key={e.kind === "almuerzo" ? `l${i}` : e.r.card.id}>
+                  {splits.filter((s) => s.start < e.start && (i === 0 || s.start >= d.entries[i - 1].start)).map((s) => (
+                    <SplitRow key={s.start} split={s} members={trip.members} />
+                  ))}
                   {e.start >= d.end && (i === 0 || d.entries[i - 1].start < d.end) && (
                     <li className="mt-2 flex gap-3 border-t border-dashed border-line pt-3 text-xs font-semibold text-muted">
                       <span className="w-12 shrink-0" />
@@ -397,69 +452,75 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
                   </div>
                 </li>
                   ) : (
-                    <VisitRow v={e} />
+                    <VisitRow v={e} from={i === 0 && leave ? null : prevVisit ? at(prevVisit) : base} people={here} meanwhile={meanwhile(e)} />
                   )}
                 </Fragment>
               );
             })}
-            {d.freeMinutes >= 60 && d.entries.length > 0 && (
+            {splits.filter((s) => beforeNight(s) && (!d.entries.length || s.start >= d.entries[d.entries.length - 1].start)).map((s) => (
+              <SplitRow key={s.start} split={s} members={trip.members} />
+            ))}
+            {left.map((s) => (
+              <li key={s.start} className="flex gap-3 py-2 text-sm">
+                <span className="w-12 shrink-0 text-right tabular-nums text-muted">{fmt(s.start)}</span>
+                <span className="text-muted">
+                  🕊️ Acá no tenés plan propio: {s.plans.map((p) => `${joinEs(p.who)} ${p.who.length > 1 ? "van" : "va"} a ${p.v.r.card.name}`).join("; ")}. Te podés sumar igual o descansar.
+                </span>
+              </li>
+            ))}
+            {freeLeft >= 45 && d.entries.length > 0 && (
               <li className="flex gap-3 pt-2 text-sm text-muted">
                 <span className="w-12 shrink-0" />
-                <span>🕊️ Quedan ~{minutesLabel(Math.round(d.freeMinutes / 30) * 30)} libres para caminar o descansar.</span>
+                <span>🕊️ Quedan ~{minutesLabel(Math.round(freeLeft / 15) * 15)} libres para caminar o descansar.</span>
               </li>
             )}
-            {(() => {
-              // Antes de lo de la noche: si hay más de dos horas se pasa por el alojamiento; si no, a qué hora salir para llegar.
-              if (!d.night) return null;
-              const base: [number, number] = [cityInfo.base.lat, cityInfo.base.lng];
-              const b = nightBreak(d, base);
-              const go = b ? { leaveAt: b.leaveAt, go: b.go } : nightGo(d, base);
-              if (!go) return null;
-              return (
-                <>
-                  {b && (
-                    <li className="mt-3 flex gap-3 border-t border-line pt-3 text-sm">
-                      <span className="w-12 shrink-0 text-right tabular-nums text-muted">{fmt(b.backAt)}</span>
-                      <span>
-                        🏠 <b>Vuelta al alojamiento</b> <span className="text-muted">· {how(b.back)} · descanso hasta la noche</span>
-                      </span>
-                    </li>
-                  )}
-                  <li className={cx("flex gap-3 text-sm", b ? "py-2" : "mt-3 border-t border-line pt-3")}>
-                    <span className="w-12 shrink-0 text-right tabular-nums text-muted">{fmt(go.leaveAt)}</span>
-                    <span>
-                      {b && "🏠 "}
-                      <b>Salida hacia {d.night.r.card.name}</b> <span className="text-muted">· {how(go.go)}</span>
-                    </span>
-                  </li>
-                </>
-              );
-            })()}
+            {d.night && nightOff && (
+              <>
+                {stop && (
+                  <TravelRow at={stop.backAt} title={`🏠 ${d.day.sleep ? "Al alojamiento nuevo" : "Vuelta al departamento"}, a descansar hasta la noche`}>
+                    <HowToGo t={stop.back} from={lastDay ? at(lastDay) : base} to={home} people={here} />
+                  </TravelRow>
+                )}
+                <TravelRow at={nightOff.leaveAt} title={`Salir hacia ${d.night.r.card.name}`}>
+                  <HowToGo t={nightOff.go} from={stop ? home : lastDay ? at(lastDay) : base} to={at(d.night)} people={here} />
+                </TravelRow>
+              </>
+            )}
             {d.night && (
               <li className="mt-3 flex gap-3 border-t border-line pt-3">
                 <span className="w-12 shrink-0 pt-0.5 text-right text-sm tabular-nums text-muted">{fmt(d.night.start)}</span>
                 <div className="flex-1">
                   <div className="text-xs font-bold uppercase tracking-wider text-accent">🌙 A la noche</div>
-                  <VisitBody v={d.night} />
+                  <VisitBody v={d.night} meanwhile={meanwhile(d.night)} />
                 </div>
               </li>
             )}
-            {(() => {
-              const end = dayEnd(d, [cityInfo.base.lat, cityInfo.base.lng]);
-              if (!end) return null;
-              const minutes = Math.max(end.back.minutes, 5);
-              return (
-                <li className="mt-3 flex gap-3 border-t border-line pt-3 text-sm">
-                  <span className="w-12 shrink-0 text-right tabular-nums text-muted">{fmt(end.at)}</span>
-                  <span>
-                    🏠 <b>Vuelta al alojamiento</b>{" "}
-                    <span className="text-muted">
-                      · {how(end.back, minutes)} · se llega cerca de las {fmt(end.at + minutes)}
-                    </span>
-                  </span>
-                </li>
-              );
-            })()}
+            {splits.filter((s) => !beforeNight(s)).map((s) => (
+              <SplitRow key={s.start} split={s} members={trip.members} />
+            ))}
+            {end && (
+              <TravelRow at={end.at} title={`🏠 ${d.day.sleep ? `Al alojamiento nuevo (${d.day.sleep.address.split(",")[0]})` : "Vuelta al departamento"} · llegan cerca de las ${fmt(end.at + Math.max(end.back.minutes, 5))}`}>
+                <HowToGo t={end.back} from={lastVisit ? at(lastVisit) : base} to={home} people={here} />
+              </TravelRow>
+            )}
+            {extra.length > 0 && (
+              <li className="mt-2 flex gap-3 border-t border-line pt-3 text-xs text-muted">
+                <span className="w-12 shrink-0 text-right">📍</span>
+                <span>
+                  Ya que andan por ahí, si sobra tiempo:{" "}
+                  {extra.map((x, k) => (
+                    <Fragment key={x.r.card.id}>
+                      {k > 0 ? "; " : ""}
+                      <b className="text-white/90">
+                        {x.r.card.emoji} {x.r.card.name}
+                      </b>{" "}
+                      (a {x.walk} min caminando de {x.from})
+                    </Fragment>
+                  ))}
+                  .
+                </span>
+              </li>
+            )}
           </ol>
           <DayImage
             day={d}
@@ -470,13 +531,17 @@ function Plan({ plan, trip, city, currency }: { plan: Itinerary; trip: Trip; cit
             tripName={trip.name}
           />
         </section>
-      ))}
+        );
+      })}
 
       <Leftovers title="😕 Del grupo, no entraron" items={plan.leftovers} />
       {plan.person && <Leftovers title={`🙋 Lo de ${plan.person} que no entró`} items={plan.mineLeftovers} />}
 
       <p className="px-2 text-center text-xs text-muted">
-        Los traslados son estimados por distancia. Atardecer a las {cityInfo.sunset}. Confirmen horarios y reservas antes de ir.
+        Los traslados se calculan con las estaciones y líneas de la ciudad: caminar hasta la estación, esperar, viajar y combinar. {city === "londres"
+          ? "Comparados con el planificador oficial de Londres le erran unos 3 minutos en promedio, aunque alguno puede errarle por más"
+          : "Los tiempos se ajustaron con el planificador oficial de Londres; acá no están comparados"}
+        : antes de salir, miren el link a Google Maps. Atardecer a las {cityInfo.sunset}. Confirmen horarios y reservas antes de ir.
       </p>
       <Link href={`/mapa/${city}`} className="block rounded-2xl bg-white/10 py-3 text-center font-semibold">
         🗺️ Ver todo en el mapa
@@ -507,29 +572,74 @@ function Leftovers({ title, items }: { title: string; items: Itinerary["leftover
   );
 }
 
-function VisitRow({ v }: { v: Visit }) {
+// Un momento de moverse: a qué hora salir, para dónde y cómo.
+function TravelRow({ at, title, children }: { at: number; title: string; children: ReactNode }) {
+  return (
+    <li className="mt-3 flex gap-3 border-t border-line pt-3 text-sm">
+      <span className="w-12 shrink-0 text-right tabular-nums">{fmt(at)}</span>
+      <div className="min-w-0 flex-1">
+        <div className="font-semibold">{title}</div>
+        {children}
+      </div>
+    </li>
+  );
+}
+
+// Un rato en que el grupo se separa: los planes que van a la vez, con los que van a cada uno.
+function SplitRow({ split, members }: { split: Split; members: string[] }) {
+  const night = split.plans.every((p) => p.night);
+  return (
+    <li className="flex gap-3 py-2">
+      <span className="w-12 shrink-0 pt-2.5 text-right text-sm tabular-nums">{fmt(split.start)}</span>
+      <div className="min-w-0 flex-1 rounded-2xl border border-dashed border-[#f59e0b]/60 bg-[#f59e0b]/5 p-3">
+        <div className="text-xs font-bold uppercase tracking-wider text-[#f59e0b]">
+          {night ? "🌙 " : ""}🔀 {split.plans.length > 1 ? `Se dividen en ${split.plans.length}` : `Van ${split.plans[0].who.length} de ${split.plans[0].who.length + split.free.length}`} · hasta las {fmt(split.end)}
+        </div>
+        <ul className="mt-2 space-y-2">
+          {split.plans.map((p) => (
+            <li key={p.v.r.card.id} className="flex items-center gap-2 text-sm">
+              <AvatarStack names={p.who} members={members} />
+              <span className="min-w-0 flex-1">
+                <b>
+                  {p.v.r.card.emoji} {p.v.r.card.name}
+                </b>
+                <span className="block text-xs text-muted">
+                  {fmt(p.v.start)} a {fmt(p.v.end)} · {joinEs(p.who)}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        {split.free.length > 0 && (
+          <p className="mt-2 text-xs text-muted">
+            🕊️ {joinEs(split.free)} sin plan propio: {split.free.length > 1 ? "se pueden sumar" : "se puede sumar"} igual o descansar.
+          </p>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function VisitRow({ v, from, people, meanwhile }: { v: Visit; from: [number, number] | null; people?: number; meanwhile: Split["plans"] }) {
   return (
     <>
-      {v.travel && (
-        <li className="flex gap-3 py-1 text-xs text-muted">
+      {v.travel && from && (
+        <li className="flex gap-3 py-1">
           <span className="w-12 shrink-0" />
-          <span>
-            {MODE[v.travel.mode]} {v.travel.minutes} min {v.travel.mode === "caminando" ? "caminando" : v.travel.mode === "tren" ? "en tren" : "en transporte"}
-            {v.travel.meters > 1000 ? ` (${(v.travel.meters / 1000).toFixed(1).replace(".", ",")} km)` : ""}
-          </span>
+          <HowToGo t={v.travel} from={from} to={at(v)} people={people} />
         </li>
       )}
       <li className="flex gap-3 py-2">
         <span className="w-12 shrink-0 pt-0.5 text-right text-sm tabular-nums">{fmt(v.start)}</span>
-        <div className="flex-1">
-          <VisitBody v={v} />
+        <div className="min-w-0 flex-1">
+          <VisitBody v={v} meanwhile={meanwhile} />
         </div>
       </li>
     </>
   );
 }
 
-function VisitBody({ v }: { v: Visit }) {
+function VisitBody({ v, meanwhile = [] }: { v: Visit; meanwhile?: Split["plans"] }) {
   const openCard = useCardInfo();
   const c = v.r.card;
   const cat = CATEGORY[v.r.category];
@@ -551,8 +661,12 @@ function VisitBody({ v }: { v: Visit }) {
         {v.mine && <div className="mt-1 text-xs font-semibold text-sky-300">Elegiste: {v.mine} (el grupo va por la otra opción)</div>}
         {v.personal && (
           <div className="mt-1 text-xs font-semibold text-[#f59e0b]">
-            {v.personal.length ? `Sin quórum: vas con ${joinEs(v.personal)}` : "Sin quórum: solo vos (el resto sigue con el plan)"}
+            🔀 {v.personal.length ? `Se dividen: vas con ${joinEs(v.personal)}` : "Se dividen: vas por tu cuenta"}
+            {v.joined ? " (no lo votaste, pero así no te quedás sin plan)" : ""}
           </div>
+        )}
+        {v.personal && meanwhile.length > 0 && (
+          <div className="mt-0.5 text-xs text-muted">Mientras tanto: {meanwhile.map((p) => `${joinEs(p.who)} ${p.who.length > 1 ? "van" : "va"} a ${p.v.r.card.name}`).join("; ")}.</div>
         )}
         <div className="mt-1 flex flex-wrap gap-1.5 text-[11px]">
           <span className="rounded-full px-2 py-0.5 font-semibold" style={{ background: cat.color + "26", color: cat.color }}>
