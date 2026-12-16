@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Fragment, useCallback, useMemo, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
+import { CardInfoProvider, INFO_DOT, InfoButton, useCardInfo } from "@/components/CardInfo";
 import { PhoneHeader } from "@/components/PhoneHeader";
 import { Photo } from "@/components/Photo";
 import { getJSON, sendJSON, setMember, useMember, usePolling, useWide } from "@/lib/client";
@@ -132,6 +133,7 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
   const blocked = !allVoted ? `Faltan votar: ${joinEs(missing)}.` : !revealed ? "Ya votaron todos. Falta revelar la ciudad en la tele (nadie ve resultados antes)." : null;
 
   return (
+    <CardInfoProvider zones={trip.zones}>
     <main className={cx("mx-auto flex min-h-dvh flex-col pb-16", open && wide ? "max-w-[1800px]" : "max-w-2xl")}>
       <PhoneHeader title={`Itinerario: ${CITY_FLAGS[city]} ${CITY_NAMES[city]}`} back={`/resultados/${city}`} member={member} members={trip.members} />
 
@@ -249,6 +251,7 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
 
       {naming && <NameDialog {...naming} onClose={() => setNaming(null)} />}
     </main>
+    </CardInfoProvider>
   );
 }
 
@@ -554,11 +557,14 @@ function Leftovers({ title, items }: { title: string; items: Itinerary["leftover
       <h2 className="font-display text-xl font-extrabold">{title}</h2>
       <ul className="mt-2 space-y-2">
         {items.map((l) => (
-          <li key={l.r.card.id} className="text-sm">
-            <b>
-              {l.r.card.emoji} {l.r.card.name}
-            </b>{" "}
-            <span className="text-muted">· {l.reason}</span>
+          <li key={l.r.card.id} className="flex items-start gap-2 text-sm">
+            <span className="min-w-0 flex-1">
+              <b>
+                {l.r.card.emoji} {l.r.card.name}
+              </b>{" "}
+              <span className="text-muted">· {l.reason}</span>
+            </span>
+            <InfoButton card={l.r.card} />
           </li>
         ))}
       </ul>
@@ -634,11 +640,15 @@ function VisitRow({ v, from, people, meanwhile }: { v: Visit; from: [number, num
 }
 
 function VisitBody({ v, meanwhile = [] }: { v: Visit; meanwhile?: Split["plans"] }) {
+  const openCard = useCardInfo();
   const c = v.r.card;
   const cat = CATEGORY[v.r.category];
   return (
     <div className="flex gap-3">
-      <Photo card={c} collage={false} emojiSize="text-2xl" className="h-14 w-14 shrink-0 overflow-hidden rounded-xl" />
+      <button type="button" onClick={() => openCard(c)} title="Ver foto e info" aria-label={`Ver foto e info de ${c.name}`} className="relative h-14 w-14 shrink-0 self-start">
+        <Photo card={c} collage={false} emojiSize="text-2xl" className="h-full w-full overflow-hidden rounded-xl" />
+        <span className={cx(INFO_DOT, "absolute -bottom-1 -right-1 h-5 w-5 bg-white text-xs text-black shadow-lg")}>i</span>
+      </button>
       <div className="min-w-0 flex-1">
         <div className="font-bold leading-tight">
           {c.emoji} {c.name}

@@ -4,6 +4,7 @@
 // Lo que todavía no está en el plan se puede ver en gris y sumar al día que se está mirando.
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
+import { InfoButton } from "@/components/CardInfo";
 import type { Pin, View } from "@/components/map/LeafletMap";
 import { fmt } from "@/lib/itinerary";
 import { MIN_TRAVEL } from "@/lib/travel";
@@ -135,6 +136,7 @@ export function DayMap({ ctx, blocks, viewer, date, selected, readOnly, onDate, 
             </b>
             <span className="text-muted"> · ♥ {peeked.likes} · no está en el plan</span>
           </span>
+          <InfoButton card={peeked.card} className="h-8 w-8 text-base" />
           {!readOnly && date && (
             <button
               type="button"

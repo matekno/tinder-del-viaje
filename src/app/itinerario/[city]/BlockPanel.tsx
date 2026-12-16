@@ -4,6 +4,8 @@
 // Se usan al costado de la agenda en computadora y como hoja desde abajo en el teléfono.
 import { useMemo, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
+import { INFO_DOT, InfoButton, useCardInfo } from "@/components/CardInfo";
+import { Photo } from "@/components/Photo";
 import {
   LUNCH,
   SNAP,
@@ -33,6 +35,7 @@ import {
 import { fmt } from "@/lib/itinerary";
 import { KIND } from "@/lib/itineraryPdf";
 import type { Fixed } from "@/lib/schedule";
+import type { Card } from "@/lib/types";
 import { CATEGORY, cx, joinEs, minutesLabel, money } from "@/lib/ui";
 import { blockTitle, dayShort } from "./Agenda";
 
@@ -73,6 +76,7 @@ export function ago(iso: string) {
 type InspectorProps = { ctx: Ctx; members: string[]; blocks: Block[]; block: Block; viewer: string | null; readOnly: boolean; apply: Apply; onClose: () => void };
 
 export function Inspector({ ctx, members, blocks, block: b, viewer, readOnly, apply, onClose }: InspectorProps) {
+  const openCard = useCardInfo();
   const r = cardOf(ctx, b);
   const name = nameOf(ctx, b);
   const len = minutesFor(ctx, b, viewer);
@@ -139,6 +143,17 @@ export function Inspector({ ctx, members, blocks, block: b, viewer, readOnly, ap
           ✕
         </button>
       </div>
+
+      {r && (
+        <button type="button" onClick={() => openCard(r.card)} className="mt-3 flex w-full items-center gap-2.5 rounded-2xl bg-white/5 p-1.5 pr-3 text-left hover:bg-white/10">
+          <Photo card={r.card} collage={false} emojiSize="text-2xl" className="h-12 w-16 shrink-0 overflow-hidden rounded-xl" />
+          <span className="min-w-0 flex-1 text-xs">
+            <b className="block text-sm">Ver foto e info</b>
+            <span className="line-clamp-2 text-muted">{r.card.tagline}</span>
+          </span>
+          <span className={cx(INFO_DOT, "h-6 w-6 bg-white/15 text-sm")}>i</span>
+        </button>
+      )}
 
       {push && (
         <button type="button" onClick={() => makeRoom(false)} className="mt-3 w-full rounded-2xl bg-accent px-3 py-2 text-left text-sm font-bold">
@@ -404,7 +419,7 @@ export function AddPanel({ ctx, blocks, viewer, onGrab, onPick, date, hint }: Ad
   const left = unplaced(ctx, blocks);
   const quorum = left.filter((r) => r.category === "total" || r.category === "match");
   const rest = left.filter((r) => !quorum.includes(r));
-  const item = (key: string, block: () => Block, label: string, sub: string, color: string) => (
+  const item = (key: string, block: () => Block, label: string, sub: string, color: string, info?: Card) => (
     <div
       key={key}
       role="button"
@@ -416,10 +431,11 @@ export function AddPanel({ ctx, blocks, viewer, onGrab, onPick, date, hint }: Ad
     >
       <span className="min-w-0 flex-1 truncate font-semibold">{label}</span>
       <span className="shrink-0 text-muted">{sub}</span>
+      {info && <InfoButton card={info} className={onGrab ? "h-5 w-5 text-xs" : "h-8 w-8 text-base"} />}
     </div>
   );
   const card = (r: (typeof left)[number]) =>
-    item(r.card.id, () => newVisit(ctx, r.card.id, date, 0, viewer), `${r.card.emoji} ${r.card.name}`, `♥ ${r.likes} · ${minutesLabel(variantMinutes(r, r.topVariant))}`, CATEGORY[r.category].color);
+    item(r.card.id, () => newVisit(ctx, r.card.id, date, 0, viewer), `${r.card.emoji} ${r.card.name}`, `♥ ${r.likes} · ${minutesLabel(variantMinutes(r, r.topVariant))}`, CATEGORY[r.category].color, r.card);
 
   return (
     <div className="rounded-3xl border border-line bg-surface p-4">
