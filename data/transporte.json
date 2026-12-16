@@ -785,7 +785,12 @@
         "lat": 51.531,
         "lng": -0.1233,
         "lines": [
-          "tren"
+          "tren",
+          "circle",
+          "hammersmith",
+          "northern",
+          "piccadilly",
+          "victoria"
         ],
         "zones": [
           "cambridge"
@@ -833,6 +838,133 @@
         "zones": [
           "stratford"
         ]
+      },
+      {
+        "id": "baker-street",
+        "name": "Baker Street",
+        "wiki": "Baker_Street_tube_station",
+        "lat": 51.522,
+        "lng": -0.157,
+        "lines": [
+          "bakerloo",
+          "circle",
+          "hammersmith",
+          "jubilee"
+        ],
+        "zones": []
+      },
+      {
+        "id": "euston",
+        "name": "Euston",
+        "wiki": "Euston_tube_station",
+        "lat": 51.5284,
+        "lng": -0.1331,
+        "lines": [
+          "northern",
+          "victoria"
+        ],
+        "zones": []
+      },
+      {
+        "id": "earls-court",
+        "name": "Earl's Court",
+        "wiki": "Earl's_Court_tube_station",
+        "lat": 51.4913,
+        "lng": -0.1947,
+        "lines": [
+          "district",
+          "piccadilly"
+        ],
+        "zones": []
+      },
+      {
+        "id": "waterloo",
+        "name": "Waterloo",
+        "wiki": "Waterloo_tube_station",
+        "lat": 51.5025,
+        "lng": -0.113,
+        "lines": [
+          "bakerloo",
+          "jubilee",
+          "northern"
+        ],
+        "zones": []
+      },
+      {
+        "id": "victoria",
+        "name": "Victoria",
+        "wiki": "Victoria_tube_station",
+        "lat": 51.4956,
+        "lng": -0.1436,
+        "lines": [
+          "victoria",
+          "circle",
+          "district"
+        ],
+        "zones": []
+      },
+      {
+        "id": "embankment",
+        "name": "Embankment",
+        "wiki": "Embankment_tube_station",
+        "lat": 51.507,
+        "lng": -0.122,
+        "lines": [
+          "bakerloo",
+          "circle",
+          "district",
+          "northern"
+        ],
+        "zones": []
+      },
+      {
+        "id": "liverpool-street",
+        "name": "Liverpool Street",
+        "wiki": "Liverpool_Street_station",
+        "lat": 51.5186,
+        "lng": -0.0813,
+        "lines": [
+          "central",
+          "circle",
+          "hammersmith",
+          "elizabeth"
+        ],
+        "zones": []
+      },
+      {
+        "id": "canary-wharf",
+        "name": "Canary Wharf",
+        "wiki": "Canary_Wharf_tube_station",
+        "lat": 51.503,
+        "lng": -0.018,
+        "lines": [
+          "jubilee",
+          "elizabeth",
+          "dlr"
+        ],
+        "zones": []
+      },
+      {
+        "id": "marble-arch",
+        "name": "Marble Arch",
+        "wiki": "Marble_Arch_tube_station",
+        "lat": 51.5136,
+        "lng": -0.1583,
+        "lines": [
+          "central"
+        ],
+        "zones": []
+      },
+      {
+        "id": "hyde-park-corner",
+        "name": "Hyde Park Corner",
+        "wiki": "Hyde_Park_Corner_tube_station",
+        "lat": 51.5028,
+        "lng": -0.1528,
+        "lines": [
+          "piccadilly"
+        ],
+        "zones": []
       }
     ],
     "paris": [
@@ -1283,7 +1415,10 @@
         "lat": 48.84,
         "lng": 2.3186,
         "lines": [
-          "tren"
+          "tren",
+          "m4",
+          "m6",
+          "m12"
         ],
         "zones": [
           "mont-saint-michel"
@@ -1296,11 +1431,145 @@
         "lat": 48.8769,
         "lng": 2.3244,
         "lines": [
-          "tren"
+          "tren",
+          "m3",
+          "m12",
+          "m14"
         ],
         "zones": [
           "normandia"
         ]
+      },
+      {
+        "id": "chatelet",
+        "name": "Châtelet",
+        "wiki": "Châtelet_station",
+        "lat": 48.8584,
+        "lng": 2.3473,
+        "lines": [
+          "m1",
+          "m4",
+          "m7",
+          "m11",
+          "m14",
+          "rerA",
+          "rerB"
+        ],
+        "zones": []
+      },
+      {
+        "id": "strasbourg-saint-denis",
+        "name": "Strasbourg–Saint-Denis",
+        "wiki": "Strasbourg–Saint-Denis_station",
+        "lat": 48.8697,
+        "lng": 2.3539,
+        "lines": [
+          "m4",
+          "m8",
+          "m9"
+        ],
+        "zones": []
+      },
+      {
+        "id": "bastille",
+        "name": "Bastille",
+        "wiki": "Bastille_station",
+        "lat": 48.8525,
+        "lng": 2.3703,
+        "lines": [
+          "m1",
+          "m5",
+          "m8"
+        ],
+        "zones": []
+      },
+      {
+        "id": "nation",
+        "name": "Nation",
+        "wiki": "Nation_station",
+        "lat": 48.8483,
+        "lng": 2.3958,
+        "lines": [
+          "m1",
+          "m2",
+          "m6",
+          "m9",
+          "rerA"
+        ],
+        "zones": []
+      },
+      {
+        "id": "gare-du-nord",
+        "name": "Gare du Nord",
+        "wiki": "Gare_du_Nord_(Paris_Métro)",
+        "lat": 48.8806,
+        "lng": 2.355,
+        "lines": [
+          "m4",
+          "m5",
+          "rerB"
+        ],
+        "zones": []
+      },
+      {
+        "id": "invalides",
+        "name": "Invalides",
+        "wiki": "Invalides_station",
+        "lat": 48.863,
+        "lng": 2.3133,
+        "lines": [
+          "m8",
+          "rerC"
+        ],
+        "zones": []
+      },
+      {
+        "id": "champ-de-mars",
+        "name": "Champ de Mars–Tour Eiffel",
+        "wiki": "Champ_de_Mars–Tour_Eiffel_station",
+        "lat": 48.854,
+        "lng": 2.289,
+        "lines": [
+          "rerC"
+        ],
+        "zones": []
+      },
+      {
+        "id": "pigalle",
+        "name": "Pigalle",
+        "wiki": "Pigalle_station",
+        "lat": 48.8823,
+        "lng": 2.3376,
+        "lines": [
+          "m2",
+          "m12"
+        ],
+        "zones": []
+      },
+      {
+        "id": "la-motte-picquet",
+        "name": "La Motte-Picquet–Grenelle",
+        "wiki": "La_Motte-Picquet–Grenelle_station",
+        "lat": 48.8491,
+        "lng": 2.2981,
+        "lines": [
+          "m6",
+          "m8",
+          "m10"
+        ],
+        "zones": []
+      },
+      {
+        "id": "sevres-babylone",
+        "name": "Sèvres–Babylone",
+        "wiki": "Sèvres–Babylone_station",
+        "lat": 48.8515,
+        "lng": 2.3267,
+        "lines": [
+          "m10",
+          "m12"
+        ],
+        "zones": []
       }
     ],
     "berlin": [
@@ -1680,6 +1949,78 @@
         "zones": [
           "sachsenhausen"
         ]
+      },
+      {
+        "id": "friedrichstrasse",
+        "name": "Friedrichstraße",
+        "wiki": "Berlin_Friedrichstraße_station",
+        "lat": 52.5203,
+        "lng": 13.3869,
+        "lines": [
+          "u6",
+          "s"
+        ],
+        "zones": []
+      },
+      {
+        "id": "ostkreuz",
+        "name": "Ostkreuz",
+        "wiki": "Berlin_Ostkreuz_station",
+        "lat": 52.5031,
+        "lng": 13.4689,
+        "lines": [
+          "s"
+        ],
+        "zones": []
+      },
+      {
+        "id": "nollendorfplatz",
+        "name": "Nollendorfplatz",
+        "wiki": "Nollendorfplatz_(Berlin_U-Bahn)",
+        "lat": 52.4992,
+        "lng": 13.3539,
+        "lines": [
+          "u1",
+          "u2",
+          "u3"
+        ],
+        "zones": []
+      },
+      {
+        "id": "stadtmitte",
+        "name": "Stadtmitte",
+        "wiki": "Stadtmitte_(Berlin_U-Bahn)",
+        "lat": 52.5122,
+        "lng": 13.3894,
+        "lines": [
+          "u2",
+          "u6"
+        ],
+        "zones": []
+      },
+      {
+        "id": "jannowitzbruecke",
+        "name": "Jannowitzbrücke",
+        "wiki": "Berlin_Jannowitzbrücke_station",
+        "lat": 52.5146,
+        "lng": 13.4184,
+        "lines": [
+          "u8",
+          "s"
+        ],
+        "zones": []
+      },
+      {
+        "id": "unter-den-linden",
+        "name": "Unter den Linden",
+        "wiki": "Unter_den_Linden_(Berlin_U-Bahn)",
+        "lat": 52.517,
+        "lng": 13.3889,
+        "lines": [
+          "u5",
+          "u6"
+        ],
+        "zones": []
       }
     ],
     "liverpool": [
@@ -2079,6 +2420,18 @@
         "zones": [
           "kutnahora"
         ]
+      },
+      {
+        "id": "florenc",
+        "name": "Florenc",
+        "wiki": "Florenc_(Prague_Metro)",
+        "lat": 50.091,
+        "lng": 14.439,
+        "lines": [
+          "b",
+          "c"
+        ],
+        "zones": []
       }
     ],
     "budapest": [

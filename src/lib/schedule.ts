@@ -166,6 +166,9 @@ export function cityDays(journey: Journey, city: City): CityDay[] | null {
     const group = main.length ? main : nighters;
     const canNight = group.filter((m) => wins[m]?.night).length * 2 > group.length;
 
+    // Si esa noche la mayoría duerme en otro alojamiento, la vuelta es ahí.
+    const bed = stays.filter((s) => s.in.date! <= date && date < s.out.date!).sort((a, b) => b.who.length - a.who.length)[0]?.lodging;
+
     const notes = [...(w ? travelNote(w) : []), ...othersNote(wins, voters.filter((m) => !main.includes(m))), tips.get(date) ?? ""].filter(Boolean);
     days.push({
       date,
@@ -179,6 +182,7 @@ export function cityDays(journey: Journey, city: City): CityDay[] | null {
       ...(notes.length ? { note: notes.join(" ") } : {}),
       present,
       people: Object.fromEntries(voters.map((m) => [m, wins[m] ? { from: fmt(wins[m]!.from), to: fmt(wins[m]!.to), night: wins[m]!.night } : null])),
+      ...(bed?.lat != null && bed.lng != null ? { sleep: { lat: bed.lat, lng: bed.lng, address: bed.address ?? "" } } : {}),
     });
   }
   return days;

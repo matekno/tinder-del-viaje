@@ -5,7 +5,8 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import type { Pin, View } from "@/components/map/LeafletMap";
-import { MIN_TRAVEL, fmt } from "@/lib/itinerary";
+import { fmt } from "@/lib/itinerary";
+import { MIN_TRAVEL } from "@/lib/travel";
 import { attends, cardOf, endFor, posOf, previous, unplaced, type Block, type Ctx } from "@/lib/draft";
 import { cx, minutesLabel } from "@/lib/ui";
 import { blockTitle, dayShort } from "./Agenda";
