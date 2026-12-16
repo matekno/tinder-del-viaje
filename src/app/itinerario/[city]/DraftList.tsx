@@ -3,6 +3,7 @@
 // El borrador en el teléfono: la lista del día con los mismos avisos que la agenda. Cada renglón se toca para cambiarlo.
 import { Fragment } from "react";
 import { Avatar } from "@/components/Avatar";
+import { InfoButton } from "@/components/CardInfo";
 import { LUNCH, SHORT_HOP, TIGHT, attends, availOf, cardOf, check, goers, invited, minutesFor, needsLunch, previous, variantFor, type Block, type Ctx } from "@/lib/draft";
 import { MIN_TRAVEL, fmt } from "@/lib/itinerary";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
@@ -84,15 +85,15 @@ export function DraftList({ ctx, members, blocks, viewer, readOnly, onSelect, on
                         </span>
                       </li>
                     )}
-                    <li>
+                    <li className="relative">
                       <button type="button" onClick={() => onSelect(b.id)} className={cx("flex w-full gap-3 py-1.5 text-left", away && "opacity-45")}>
                         <span className="w-12 shrink-0 pt-2 text-right text-sm tabular-nums">{fmt(b.start)}</span>
                         <span
                           className={cx("min-w-0 flex-1 rounded-xl border border-l-[3px] bg-surface-2 px-3 py-2", worst === "no" ? "border-no" : worst === "ojo" ? "border-must/70" : "border-line", b.who && "border-dashed")}
                           style={{ borderLeftColor: bar }}
                         >
-                          <span className="block truncate font-bold">{blockTitle(ctx, b)}</span>
-                          <span className="block truncate text-xs text-muted">
+                          <span className={cx("block truncate font-bold", r && "pr-9")}>{blockTitle(ctx, b)}</span>
+                          <span className={cx("block truncate text-xs text-muted", r && "pr-9")}>
                             {away ? "no estás · " : ""}
                             hasta las {fmt(b.start + len)} · {minutesLabel(len)}
                             {b.kind === "almuerzo" && b.size && LUNCH[b.size].minutes === b.minutes ? ` · ${LUNCH[b.size].label.toLowerCase()}` : ""}
@@ -116,6 +117,7 @@ export function DraftList({ ctx, members, blocks, viewer, readOnly, onSelect, on
                           )}
                         </span>
                       </button>
+                      {r && <InfoButton card={r.card} className="absolute right-2 top-3.5 h-9 w-9 text-lg" />}
                     </li>
                   </Fragment>
                 );

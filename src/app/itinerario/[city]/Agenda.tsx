@@ -4,6 +4,7 @@
 // No decide nada: dibuja los bloques donde están y, al lado, lo que se deduce (traslados, ratos libres, avisos).
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
+import { InfoButton } from "@/components/CardInfo";
 import { LUNCH, SNAP, TIGHT, attends, availOf, cardOf, check, endFor, goers, invited, layout, minutesFor, needsLunch, posOf, previous, shared, variantFor, type Block, type Ctx, SHORT_HOP } from "@/lib/draft";
 import { distance } from "@/lib/geo";
 import { MIN_TRAVEL, fmt, rawTravel, type Travel } from "@/lib/itinerary";
@@ -361,6 +362,11 @@ export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragg
                       >
                         ✕
                       </button>
+                    )}
+                    {r && (
+                      <div className={cx("absolute hidden rounded-full bg-bg group-hover:block", size === "xs" ? "top-0" : "top-0.5", readOnly ? "right-0.5" : "right-[22px]", selected === b.id && "!block")}>
+                        <InfoButton card={r.card} className={size === "xs" ? "h-3 w-4 text-[10px]" : "h-[18px] w-[18px] text-[11px]"} />
+                      </div>
                     )}
                   </div>
                   {/* En el plan de una persona: si su opción es más corta, el resto es lo que sigue haciendo el grupo. */}
