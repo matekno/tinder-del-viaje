@@ -16,6 +16,7 @@ import { AddPanel, FixedInfo, Inspector, LogPanel, SwapDialog, ago, type Apply }
 import { DayMap, StopList } from "./DayMap";
 import { DraftList } from "./DraftList";
 import { DayImage, DownloadAll } from "./Downloads";
+import type { NoteSave } from "./Notes";
 
 type At = { date: string; start: number };
 type Drag =
@@ -45,9 +46,10 @@ type Props = {
   onList: () => void; // algo cambió en la lista de borradores
   onOpen: (id: string | null) => void;
   askName: (title: string, initial: string, done: (name: string) => void) => void;
+  saveCardNote: (card: string, text: string, base: string) => ReturnType<NoteSave>; // la nota de una carta, para todos los planes
 };
 
-export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onList, onOpen, askName }: Props) {
+export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onList, onOpen, askName, saveCardNote }: Props) {
   const id = meta.id;
   const readOnly = !member;
   const [draft, setDraft] = useState<Draft | null>(null); // lo último que confirmó el servidor
@@ -387,7 +389,7 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
   const fixed = selected?.startsWith("fix:") ? (ctx.agenda.fixed.find((f) => `fix:${f.id}` === selected) ?? null) : null;
   const status = busy ? "Guardando…" : failed ? "No se pudo guardar" : dirty ? "Cambios sin guardar…" : `Guardado · ${draft.updatedBy ?? "alguien"} ${ago(draft.updatedAt)}`;
   const detail = block ? (
-    <Inspector ctx={ctx} members={trip.members} blocks={blocks} block={block} viewer={viewer} readOnly={readOnly} apply={apply} onClose={() => setSelected(null)} />
+    <Inspector key={block.id} ctx={ctx} members={trip.members} blocks={blocks} block={block} viewer={viewer} readOnly={readOnly} apply={apply} saveCardNote={saveCardNote} onClose={() => setSelected(null)} />
   ) : fixed ? (
     <FixedInfo fixed={fixed} onClose={() => setSelected(null)} />
   ) : null;

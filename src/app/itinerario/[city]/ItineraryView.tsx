@@ -10,6 +10,7 @@ import { getJSON, sendJSON, setMember, useMember, usePolling, useWide } from "@/
 import { fromRecommendation, makeCtx, stamp, type Draft, type DraftMeta } from "@/lib/draft";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
 import { buildAll, dayEnd, fmt, homeOf, inputsKey, leaveAt, nightBreak, nightGo, travelTotal, type Itinerary, type ItineraryDay, type SavedItinerary, type Split, type Visit } from "@/lib/itinerary";
+import { annotate, type CardNote, type CardNotes } from "@/lib/notes";
 import type { Agenda } from "@/lib/schedule";
 import { rawTravel } from "@/lib/travel";
 import { shortZoneName } from "@/lib/geo";
@@ -19,6 +20,7 @@ import { Avatar, AvatarStack } from "@/components/Avatar";
 import { DayImage, DownloadAll } from "./Downloads";
 import { DraftEditor } from "./DraftEditor";
 import { HowToGo } from "./HowToGo";
+import { NoteLines, type NoteResult } from "./Notes";
 
 function savedLabel(iso: string) {
   const d = new Date(iso);
@@ -94,7 +96,35 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
   const wide = useWide();
   const { data: list, setData: setList } = usePolling<DraftList>(revealed ? `/api/drafts?city=${city}` : null, 10000);
   const refresh = useCallback(() => void getJSON<DraftList>(`/api/drafts?city=${city}`).then(setList).catch(() => {}), [city, setList]);
-  const ctx = useMemo(() => (results ? makeCtx(cityInfo, voters, results, agenda) : null), [results, cityInfo, voters, agenda]);
+  // Las notas de cada carta: valen para todos los planes. Se comparan por contenido para no rehacer todo en cada vuelta.
+  const { data: noteData, setData: setNoteData } = usePolling<{ notes: CardNotes }>(revealed ? `/api/notes?city=${city}` : null, 15000);
+  const notesKey = JSON.stringify(noteData?.notes ?? {});
+  const notes = useMemo<CardNotes>(() => JSON.parse(notesKey), [notesKey]);
+  const saveCardNote = useCallback(
+    async (card: string, text: string, base: string): Promise<NoteResult> => {
+      const put = (note: CardNote | null) =>
+        setNoteData((d) => {
+          const next = { ...d?.notes };
+          if (note) next[card] = note;
+          else delete next[card];
+          return { notes: next };
+        });
+      try {
+        const res = await sendJSON<{ note: CardNote | null }>("/api/notes", "PUT", { card, text, base, by: member });
+        put(res.note);
+        return { ok: true };
+      } catch (e) {
+        const err = e as Error & { status?: number; data?: { note?: CardNote | null } };
+        if (err.status !== 409) return { error: err.message };
+        put(err.data?.note ?? null);
+        return { clash: err.data?.note ?? null };
+      }
+    },
+    [member, setNoteData],
+  );
+  const ctx = useMemo(() => (results ? makeCtx(cityInfo, voters, results, agenda, notes) : null), [results, cityInfo, voters, agenda, notes]);
+  // La recomendación no se edita, pero muestra (y lleva a la imagen y al PDF) las notas de cada carta.
+  const shownPlan = useMemo(() => plan && annotate(plan, notes), [plan, notes]);
   // Qué se está viendo: "rec" o un borrador. Queda en el link (?plan=...); si no dice nada, se abre el definitivo.
   const [tab, setTabState] = useState<string | null>(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("plan")));
   const setTab = (t: string | null) => {
@@ -176,7 +206,20 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
       )}
 
       {open && ctx ? (
-        <DraftEditor key={open.id} trip={trip} city={city} ctx={ctx} member={member} meta={open} isFinal={list?.final === open.id} wide={wide} onList={refresh} onOpen={setTab} askName={askName} />
+        <DraftEditor
+          key={open.id}
+          trip={trip}
+          city={city}
+          ctx={ctx}
+          member={member}
+          meta={open}
+          isFinal={list?.final === open.id}
+          wide={wide}
+          onList={refresh}
+          onOpen={setTab}
+          askName={askName}
+          saveCardNote={saveCardNote}
+        />
       ) : (
         <>
       <section className="px-4">
@@ -245,7 +288,7 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
           ))}
         </div>
       )}
-      {plan && plans && <Plan plan={plan} general={plans.general} trip={trip} city={city} currency={cityInfo.currency} />}
+      {shownPlan && plans && <Plan plan={shownPlan} general={plans.general} trip={trip} city={city} currency={cityInfo.currency} />}
         </>
       )}
 
@@ -606,6 +649,7 @@ function SplitRow({ split, members }: { split: Split; members: string[] }) {
                 <span className="block text-xs text-muted">
                   {fmt(p.v.start)} a {fmt(p.v.end)} · {joinEs(p.who)}
                 </span>
+                <NoteLines notes={p.v.notes} className="mt-0.5" />
               </span>
             </li>
           ))}
@@ -668,6 +712,7 @@ function VisitBody({ v, meanwhile = [] }: { v: Visit; meanwhile?: Split["plans"]
         {v.personal && meanwhile.length > 0 && (
           <div className="mt-0.5 text-xs text-muted">Mientras tanto: {meanwhile.map((p) => `${joinEs(p.who)} ${p.who.length > 1 ? "van" : "va"} a ${p.v.r.card.name}`).join("; ")}.</div>
         )}
+        <NoteLines notes={v.notes} />
         <div className="mt-1 flex flex-wrap gap-1.5 text-[11px]">
           <span className="rounded-full px-2 py-0.5 font-semibold" style={{ background: cat.color + "26", color: cat.color }}>
             {cat.label}

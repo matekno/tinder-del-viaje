@@ -22,7 +22,15 @@ export function DayImage(props: DayImageInput) {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState<"ver" | "bajar" | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const key = JSON.stringify([style, props.person, props.day.day.date, props.day.entries.map((e) => [e.start, e.kind === "visita" ? e.r.card.id : "l"]), props.day.night?.r.card.id, props.day.splits?.map((s) => s.plans.map((p) => [p.v.r.card.id, p.who]))]);
+  const key = JSON.stringify([
+    style,
+    props.person,
+    props.day.day.date,
+    props.day.entries.map((e) => [e.start, e.kind === "visita" ? e.r.card.id : "l", e.notes]),
+    props.day.night?.r.card.id,
+    props.day.night?.notes,
+    props.day.splits?.map((s) => s.plans.map((p) => [p.v.r.card.id, p.who, p.v.notes])),
+  ]);
   // Si cambia el itinerario (otra persona, volver a generar), la imagen vieja ya no sirve.
   const current = img?.key === key ? img : null;
   useEffect(() => () => void (img && URL.revokeObjectURL(img.url)), [img]);

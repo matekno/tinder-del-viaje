@@ -4,6 +4,7 @@
 import { getJSON } from "./client";
 import { renderCover, renderDay, toJpeg, type MapStyle } from "./dayImage";
 import { buildAll, fmt, type Itinerary, type SavedItinerary, type Visit } from "./itinerary";
+import { annotate, type CardNotes } from "./notes";
 import { buildPdf, type PdfPage } from "./pdf";
 import type { CityId, Decision, Results, Trip, Weekday } from "./types";
 import { CITY_FLAGS, canVote, money } from "./ui";
@@ -99,9 +100,17 @@ export async function cityPages(trip: Trip, city: CityId, plan: Itinerary, style
   return pages;
 }
 
-// El itinerario de una ciudad para alguien: el suyo si vota ahí, si no el del grupo. null si todavía no se reveló.
-// Si el grupo ya generó uno, se usa ese (el mismo que se ve en la app); si no, se arma en el momento.
+// El itinerario de una ciudad para alguien, con las notas de cada carta (las que valen para todos los planes).
 export async function planFor(trip: Trip, city: CityId, member: string | null): Promise<Itinerary | null> {
+  const plan = await basePlan(trip, city, member);
+  if (!plan) return null;
+  const notes = await getJSON<{ notes: CardNotes }>(`/api/notes?city=${city}`).catch(() => ({ notes: {} }));
+  return annotate(plan, notes.notes);
+}
+
+// El suyo si vota ahí, si no el del grupo. null si todavía no se reveló.
+// Si el grupo ya generó uno, se usa ese (el mismo que se ve en la app); si no, se arma en el momento.
+async function basePlan(trip: Trip, city: CityId, member: string | null): Promise<Itinerary | null> {
   const info = trip.cities.find((c) => c.id === city)!;
   try {
     const { saved } = await getJSON<{ saved: SavedItinerary | null }>(`/api/itinerary?city=${city}`);

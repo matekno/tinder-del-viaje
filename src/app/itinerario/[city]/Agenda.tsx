@@ -5,9 +5,10 @@
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import { InfoButton } from "@/components/CardInfo";
-import { LUNCH, SNAP, TIGHT, attends, availOf, cardOf, check, endFor, goers, invited, layout, minutesFor, needsLunch, posOf, previous, shared, variantFor, type Block, type Ctx, SHORT_HOP } from "@/lib/draft";
+import { LUNCH, SNAP, TIGHT, attends, availOf, cardOf, check, endFor, goers, invited, layout, minutesFor, needsLunch, notesOf, posOf, previous, shared, variantFor, type Block, type Ctx, SHORT_HOP } from "@/lib/draft";
 import { fmt } from "@/lib/itinerary";
 import { KIND } from "@/lib/itineraryPdf";
+import { NOTE_ICON } from "@/lib/notes";
 import type { Fixed, FixedItem } from "@/lib/schedule";
 import { MIN_TRAVEL, MODE_ICON, rawTravel } from "@/lib/travel";
 import type { Weekday } from "@/lib/types";
@@ -269,6 +270,8 @@ export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragg
               const time = `${fmt(b.start)}–${fmt(b.start + len)}`;
               const own = viewer ? b.options?.[viewer] : undefined;
               const going = goers(ctx, b);
+              const notes = notesOf(ctx, b);
+              const tip = [...warnings.map((w) => `⚠ ${w.text}`), ...notes.map((n) => `${NOTE_ICON[n.scope]} ${n.text}`)].join("\n");
               let meta = `${time} · ${minutesLabel(len)}`;
               let bar = "#5f7f6b";
               if (b.kind === "almuerzo") meta = `${time} · ${b.size && LUNCH[b.size].minutes === b.minutes ? LUNCH[b.size].label.toLowerCase() : "a mano"}`;
@@ -282,7 +285,7 @@ export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragg
                 <div key={b.id}>
                   <div
                     onPointerDown={(e) => onGrab(e, b, "move")}
-                    title={warnings.map((w) => w.text).join(" · ") || undefined}
+                    title={tip || undefined}
                     className={cx(
                       "group absolute touch-none select-none overflow-hidden rounded-lg border border-l-[3px] px-1.5 text-xs leading-tight shadow-md",
                       size === "xs" ? "py-0" : "py-1",
@@ -302,6 +305,7 @@ export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragg
                     </div>
                     {size !== "xs" && (
                       <div className="truncate text-[11px] text-white/60">
+                        {notes.length > 0 ? `${notes.map((n) => NOTE_ICON[n.scope]).join("")} ` : ""}
                         {away ? "no estás · " : ""}
                         {meta}
                       </div>
@@ -310,6 +314,12 @@ export function Agenda({ ctx, members, blocks, viewer, readOnly, selected, dragg
                       warnings.slice(0, 2).map((w, i) => (
                         <div key={i} className={cx("truncate text-[11px] font-semibold", w.level === "no" ? "text-[#ff8fa3]" : "text-must")}>
                           ⚠ {w.text}
+                        </div>
+                      ))}
+                    {size === "md" &&
+                      notes.map((n) => (
+                        <div key={n.scope} className="truncate text-[11px] text-sky-200">
+                          {NOTE_ICON[n.scope]} {n.text.replace(/\s*\n+\s*/g, " · ")}
                         </div>
                       ))}
                     {size === "md" && (b.who || (!viewer && going.length > 0 && going.length < ctx.members.length)) && (

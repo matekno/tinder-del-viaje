@@ -5,6 +5,7 @@
 import { SLACK, eatsLunch, fmt, grid, opening, slotFor, toItem, toMin, type Entry, type Itinerary, type ItineraryDay, type SavedItinerary, type Visit } from "./itinerary";
 import { effective } from "./results";
 import type { Agenda, Avail } from "./schedule";
+import { BLOCK_NOTE_MAX, cleanNote, type CardNotes, type PlanNote } from "./notes";
 import { MIN_TRAVEL, rawTravel, type Travel } from "./travel";
 import type { CardResult, City, CityId, Results, Weekday } from "./types";
 import { daysEs, joinEs, minutesLabel } from "./ui";
@@ -32,6 +33,7 @@ export type Block = {
   lunch?: boolean; // visita donde además se almuerza (un mercado)
   size?: LunchSize; // almuerzo
   title?: string; // bloque propio
+  note?: string; // la nota de este bloque, solo en este borrador (la de la carta, para todos los planes, va en Ctx.notes)
 };
 
 export type LogEntry = { by: string | null; at: string; text: string };
@@ -57,12 +59,13 @@ export type Ctx = {
   sunset: number;
   weekday: Record<string, Weekday>;
   axis: [number, number]; // de qué hora a qué hora va la agenda
+  notes: CardNotes; // las notas de cada carta, que valen para todos los planes
 };
 
 export const snap = (m: number) => Math.round(m / SNAP) * SNAP;
 export const newId = () => Math.random().toString(36).slice(2, 10).padEnd(8, "0");
 
-export function makeCtx(city: City, members: string[], results: Results, agenda: Agenda): Ctx {
+export function makeCtx(city: City, members: string[], results: Results, agenda: Agenda, notes: CardNotes = {}): Ctx {
   // La agenda arranca a las 8, o antes si un traslado empieza más temprano.
   const first = Math.min(8 * 60, ...agenda.fixed.flatMap((f) => f.items.map((i) => i.start)).filter((s) => s >= 5 * 60));
   return {
@@ -73,6 +76,7 @@ export function makeCtx(city: City, members: string[], results: Results, agenda:
     sunset: toMin(city.sunset),
     weekday: Object.fromEntries(city.days.map((d) => [d.date, d.weekday])),
     axis: [Math.floor(first / 60) * 60, 24 * 60],
+    notes,
   };
 }
 
@@ -135,6 +139,15 @@ export function shared(ctx: Ctx, a: Block, b: Block, viewer: string | null): str
   if (viewer) return attends(ctx, a, viewer) && attends(ctx, b, viewer) ? [viewer] : [];
   const ga = goers(ctx, a);
   return goers(ctx, b).filter((m) => ga.includes(m));
+}
+
+// Lo anotado para este bloque: primero lo de este borrador, después lo de la carta (que va en todos los planes).
+export function notesOf(ctx: Ctx, b: Block): PlanNote[] {
+  const out: PlanNote[] = [];
+  if (b.note) out.push({ text: b.note, scope: "plan" });
+  const card = b.kind === "visita" && b.card ? ctx.notes[b.card] : undefined;
+  if (card) out.push({ text: card.text, scope: "lugar" });
+  return out;
 }
 
 export function nameOf(ctx: Ctx, b: Block) {
@@ -552,6 +565,8 @@ export function cleanBlocks(input: unknown, dates: string[], members: string[]):
     }
     if (b.kind === "almuerzo") block.size = typeof b.size === "string" && b.size in LUNCH ? (b.size as LunchSize) : "normal";
     if (b.kind === "propio") block.title = typeof b.title === "string" ? b.title.trim().slice(0, 60) : "";
+    const note = cleanNote(b.note, BLOCK_NOTE_MAX);
+    if (note) block.note = note;
     const who = names(b.who);
     block.who = who.length ? who : null;
     const away = names(b.out);
@@ -604,7 +619,8 @@ export function toItinerary(ctx: Ctx, blocks: Block[], viewer: string | null): I
     for (const b of mine) {
       const end = endFor(ctx, b, viewer);
       if (b.kind === "almuerzo") {
-        entries.push({ kind: "almuerzo", start: b.start, end, near });
+        const notes = notesOf(ctx, b);
+        entries.push({ kind: "almuerzo", start: b.start, end, near, ...(notes.length ? { notes } : {}) });
         continue;
       }
       const r = cardOf(ctx, b);
@@ -613,6 +629,7 @@ export function toItinerary(ctx: Ctx, blocks: Block[], viewer: string | null): I
       const eff = effective(r.card, variant);
       cost += eff.price.amount ?? 0;
       const pr = previous(ctx, blocks, b, viewer);
+      const notes = notesOf(ctx, b);
       near = r.card.name;
       entries.push({
         kind: "visita",
@@ -624,6 +641,7 @@ export function toItinerary(ctx: Ctx, blocks: Block[], viewer: string | null): I
         travel: pr && pr.travel.minutes > MIN_TRAVEL ? pr.travel : null,
         ...(b.lunch ? { lunch: true } : {}),
         ...(b.who && viewer ? { personal: invited(ctx, b).filter((m) => m !== viewer) } : {}),
+        ...(notes.length ? { notes } : {}),
       });
     }
     const start = entries[0]?.start ?? Math.max(9 * 60, a.from ?? 0);

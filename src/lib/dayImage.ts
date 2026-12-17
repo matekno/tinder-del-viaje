@@ -3,6 +3,7 @@
 // Dibuja una imagen (JPG) de un día del itinerario: mapa con el recorrido numerado y la lista con horarios.
 // Se arma en el navegador con un canvas y los mismos tiles de OpenStreetMap que el mapa de la app, sin librerías extra.
 import { dayEnd, fmt, nightBreak, nightGo, type ItineraryDay, type Visit } from "./itinerary";
+import { NOTE_ICON, type PlanNote } from "./notes";
 import { MODE_ICON } from "./travel";
 
 const W = 1080;
@@ -285,12 +286,12 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
   };
 
   // Filas de la lista
-  type Row = { at: number; time: string; label: string; detail: string; color: string; num: string; muted?: boolean };
+  type Row = { at: number; time: string; label: string; detail: string; color: string; num: string; muted?: boolean; notes?: PlanNote[] };
   const rows: Row[] = [];
   let n = 0;
   for (const e of day.entries) {
     if (e.kind === "almuerzo") {
-      rows.push({ at: e.start, time: fmt(e.start), label: "Almuerzo", detail: e.near ? `Cerca de ${e.near}` : "1 h", color: "#3a3646", num: "🍽", muted: true });
+      rows.push({ at: e.start, time: fmt(e.start), label: "Almuerzo", detail: e.near ? `Cerca de ${e.near}` : "1 h", color: "#3a3646", num: "🍽", muted: true, notes: e.notes });
       continue;
     }
     n++;
@@ -303,6 +304,7 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
       detail: `${how}${e.variantLabel ?? e.r.card.tagline}${extra}`,
       color: colorOf(e, false),
       num: String(n),
+      notes: e.notes,
     });
   }
   const basePt: [number, number] = [base.lat, base.lng];
@@ -326,19 +328,22 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
       detail: `A la noche${day.night.personal ? (day.night.personal.length ? ` · con ${day.night.personal.join(", ")}` : " · por tu cuenta") : ""}`,
       color: C.night,
       num: String(n),
+      notes: day.night.notes,
     });
   }
   // En el del grupo: los ratos en que se separan, cada plan con los que van.
   for (const s of day.splits ?? [])
     for (const p of s.plans)
-      rows.push({ at: p.v.start, time: `${fmt(p.v.start)}–${fmt(p.v.end)}`, label: `${p.v.r.card.emoji} ${p.v.r.card.name}`, detail: `Se dividen: ${p.who.join(", ")}`, color: C.personal, num: "⇄" });
+      rows.push({ at: p.v.start, time: `${fmt(p.v.start)}–${fmt(p.v.end)}`, label: `${p.v.r.card.emoji} ${p.v.r.card.name}`, detail: `Se dividen: ${p.who.join(", ")}`, color: C.personal, num: "⇄", notes: p.v.notes });
   if (end) rows.push({ at: end.at, time: fmt(end.at), label: day.day.sleep ? "Al alojamiento nuevo" : "Vuelta al alojamiento", detail: `${MODE_ICON[end.back.mode]} ${Math.max(end.back.minutes, 5)} min`, color: C.base, num: "🏠", muted: true });
   rows.sort((a, b) => a.at - b.at); // las divisiones, en su lugar del día
   if (!rows.length) rows.push({ at: 0, time: "", label: "Día libre", detail: "No hay nada con quórum que abra este día.", color: "#3a3646", num: "·", muted: true });
 
   const ROW = 96;
+  const NOTE_H = 34; // cada nota es un renglón más abajo del detalle
+  const rowH = (r: Row) => ROW + (r.notes?.length ?? 0) * NOTE_H;
   const listTop = HEADER + MAP_H + 36;
-  const H = listTop + rows.length * ROW + 90;
+  const H = listTop + rows.reduce((sum, r) => sum + rowH(r), 0) + 90;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -554,13 +559,14 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
   // Lista
   let y = listTop;
   rows.forEach((r, i) => {
+    const h = rowH(r);
     // Conector vertical entre números (línea de tiempo)
     if (i < rows.length - 1) {
       ctx.strokeStyle = C.line;
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(M + 32, y + 32 + 30);
-      ctx.lineTo(M + 32, y + ROW + 32 - 30);
+      ctx.lineTo(M + 32, y + h + 32 - 30);
       ctx.stroke();
     }
     ctx.fillStyle = r.color;
@@ -591,7 +597,14 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
     ctx.fillStyle = C.muted;
     ctx.font = font(500, 22);
     ctx.fillText(ellipsis(ctx, r.detail, W - M - tx - 10), tx, y + 78);
-    y += ROW;
+    // Lo anotado: la nota del borrador y la de la carta, un renglón cada una.
+    ctx.fillStyle = "#bae6fd";
+    ctx.font = font(600, 22);
+    (r.notes ?? []).forEach((note, k) => {
+      const text = `${NOTE_ICON[note.scope]} ${note.text.replace(/\s*\n+\s*/g, " · ")}`;
+      ctx.fillText(ellipsis(ctx, text, W - M - tx - 10), tx, y + 78 + NOTE_H * (k + 1));
+    });
+    y += h;
   });
 
   // Pie

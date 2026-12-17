@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { CITY_IDS, photos, seedCards, trip } from "./data";
 import type { Block, Draft, DraftMeta, LogEntry } from "./draft";
+import type { CardNote, CardNotes } from "./notes";
 import type { Card, CityId, Decision, DecisionStatus, MyVote, VoteValue } from "./types";
 
 const SCHEMA = `
@@ -44,6 +45,12 @@ CREATE TABLE IF NOT EXISTS drafts (
   updated_by TEXT,
   data TEXT NOT NULL,
   deleted_at TEXT
+);
+CREATE TABLE IF NOT EXISTS card_notes (
+  card_id TEXT PRIMARY KEY,
+  text TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  updated_by TEXT
 );
 `;
 
@@ -253,6 +260,43 @@ export function setFinalDraft(city: CityId, id: string | null) {
     db()
       .prepare("INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
       .run(`definitivo:${city}`, id);
+}
+
+// ---------- Notas de cada carta (valen para todos los planes) ----------
+// Se guardan solo si nadie la cambió desde que el otro empezó a escribir: si no, va de vuelta cómo está y no se pisa nada.
+
+type NoteRow = { card_id: string; text: string; updated_at: string; updated_by: string | null };
+const toNote = (r: NoteRow): CardNote => ({ text: r.text, by: r.updated_by, at: r.updated_at });
+
+export function getCardNotes(city: CityId): CardNotes {
+  const rows = db()
+    .prepare("SELECT n.card_id, n.text, n.updated_at, n.updated_by FROM card_notes n JOIN cards c ON c.id = n.card_id WHERE c.city = ? AND c.active = 1")
+    .all(city) as NoteRow[];
+  return Object.fromEntries(rows.map((r) => [r.card_id, toNote(r)]));
+}
+
+function getCardNote(cardId: string): CardNote | null {
+  const row = db().prepare("SELECT card_id, text, updated_at, updated_by FROM card_notes WHERE card_id = ?").get(cardId) as NoteRow | undefined;
+  return row ? toNote(row) : null;
+}
+
+// base: el texto que había cuando empezó a escribir. Un texto vacío borra la nota.
+export function saveCardNote(cardId: string, text: string, base: string, by: string | null): { ok: boolean; note: CardNote | null } {
+  const conn = db();
+  return conn.transaction(() => {
+    const now = getCardNote(cardId);
+    if ((now?.text ?? "") === text) return { ok: true, note: now };
+    if ((now?.text ?? "") !== base) return { ok: false, note: now };
+    if (!text) conn.prepare("DELETE FROM card_notes WHERE card_id = ?").run(cardId);
+    else
+      conn
+        .prepare(
+          `INSERT INTO card_notes (card_id, text, updated_at, updated_by) VALUES (?, ?, ?, ?)
+           ON CONFLICT(card_id) DO UPDATE SET text = excluded.text, updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
+        )
+        .run(cardId, text, new Date().toISOString(), by);
+    return { ok: true, note: getCardNote(cardId) };
+  })();
 }
 
 // ---------- Votos ----------

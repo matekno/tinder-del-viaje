@@ -2,6 +2,7 @@
 // Es determinístico: con los mismos votos y la misma mesa sale siempre lo mismo.
 import { distance } from "./geo";
 import { effective } from "./results";
+import type { PlanNote } from "./notes";
 import { rawTravel, travel, type Travel } from "./travel";
 import type { CardResult, City, CityDay, Decision, Hours, Results, Weekday } from "./types";
 import { daysEs, joinEs, minutesLabel } from "./ui";
@@ -40,8 +41,9 @@ export type Visit = {
   personal?: string[]; // en el itinerario de una persona: plan de subgrupo (no tuvo quórum), con quiénes más va
   joined?: boolean; // plan de subgrupo que no votó: se suma para no quedarse sin nada mientras tanto
   mine?: string; // en el itinerario de una persona: la opción que eligió, si no es la del grupo
+  notes?: PlanNote[]; // lo que anotaron: la del bloque del borrador y la de la carta (no las arma el algoritmo)
 };
-export type Lunch = { kind: "almuerzo"; start: number; end: number; near: string | null };
+export type Lunch = { kind: "almuerzo"; start: number; end: number; near: string | null; notes?: PlanNote[] };
 export type Entry = Visit | Lunch;
 
 export type ItineraryDay = {

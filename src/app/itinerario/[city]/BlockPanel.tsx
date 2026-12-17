@@ -34,10 +34,12 @@ import {
 } from "@/lib/draft";
 import { fmt } from "@/lib/itinerary";
 import { KIND } from "@/lib/itineraryPdf";
+import { BLOCK_NOTE_MAX, CARD_NOTE_MAX, cleanNote } from "@/lib/notes";
 import type { Fixed } from "@/lib/schedule";
 import type { Card } from "@/lib/types";
 import { CATEGORY, cx, joinEs, minutesLabel, money } from "@/lib/ui";
 import { blockTitle, dayShort } from "./Agenda";
+import { NoteField, type NoteSave } from "./Notes";
 
 const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -73,9 +75,19 @@ export function ago(iso: string) {
   return m < 1 ? "recién" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`;
 }
 
-type InspectorProps = { ctx: Ctx; members: string[]; blocks: Block[]; block: Block; viewer: string | null; readOnly: boolean; apply: Apply; onClose: () => void };
+type InspectorProps = {
+  ctx: Ctx;
+  members: string[];
+  blocks: Block[];
+  block: Block;
+  viewer: string | null;
+  readOnly: boolean;
+  apply: Apply;
+  saveCardNote: (card: string, text: string, base: string) => ReturnType<NoteSave>;
+  onClose: () => void;
+};
 
-export function Inspector({ ctx, members, blocks, block: b, viewer, readOnly, apply, onClose }: InspectorProps) {
+export function Inspector({ ctx, members, blocks, block: b, viewer, readOnly, apply, saveCardNote, onClose }: InspectorProps) {
   const openCard = useCardInfo();
   const r = cardOf(ctx, b);
   const name = nameOf(ctx, b);
@@ -114,6 +126,18 @@ export function Inspector({ ctx, members, blocks, block: b, viewer, readOnly, ap
       });
     set(`cambió ${name} a «${label}» (${minutesLabel(variantMinutes(r, id))})`, (x) => ({ ...x, variant: id, minutes: variantMinutes(r, id), manual: false }));
   };
+  // La nota de este bloque es parte del borrador: se deshace y queda en el registro como cualquier cambio.
+  const saveNote: NoteSave = (text) => {
+    const note = cleanNote(text, BLOCK_NOTE_MAX);
+    if (note === (b.note ?? "")) return { ok: true };
+    apply(note ? (b.note ? `cambió la nota de ${name}` : `anotó algo en ${name}`) : `borró la nota de ${name}`, (bs) =>
+      bs.some((x) => x.id === b.id) ? patch(bs, b.id, (x) => ({ ...x, note: note || undefined })) : bs,
+    );
+    return { ok: true };
+  };
+  const cardNote = r ? ctx.notes[r.card.id] : undefined;
+  const hasNotes = !!b.note || !!cardNote;
+
   const toggle = (m: string) =>
     set(`cambió quiénes van a ${name}`, (x) => {
       if (x.who) {
@@ -192,6 +216,37 @@ export function Inspector({ ctx, members, blocks, block: b, viewer, readOnly, ap
             }}
             className="w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-white/40"
           />
+        </Section>
+      )}
+
+      {(!readOnly || hasNotes) && (
+        <Section title="Notas">
+          <div className="flex flex-wrap gap-1.5">
+            <NoteField
+              icon="📝"
+              title="Solo en este borrador"
+              add="En este borrador"
+              value={b.note ?? ""}
+              placeholder="Algo para este plan: dónde se encuentran, qué llevar, quién compra las entradas…"
+              max={BLOCK_NOTE_MAX}
+              readOnly={readOnly}
+              save={saveNote}
+            />
+            {r && (
+              <NoteField
+                icon="📌"
+                title="En todos los planes"
+                hint={`va con ${r.card.name} en cualquier borrador y en la recomendación`}
+                add="En todos los planes"
+                value={cardNote?.text ?? ""}
+                meta={cardNote ? `${cardNote.by ?? "Alguien"} · ${ago(cardNote.at)}` : undefined}
+                placeholder="Lo que sirve siempre: la reserva, a qué entrada ir, un dato, un link…"
+                max={CARD_NOTE_MAX}
+                readOnly={readOnly}
+                save={(text, base) => saveCardNote(r.card.id, text, base)}
+              />
+            )}
+          </div>
         </Section>
       )}
 
