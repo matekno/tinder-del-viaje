@@ -9,7 +9,7 @@ import { Photo } from "@/components/Photo";
 import { getJSON, sendJSON, setMember, useMember, usePolling, useWide } from "@/lib/client";
 import { fromRecommendation, makeCtx, stamp, type Draft, type DraftMeta } from "@/lib/draft";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
-import { buildAll, dayEnd, fmt, homeOf, inputsKey, leaveAt, nightBreak, nightGo, travelTotal, type Itinerary, type ItineraryDay, type SavedItinerary, type Split, type Visit } from "@/lib/itinerary";
+import { buildAll, dayEnd, fmt, homeOf, inputsKey, leaveAt, nightBreak, nightGo, opening, toItem, travelTotal, type Itinerary, type ItineraryDay, type SavedItinerary, type Split, type Visit } from "@/lib/itinerary";
 import { annotate, type CardNote, type CardNotes } from "@/lib/notes";
 import type { Agenda } from "@/lib/schedule";
 import { rawTravel } from "@/lib/travel";
@@ -359,7 +359,8 @@ const NEARBY = 25; // hasta cuántos minutos caminando se ofrece algo que quedó
 function nearby(plan: Itinerary, d: ItineraryDay) {
   if (d.away) return [];
   return [...plan.leftovers, ...plan.mineLeftovers]
-    .filter((l) => !l.r.card.closed_days.includes(d.day.weekday) && l.r.card.duration.class !== "dia")
+    // Que abra ese día, con la opción que más votaron (verlo de afuera no cierra; entrar puede que sí).
+    .filter((l) => opening(toItem(l.r, false, l.r.topVariant), d.day.weekday) !== null && l.r.card.duration.class !== "dia")
     .flatMap((l) => {
       const near = visitsOf(d)
         .map((v) => ({ v, t: rawTravel(at(v), at({ r: l.r } as Visit)) }))
