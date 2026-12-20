@@ -7909,7 +7909,7 @@
       "name": "Isla de los Museos: Neues Museum",
       "emoji": "🏺",
       "tagline": "Nefertiti y el Egipto antiguo",
-      "description": "El busto de Nefertiti y una de las mejores colecciones egipcias del mundo, en un edificio reconstruido que conserva las marcas de la guerra. Con el ticket de la Isla entran también al Altes, la Alte Nationalgalerie y el Bode el mismo día.",
+      "description": "El busto de Nefertiti y una de las mejores colecciones egipcias del mundo, en un edificio reconstruido que conserva las marcas de la guerra. El ticket de la Isla (€24, un día) incluye el Neues, el Altes, la Alte Nationalgalerie, el Bode y el Panorama del Pergamon; el Pergamon en sí sigue cerrado hasta junio de 2027. El Museum Pass Berlin (€32, 3 días) suma más de 30 museos.",
       "category": "museo",
       "zone": "mitte",
       "lat": 52.5206,
@@ -7989,7 +7989,7 @@
             "minutes": 300,
             "class": "media"
           },
-          "note": "Neues, Altes, Alte Nationalgalerie, Bode y James-Simon en el día."
+          "note": "Neues, Altes, Alte Nationalgalerie, Bode y el Panorama del Pergamon en el día."
         }
       ]
     },
@@ -8263,8 +8263,8 @@
       "city": "berlin",
       "name": "Humboldt Forum",
       "emoji": "🏰",
-      "tagline": "El palacio reconstruido, con terraza en el techo",
-      "description": "El viejo palacio real reconstruido, con colecciones del mundo, la expo 'Berlin Global' sobre la historia de la ciudad y una terraza con vista a la Isla de los Museos.",
+      "tagline": "El palacio reconstruido: verlo de afuera o entrar",
+      "description": "El viejo palacio real reconstruido frente a la Isla de los Museos. De afuera se ve la fachada barroca y el patio; adentro, el Hall de las Esculturas y el sótano del castillo son gratis, y las exposiciones (colecciones del mundo y 'Berlin Global') cuestan €9. La terraza del techo, con vista a la Catedral, es aparte: €3 con turno.",
       "category": "museo",
       "zone": "mitte",
       "lat": 52.5175,
@@ -8273,7 +8273,7 @@
       "price": {
         "amount": 0,
         "currency": "EUR",
-        "label": "Gratis o pocos euros"
+        "label": "Gratis de afuera o €9 adentro"
       },
       "duration": {
         "minutes": 90,
@@ -8313,10 +8313,41 @@
         "ari_note": null,
         "claude_take": {
           "verdict": "quizas",
-          "note": "Bien para combinar con Isla de los Museos; no es imperdible."
+          "note": "De afuera alcanza; adentro es lo más flojo de la zona de la Isla."
         }
       },
-      "checked": false
+      "checked": false,
+      "variants": [
+        {
+          "id": "afuera",
+          "label": "Verlo de afuera",
+          "price": {
+            "amount": 0,
+            "currency": "EUR",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 20,
+            "class": "rapida"
+          },
+          "outdoor": true,
+          "note": "La fachada y el patio, de paso entre la Catedral y Unter den Linden."
+        },
+        {
+          "id": "entrar",
+          "label": "Entrar a las exposiciones",
+          "price": {
+            "amount": 9,
+            "currency": "EUR",
+            "label": "€9"
+          },
+          "duration": {
+            "minutes": 90,
+            "class": "corta"
+          },
+          "note": "Cierra los martes. La terraza del techo, €3 con turno."
+        }
+      ]
     },
     {
       "id": "hackesche-hofe",
@@ -10734,6 +10765,137 @@
         "claude_take": {
           "verdict": "si",
           "note": "Muy fuerte; medio día entero. Ir el domingo, no el lunes."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "tranenpalast",
+      "city": "berlin",
+      "name": "Tränenpalast (Palacio de las Lágrimas)",
+      "emoji": "🛂",
+      "tagline": "El paso fronterizo donde se despedían las familias",
+      "description": "La vieja terminal de control de la estación Friedrichstraße, por donde se cruzaba de Berlín Este a Oeste. Muestra gratis sobre la división: las cabinas de control, los pasaportes y las historias de los que se quedaban del otro lado. Queda en el camino entre Brandeburgo y la Isla de los Museos.",
+      "category": "museo",
+      "zone": "mitte",
+      "lat": 52.5203,
+      "lng": 13.3866,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:00",
+          "18:00"
+        ],
+        "sat": [
+          "10:00",
+          "18:00"
+        ],
+        "sun": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [
+        "mon"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": "No hace falta entrada; la audioguía es gratis.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "historia",
+        "lluvia-ok"
+      ],
+      "link": "https://www.hdg.de/en/traenenpalast",
+      "image": {
+        "wiki": "Tränenpalast"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Gratis, corto y muy bueno para entender la división; ideal con el walking tour."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "museo-historia-alemana",
+      "city": "berlin",
+      "name": "Museo de Historia Alemana (DHM)",
+      "emoji": "📜",
+      "tagline": "La historia de Alemania, en Unter den Linden",
+      "description": "El Deutsches Historisches Museum. El edificio principal (el Zeughaus) está cerrado por obras por varios años, así que se visita el edificio de I. M. Pei, con la muestra 'Objetos. Historia. Historias' (unas 200 piezas de la colección, hasta octubre de 2027) y exposiciones temporales.",
+      "category": "museo",
+      "zone": "mitte",
+      "lat": 52.5185,
+      "lng": 13.3962,
+      "stops": [],
+      "price": {
+        "amount": 8,
+        "currency": "EUR",
+        "label": "~€8"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "La muestra permanente de siempre (en el Zeughaus) está cerrada por obras; queda la del edificio de Pei."
+      ],
+      "tags": [
+        "historia",
+        "lluvia-ok"
+      ],
+      "link": "https://www.dhm.de/en/visitor-information/your-visit.html",
+      "image": {
+        "wiki": "Deutsches_Historisches_Museum"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Buen plan si llueve, pero con el edificio principal cerrado es una versión chica."
         }
       },
       "checked": false
