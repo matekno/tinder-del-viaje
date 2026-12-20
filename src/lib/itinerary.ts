@@ -43,7 +43,8 @@ export type Visit = {
   mine?: string; // en el itinerario de una persona: la opción que eligió, si no es la del grupo
   notes?: PlanNote[]; // lo que anotaron: la del bloque del borrador y la de la carta (no las arma el algoritmo)
 };
-export type Lunch = { kind: "almuerzo"; start: number; end: number; near: string | null; notes?: PlanNote[] };
+// own: un bloque propio de un borrador (una cena, un rato libre), con su título. No es comida ni tiene lugar.
+export type Lunch = { kind: "almuerzo"; start: number; end: number; near: string | null; own?: string; notes?: PlanNote[] };
 export type Entry = Visit | Lunch;
 
 export type ItineraryDay = {
@@ -55,6 +56,7 @@ export type ItineraryDay = {
   freeMinutes: number;
   away?: boolean; // en el itinerario de una persona: ese día no está para el plan del grupo
   splits?: Split[]; // en el general: los ratos en que el grupo se separa y qué hace cada uno
+  fixed?: { start: number; end: number; icon: string; label: string }[]; // en un borrador: los traslados del viaje de ese día (llegar, ir a la terminal)
 };
 
 // Un rato en que el grupo se divide: los planes que van a la vez y quiénes no tienen ninguno.

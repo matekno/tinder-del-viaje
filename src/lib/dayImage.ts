@@ -5,6 +5,7 @@
 import { dayEnd, fmt, nightBreak, nightGo, type ItineraryDay, type Visit } from "./itinerary";
 import { NOTE_ICON, type PlanNote } from "./notes";
 import { MODE_ICON } from "./travel";
+import { minutesLabel } from "./ui";
 
 const W = 1080;
 const M = 40; // margen
@@ -291,7 +292,9 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
   let n = 0;
   for (const e of day.entries) {
     if (e.kind === "almuerzo") {
-      rows.push({ at: e.start, time: fmt(e.start), label: "Almuerzo", detail: e.near ? `Cerca de ${e.near}` : "1 h", color: "#3a3646", num: "🍽", muted: true, notes: e.notes });
+      const len = minutesLabel(e.end - e.start);
+      if (e.own) rows.push({ at: e.start, time: `${fmt(e.start)}–${fmt(e.end)}`, label: e.own, detail: len, color: "#4a7fb5", num: "✏️", notes: e.notes });
+      else rows.push({ at: e.start, time: fmt(e.start), label: "Almuerzo", detail: e.near ? `${len} · cerca de ${e.near}` : len, color: "#3a3646", num: "🍽", muted: true, notes: e.notes });
       continue;
     }
     n++;
@@ -334,7 +337,9 @@ export async function renderDay({ day, title, subtitle, base, person, tripName, 
   // En el del grupo: los ratos en que se separan, cada plan con los que van.
   for (const s of day.splits ?? [])
     for (const p of s.plans)
-      rows.push({ at: p.v.start, time: `${fmt(p.v.start)}–${fmt(p.v.end)}`, label: `${p.v.r.card.emoji} ${p.v.r.card.name}`, detail: `Se dividen: ${p.who.join(", ")}`, color: C.personal, num: "⇄", notes: p.v.notes });
+      rows.push({ at: p.v.start, time: `${fmt(p.v.start)}–${fmt(p.v.end)}`, label: `${p.v.r.card.emoji} ${p.v.r.card.name}`, detail: `${s.plans.length > 1 ? "Se dividen" : "Van"}: ${p.who.join(", ")}`, color: C.personal, num: "⇄", notes: p.v.notes });
+  // En un borrador: los traslados del viaje de ese día (llegar, ir a la terminal).
+  for (const f of day.fixed ?? []) rows.push({ at: f.start, time: `${fmt(f.start)}–${fmt(f.end)}`, label: f.label, detail: "Sale del viaje: no se mueve", color: "#3a3646", num: f.icon, muted: true });
   if (end) rows.push({ at: end.at, time: fmt(end.at), label: day.day.sleep ? "Al alojamiento nuevo" : "Vuelta al alojamiento", detail: `${MODE_ICON[end.back.mode]} ${Math.max(end.back.minutes, 5)} min`, color: C.base, num: "🏠", muted: true });
   rows.sort((a, b) => a.at - b.at); // las divisiones, en su lugar del día
   if (!rows.length) rows.push({ at: 0, time: "", label: "Día libre", detail: "No hay nada con quórum que abra este día.", color: "#3a3646", num: "·", muted: true });

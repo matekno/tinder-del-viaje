@@ -3,7 +3,7 @@
 // Las descargas del itinerario: la imagen de cada día y el PDF entero. Sirven para la recomendación y para un borrador.
 import { useEffect, useState } from "react";
 import { drawDayImage, type DayImageInput, type MapStyle } from "@/lib/dayImage";
-import { cityPages, downloadBlob, readMapStyle } from "@/lib/itineraryPdf";
+import { cityPages, readMapStyle, type PlanSource } from "@/lib/itineraryPdf";
 import { buildPdf } from "@/lib/pdf";
 import type { Itinerary } from "@/lib/itinerary";
 import type { CityId, Trip } from "@/lib/types";
@@ -117,28 +117,82 @@ export function DayImage(props: DayImageInput) {
 }
 
 // Descarga el itinerario entero en PDF: portada con el resumen y una página por día (con su mapa).
-export function DownloadAll({ plan, trip, city }: { plan: Itinerary; trip: Trip; city: CityId }) {
+// Armarlo lleva unos segundos, y hay navegadores (el del iPhone, los de adentro de otras apps) que para entonces ya no
+// dejan bajar nada solo: por eso, además de intentarlo, queda a mano para guardarlo, abrirlo o compartirlo con un toque.
+// compact: un botón chico, para una barra de herramientas.
+export function DownloadAll({ plan, trip, city, draft, compact }: { plan: Itinerary; trip: Trip; city: CityId; draft?: PlanSource; compact?: boolean }) {
   const [status, setStatus] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [made, setMade] = useState<{ plan: Itinerary; url: string; blob: Blob } | null>(null);
+  useEffect(() => () => void (made && URL.revokeObjectURL(made.url)), [made]);
+  // Si el plan cambió (otra persona, una edición), el PDF que quedó armado ya no sirve.
+  const ready = made?.plan === plan ? made : null;
+  const name = `itinerario-${city}${plan.person ? "-" + plan.person.toLowerCase() : ""}.pdf`;
+  const file = ready && typeof File !== "undefined" ? new File([ready.blob], name, { type: "application/pdf" }) : null;
+  const canShare = !!file && typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [file] });
 
   async function run() {
     setErr(null);
     try {
-      const pages = await cityPages(trip, city, plan, readMapStyle(), setStatus);
+      const pages = await cityPages(trip, city, plan, readMapStyle(), setStatus, draft);
       setStatus("Armando el PDF…");
-      downloadBlob(buildPdf(pages), `itinerario-${city}${plan.person ? "-" + plan.person.toLowerCase() : ""}.pdf`);
+      const blob = buildPdf(pages);
+      const url = URL.createObjectURL(blob);
+      setMade({ plan, url, blob });
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
     } catch (e) {
-      setErr((e as Error).message);
+      setErr((e as Error).message || "No se pudo armar el PDF.");
     } finally {
       setStatus(null);
     }
   }
+  const share = () => file && navigator.share({ files: [file], title: name }).catch(() => {});
+  const label = `📄 Descargar ${draft?.final ? "el itinerario" : "todo el itinerario"}${plan.person ? ` de ${plan.person}` : ""} (PDF)`;
+
+  if (compact)
+    return (
+      <span className="flex items-center gap-2">
+        {ready && !status ? (
+          <a href={ready.url} download={name} className="rounded-full bg-white px-3 py-1.5 text-sm font-bold text-black">
+            ⬇️ Guardar el PDF
+          </a>
+        ) : (
+          <button type="button" onClick={run} disabled={!!status} title={label} className="rounded-full bg-white px-3 py-1.5 text-sm font-bold text-black disabled:opacity-60">
+            {status ?? `📄 PDF${plan.person ? ` de ${plan.person}` : ""}`}
+          </button>
+        )}
+        {err && <span className="text-sm text-no">{err}</span>}
+      </span>
+    );
 
   return (
     <div>
       <button onClick={run} disabled={!!status} className="w-full rounded-2xl bg-white py-3 font-bold text-black disabled:opacity-60">
-        {status ?? `📄 Descargar todo el itinerario${plan.person ? ` de ${plan.person}` : ""} (PDF)`}
+        {status ?? label}
       </button>
+      {ready && !status && (
+        <div className="mt-2 rounded-2xl bg-si/10 p-3 text-sm">
+          <p>
+            ✅ <b>El PDF está listo.</b> <span className="text-muted">Si no se bajó solo, tocá acá:</span>
+          </p>
+          <div className={cx("mt-2 grid gap-2", canShare ? "grid-cols-3" : "grid-cols-2")}>
+            <a href={ready.url} download={name} className="rounded-xl bg-white py-2.5 text-center font-bold text-black">
+              ⬇️ Guardar
+            </a>
+            <a href={ready.url} target="_blank" rel="noreferrer" className="rounded-xl bg-white/10 py-2.5 text-center font-semibold">
+              👀 Abrir
+            </a>
+            {canShare && (
+              <button type="button" onClick={share} className="rounded-xl bg-white/10 py-2.5 font-semibold">
+                📤 Compartir
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       {err && <p className="mt-2 text-sm text-no">{err}</p>}
     </div>
   );
