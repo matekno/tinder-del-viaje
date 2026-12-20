@@ -237,6 +237,9 @@ function nightFits(it: Item, day: CityDay) {
 export function toItem(r: CardResult, core: boolean, variant: string | null): Item {
   const e = effective(r.card, variant);
   const v = r.card.variants?.find((x) => x.id === variant);
+  // Una opción gratis al aire libre (verlo de afuera, cruzar el puente) se puede hacer a cualquier hora y cualquier día:
+  // el horario y los días que cierra la carta son los de adentro. Si la opción tiene los suyos, valen esos.
+  const free = !!v && v.hours === undefined && !!v.outdoor && !v.price.amount;
   return {
     r,
     core,
@@ -246,14 +249,13 @@ export function toItem(r: CardResult, core: boolean, variant: string | null): It
     pos: [r.card.lat, r.card.lng],
     night: r.card.time_pref === "noche",
     fullDay: e.duration.class === "dia",
-    closed: [...r.card.closed_days, ...(v?.closed_days ?? [])],
-    only: v?.only_days?.length ? v.only_days : r.card.only_days,
+    closed: [...(free ? [] : r.card.closed_days), ...(v?.closed_days ?? [])],
+    only: v?.only_days?.length ? v.only_days : free ? [] : r.card.only_days,
     coveredBy: v?.covered_by ?? null,
     outdoor: v?.outdoor ?? r.card.outdoor,
     // Lo que tiene hora fija (un partido, un show) entra sí o sí.
     pinned: r.card.slots.length > 0 || undefined,
-    // Una opción gratis al aire libre (verlo de afuera, cruzar el puente) se puede hacer a cualquier hora.
-    hours: v && v.hours !== undefined ? v.hours : v?.outdoor && !v.price.amount ? null : r.card.hours,
+    hours: v && v.hours !== undefined ? v.hours : free ? null : r.card.hours,
     cost: e.price.amount ?? 0,
   };
 }

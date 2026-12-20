@@ -3153,8 +3153,12 @@
       "time_pref": "cualquiera",
       "hours": {
         "default": [
-          "10:00",
-          "17:00"
+          "09:00",
+          "17:30"
+        ],
+        "sat": [
+          "09:00",
+          "18:30"
         ]
       },
       "closed_days": [],
@@ -3168,7 +3172,9 @@
       },
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "En invierno la última entrada es a las 16:15 (los sábados, 17:15)."
+      ],
       "tags": [
         "beatles",
         "lluvia-ok"
@@ -3309,7 +3315,9 @@
       },
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "Sale de Anchor Courtyard (Albert Dock): llegar 30 minutos antes. En invierno hay menos salidas."
+      ],
       "tags": [
         "beatles",
         "reserva"
@@ -3395,8 +3403,8 @@
       "description": "El viejo orfanato del Ejército de Salvación donde jugaba John Lennon. Tiene un centro de visitantes con exposición y el jardín.",
       "category": "museo",
       "zone": "sur",
-      "lat": 53.3842,
-      "lng": -2.8954,
+      "lat": 53.3801,
+      "lng": -2.8854,
       "stops": [],
       "price": {
         "amount": 14.5,
@@ -3409,7 +3417,12 @@
       },
       "outdoor": true,
       "time_pref": "cualquiera",
-      "hours": null,
+      "hours": {
+        "default": [
+          "10:00",
+          "17:00"
+        ]
+      },
       "closed_days": [],
       "only_days": [],
       "preferred_days": [],
@@ -3603,7 +3616,12 @@
       },
       "outdoor": false,
       "time_pref": "cualquiera",
-      "hours": null,
+      "hours": {
+        "default": [
+          "09:00",
+          "17:45"
+        ]
+      },
       "closed_days": [],
       "only_days": [],
       "preferred_days": [],
@@ -3615,7 +3633,9 @@
       },
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "El último tour sale a eso de las 16:30. Tiene muchas escaleras."
+      ],
       "tags": [
         "vista",
         "reserva"
@@ -3663,7 +3683,9 @@
           "17:00"
         ]
       },
-      "closed_days": [],
+      "closed_days": [
+        "mon"
+      ],
       "only_days": [],
       "preferred_days": [],
       "slots": [],
@@ -3674,7 +3696,9 @@
       },
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "Cierra los lunes."
+      ],
       "tags": [
         "gratis",
         "lluvia-ok",
@@ -3720,7 +3744,15 @@
       "hours": {
         "default": [
           "10:00",
-          "16:00"
+          "16:50"
+        ],
+        "sat": [
+          "10:00",
+          "15:50"
+        ],
+        "sun": [
+          "10:00",
+          "15:50"
         ]
       },
       "closed_days": [],
@@ -3737,7 +3769,7 @@
       "flexible_location": false,
       "travel_note": null,
       "warnings": [
-        "En invierno el crucero sale cada hora sobre todo los fines de semana: el domingo 17 es el día."
+        "Sale cada hora: de 10 a 16 entre semana y hasta las 15 los fines de semana (horario de invierno de otros años: confirmar en merseyferries.co.uk)."
       ],
       "tags": [
         "exterior",
@@ -3851,7 +3883,9 @@
       },
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "A la torre se sube hasta las 14:30."
+      ],
       "tags": [
         "vista"
       ],
@@ -3893,6 +3927,12 @@
           "duration": {
             "minutes": 90,
             "class": "corta"
+          },
+          "hours": {
+            "default": [
+              "10:00",
+              "16:00"
+            ]
           }
         }
       ]
@@ -3995,7 +4035,12 @@
       },
       "outdoor": false,
       "time_pref": "cualquiera",
-      "hours": null,
+      "hours": {
+        "default": [
+          "10:00",
+          "17:00"
+        ]
+      },
       "closed_days": [],
       "only_days": [],
       "preferred_days": [],
@@ -4008,7 +4053,7 @@
       "flexible_location": false,
       "travel_note": null,
       "warnings": [
-        "Confirmar si el World Museum y la Walker abren los lunes en invierno."
+        "La Walker y el World Museum cierran los lunes: el lunes 18 queda ver St George's Hall de afuera."
       ],
       "tags": [
         "gratis",
@@ -4027,7 +4072,41 @@
           "note": "Plan de lluvia perfecto y gratis, al lado de la estación."
         }
       },
-      "checked": false
+      "checked": false,
+      "variants": [
+        {
+          "id": "afuera",
+          "label": "Ver St George's Hall de afuera",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 30,
+            "class": "rapida"
+          },
+          "outdoor": true,
+          "note": "La fachada y las escalinatas frente a Lime Street, de paso a cualquier hora."
+        },
+        {
+          "id": "entrar",
+          "label": "Entrar a la Walker y el World Museum",
+          "price": {
+            "amount": 0,
+            "currency": "GBP",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 120,
+            "class": "corta"
+          },
+          "closed_days": [
+            "mon"
+          ],
+          "note": "De 10 a 17; cierran los lunes."
+        }
+      ]
     },
     {
       "id": "bold-street-chinatown",
@@ -4194,7 +4273,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Mathew_Street"
+        "wiki": "Mathew_Street",
+        "file": "Concert Square 2018-1.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -4212,11 +4292,11 @@
       "name": "Túneles de Williamson",
       "emoji": "🕳️",
       "tagline": "El laberinto subterráneo de un millonario excéntrico",
-      "description": "Túneles excavados a principios del siglo XIX por un comerciante de tabaco, sin que nadie sepa bien para qué. Se recorren con guía.",
+      "description": "Túneles excavados a principios del siglo XIX por un comerciante de tabaco, sin que nadie sepa bien para qué. Se recorren con guía de los Friends of Williamson's Tunnels, en Mason Street.",
       "category": "experiencia",
       "zone": "centro",
-      "lat": 53.4045,
-      "lng": -2.959,
+      "lat": 53.405,
+      "lng": -2.9579,
       "stops": [],
       "price": {
         "amount": 7.5,
@@ -4229,25 +4309,35 @@
       },
       "outdoor": false,
       "time_pref": "cualquiera",
-      "hours": null,
+      "hours": {
+        "default": [
+          "11:00",
+          "15:00"
+        ]
+      },
       "closed_days": [],
-      "only_days": [],
+      "only_days": [
+        "wed",
+        "sun"
+      ],
       "preferred_days": [],
       "slots": [],
       "booking": {
-        "required": false,
-        "note": null,
+        "required": true,
+        "note": "Reservar antes por mail o en williamsontunnels.com.",
         "hint": null
       },
       "flexible_location": false,
       "travel_note": null,
       "warnings": [
-        "Los horarios de invierno cambian: confirmar que abra domingo o lunes."
+        "Con este viaje no da: el domingo 17 llegan después del último tour (14:00) y el lunes 18 no hay.",
+        "El Heritage Centre de Smithdown Lane cerró en diciembre de 2026. Quedan los tours de Mason Street: miércoles y domingos a las 11:00, 12:30 y 14:00, para 10 personas como máximo.",
+        "No seguir los carteles marrones de \"Williamson's Tunnels\": llevan al centro cerrado."
       ],
       "tags": [
         "lluvia-ok"
       ],
-      "link": null,
+      "link": "https://williamsontunnels.com/visit-the-tunnels/",
       "image": {
         "wiki": "Williamson_Tunnels"
       },
@@ -4267,11 +4357,11 @@
       "name": "Baltic Market",
       "emoji": "🍔",
       "tagline": "Mercado de comida callejera en una vieja fábrica",
-      "description": "Galpón con puestos de comida de todo tipo, cervezas artesanales y mesas largas. Alrededor, el Baltic Triangle con murales y bares en antiguos depósitos.",
+      "description": "Galpón con puestos de comida de todo tipo, cervezas artesanales y mesas largas, en la vieja cervecería Cains (Stanhope Street). Alrededor, el Baltic Triangle con murales y bares en antiguos depósitos.",
       "category": "mercado",
       "zone": "baltic",
-      "lat": 53.3953,
-      "lng": -2.981,
+      "lat": 53.3932,
+      "lng": -2.9779,
       "stops": [],
       "price": {
         "amount": 15,
@@ -4284,10 +4374,28 @@
       },
       "outdoor": false,
       "time_pref": "cualquiera",
-      "hours": null,
+      "hours": {
+        "default": [
+          "12:00",
+          "23:30"
+        ],
+        "thu": [
+          "17:00",
+          "23:00"
+        ],
+        "sat": [
+          "11:00",
+          "23:30"
+        ],
+        "sun": [
+          "11:00",
+          "21:00"
+        ]
+      },
       "closed_days": [
         "mon",
-        "tue"
+        "tue",
+        "wed"
       ],
       "only_days": [],
       "preferred_days": [],
@@ -4300,14 +4408,15 @@
       "flexible_location": false,
       "travel_note": null,
       "warnings": [
-        "Suele cerrar lunes y martes: el domingo 17 es el día."
+        "Abre de jueves (desde las 17) a domingo (hasta las 21): el domingo 17 es el día."
       ],
       "tags": [
         "noche"
       ],
       "link": null,
       "image": {
-        "wiki": "Baltic_Triangle"
+        "wiki": "Baltic_Triangle",
+        "file": "Cains brewery, Liverpool (1).jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -4378,11 +4487,11 @@
       "name": "Red Brick Market",
       "emoji": "🧥",
       "tagline": "Mercado vintage en un galpón de ladrillo",
-      "description": "Un depósito lleno de puestos de ropa vintage, discos, antigüedades y cosas raras, en el Baltic Triangle.",
+      "description": "Un galpón enorme lleno de puestos de ropa vintage, discos, antigüedades y cosas raras. Se mudó a 70 Stanhope Street, en el Cains Brewery Village, al lado del Baltic Market.",
       "category": "compras",
       "zone": "baltic",
-      "lat": 53.397,
-      "lng": -2.975,
+      "lat": 53.3936,
+      "lng": -2.9772,
       "stops": [],
       "price": {
         "amount": 0,
@@ -4395,10 +4504,17 @@
       },
       "outdoor": false,
       "time_pref": "cualquiera",
-      "hours": null,
-      "closed_days": [
-        "mon"
-      ],
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ],
+        "sun": [
+          "11:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
       "only_days": [],
       "preferred_days": [],
       "slots": [],
@@ -4416,7 +4532,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Baltic_Triangle"
+        "wiki": "Baltic_Triangle",
+        "file": "Cain's Brewery 2017.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -4451,7 +4568,12 @@
       },
       "outdoor": false,
       "time_pref": "cualquiera",
-      "hours": null,
+      "hours": {
+        "default": [
+          "10:00",
+          "16:30"
+        ]
+      },
       "closed_days": [],
       "only_days": [],
       "preferred_days": [],
@@ -4463,7 +4585,9 @@
       },
       "flexible_location": false,
       "travel_note": "Bus 917 o 26 desde el centro (~20 min).",
-      "warnings": [],
+      "warnings": [
+        "Los tours salen de 10 a 15 y no hay los días de partido."
+      ],
       "tags": [
         "reserva",
         "lluvia-ok"
@@ -4491,13 +4615,13 @@
       "description": "El Hill Dickinson Stadium, inaugurado en 2025 sobre un dock del Mersey, con tribuna de ladrillo que recuerda a los depósitos del puerto. Tiene tour guiado.",
       "category": "experiencia",
       "zone": "anfield",
-      "lat": 53.4234,
-      "lng": -3.0004,
+      "lat": 53.4251,
+      "lng": -3.0028,
       "stops": [],
       "price": {
-        "amount": 25,
+        "amount": 26,
         "currency": "GBP",
-        "label": "~£25"
+        "label": "£26"
       },
       "duration": {
         "minutes": 90,
@@ -4517,7 +4641,9 @@
       },
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "Los tours son a la mañana y temprano a la tarde, y no hay los días de partido."
+      ],
       "tags": [
         "reserva"
       ],
@@ -4601,8 +4727,8 @@
       "description": "Un parque enorme al sur del centro, con un lago y el Palm House, un invernadero victoriano gratis lleno de plantas tropicales (buen refugio del frío).",
       "category": "parque",
       "zone": "sur",
-      "lat": 53.381,
-      "lng": -2.937,
+      "lat": 53.3813,
+      "lng": -2.9353,
       "stops": [],
       "price": {
         "amount": 0,
@@ -4627,7 +4753,9 @@
       },
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "El Palm House abre de domingo a miércoles de 10 a 17 y los jueves de 10 a 15; viernes y sábado cierra. El parque está siempre abierto."
+      ],
       "tags": [
         "gratis",
         "exterior"
@@ -4673,6 +4801,14 @@
         "default": [
           "09:30",
           "16:00"
+        ],
+        "fri": [
+          "09:30",
+          "17:00"
+        ],
+        "sat": [
+          "09:30",
+          "17:00"
         ]
       },
       "closed_days": [],
@@ -4686,7 +4822,9 @@
       },
       "flexible_location": false,
       "travel_note": "Tranvía Metrolink desde el centro de Manchester hasta Old Trafford (~15 min).",
-      "warnings": [],
+      "warnings": [
+        "No hay tours los días de partido."
+      ],
       "tags": [
         "reserva",
         "lluvia-ok"
@@ -4728,7 +4866,12 @@
       },
       "outdoor": false,
       "time_pref": "cualquiera",
-      "hours": null,
+      "hours": {
+        "default": [
+          "09:00",
+          "17:45"
+        ]
+      },
       "closed_days": [],
       "only_days": [],
       "preferred_days": [],
@@ -4740,7 +4883,9 @@
       },
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "No hay tours los días de partido."
+      ],
       "tags": [
         "reserva"
       ],
@@ -4781,7 +4926,12 @@
       },
       "outdoor": false,
       "time_pref": "cualquiera",
-      "hours": null,
+      "hours": {
+        "default": [
+          "10:00",
+          "17:00"
+        ]
+      },
       "closed_days": [],
       "only_days": [],
       "preferred_days": [],
@@ -4793,7 +4943,9 @@
       },
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "Última entrada a las 16:00."
+      ],
       "tags": [
         "lluvia-ok"
       ],
@@ -4834,8 +4986,17 @@
       },
       "outdoor": false,
       "time_pref": "cualquiera",
-      "hours": null,
-      "closed_days": [],
+      "hours": {
+        "default": [
+          "10:00",
+          "17:00"
+        ]
+      },
+      "closed_days": [
+        "sun",
+        "mon",
+        "tue"
+      ],
       "only_days": [],
       "preferred_days": [],
       "slots": [],
@@ -4846,7 +5007,9 @@
       },
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "Abre al público de miércoles a sábado: el lunes 18 está cerrada."
+      ],
       "tags": [
         "gratis",
         "lluvia-ok",
@@ -4889,7 +5052,12 @@
       },
       "outdoor": false,
       "time_pref": "cualquiera",
-      "hours": null,
+      "hours": {
+        "default": [
+          "10:00",
+          "17:00"
+        ]
+      },
       "closed_days": [],
       "only_days": [],
       "preferred_days": [],
@@ -4930,8 +5098,8 @@
       "description": "Murales, tiendas de discos y vintage, y Afflecks, un edificio de cuatro pisos con puestos de ropa rara. Al lado, Mackie Mayor, un mercado de comida en un edificio victoriano.",
       "category": "barrio",
       "zone": "manchester",
-      "lat": 53.484,
-      "lng": -2.236,
+      "lat": 53.4825,
+      "lng": -2.2362,
       "stops": [
         {
           "name": "Afflecks",
@@ -5023,7 +5191,7 @@
       "flexible_location": false,
       "travel_note": null,
       "warnings": [
-        "El jardín del viaducto pide reserva gratis y puede no abrir los lunes de invierno."
+        "En invierno el jardín del viaducto suele cerrar de principios de enero a febrero por mantenimiento. Los canales y el barrio se recorren igual."
       ],
       "tags": [
         "gratis",
@@ -5149,7 +5317,12 @@
       },
       "outdoor": false,
       "time_pref": "cualquiera",
-      "hours": null,
+      "hours": {
+        "default": [
+          "10:00",
+          "17:00"
+        ]
+      },
       "closed_days": [],
       "only_days": [],
       "preferred_days": [],
@@ -5216,7 +5389,9 @@
       },
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "El bus del 18 sale de Liverpool a las 23:45: si van a Manchester ese día, hay que volver antes de la noche."
+      ],
       "tags": [
         "noche"
       ],
@@ -7909,7 +8084,7 @@
       "name": "Isla de los Museos: Neues Museum",
       "emoji": "🏺",
       "tagline": "Nefertiti y el Egipto antiguo",
-      "description": "El busto de Nefertiti y una de las mejores colecciones egipcias del mundo, en un edificio reconstruido que conserva las marcas de la guerra. Con el ticket de la Isla entran también al Altes, la Alte Nationalgalerie y el Bode el mismo día.",
+      "description": "El busto de Nefertiti y una de las mejores colecciones egipcias del mundo, en un edificio reconstruido que conserva las marcas de la guerra. El ticket de la Isla (€24, un día) incluye el Neues, el Altes, la Alte Nationalgalerie, el Bode y el Panorama del Pergamon; el Pergamon en sí sigue cerrado hasta junio de 2027. El Museum Pass Berlin (€32, 3 días) suma más de 30 museos.",
       "category": "museo",
       "zone": "mitte",
       "lat": 52.5206,
@@ -7989,7 +8164,7 @@
             "minutes": 300,
             "class": "media"
           },
-          "note": "Neues, Altes, Alte Nationalgalerie, Bode y James-Simon en el día."
+          "note": "Neues, Altes, Alte Nationalgalerie, Bode y el Panorama del Pergamon en el día."
         }
       ]
     },
@@ -8263,8 +8438,8 @@
       "city": "berlin",
       "name": "Humboldt Forum",
       "emoji": "🏰",
-      "tagline": "El palacio reconstruido, con terraza en el techo",
-      "description": "El viejo palacio real reconstruido, con colecciones del mundo, la expo 'Berlin Global' sobre la historia de la ciudad y una terraza con vista a la Isla de los Museos.",
+      "tagline": "El palacio reconstruido: verlo de afuera o entrar",
+      "description": "El viejo palacio real reconstruido frente a la Isla de los Museos. De afuera se ve la fachada barroca y el patio; adentro, el Hall de las Esculturas y el sótano del castillo son gratis, y las exposiciones (colecciones del mundo y 'Berlin Global') cuestan €9. La terraza del techo, con vista a la Catedral, es aparte: €3 con turno.",
       "category": "museo",
       "zone": "mitte",
       "lat": 52.5175,
@@ -8273,7 +8448,7 @@
       "price": {
         "amount": 0,
         "currency": "EUR",
-        "label": "Gratis o pocos euros"
+        "label": "Gratis de afuera o €9 adentro"
       },
       "duration": {
         "minutes": 90,
@@ -8287,9 +8462,7 @@
           "18:30"
         ]
       },
-      "closed_days": [
-        "tue"
-      ],
+      "closed_days": [],
       "only_days": [],
       "preferred_days": [],
       "slots": [],
@@ -8306,17 +8479,52 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Humboldt_Forum"
+        "wiki": "Humboldt_Forum",
+        "file": "Berlin-Mitte_Stadtschloss_asv2023-10_(cropped).jpg"
       },
       "hidden": {
         "ari_rating": null,
         "ari_note": null,
         "claude_take": {
           "verdict": "quizas",
-          "note": "Bien para combinar con Isla de los Museos; no es imperdible."
+          "note": "De afuera alcanza; adentro es lo más flojo de la zona de la Isla."
         }
       },
-      "checked": false
+      "checked": false,
+      "variants": [
+        {
+          "id": "afuera",
+          "label": "Verlo de afuera",
+          "price": {
+            "amount": 0,
+            "currency": "EUR",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 20,
+            "class": "rapida"
+          },
+          "outdoor": true,
+          "note": "La fachada y el patio, de paso entre la Catedral y Unter den Linden."
+        },
+        {
+          "id": "entrar",
+          "label": "Entrar a las exposiciones",
+          "price": {
+            "amount": 9,
+            "currency": "EUR",
+            "label": "€9"
+          },
+          "duration": {
+            "minutes": 90,
+            "class": "corta"
+          },
+          "note": "Cierra los martes. La terraza del techo, €3 con turno.",
+          "closed_days": [
+            "tue"
+          ]
+        }
+      ]
     },
     {
       "id": "hackesche-hofe",
@@ -9126,7 +9334,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Mauerpark"
+        "wiki": "Mauerpark",
+        "file": "Berlin_Mauerpark_2022.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -9402,7 +9611,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Friedrichshain"
+        "wiki": "Friedrichshain",
+        "file": "RAW_Berlin_Tor1.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -9457,7 +9667,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Karl-Marx-Allee"
+        "wiki": "Karl-Marx-Allee",
+        "file": "Karl-Marx-Allee, Berlin (12.09.20)-1.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -9478,8 +9689,8 @@
       "description": "Museo sobre la historia de los videojuegos con muchas máquinas para jugar, incluida la 'PainStation' que te quema si perdés.",
       "category": "museo",
       "zone": "friedrichshain",
-      "lat": 52.516,
-      "lng": 13.429,
+      "lat": 52.5176,
+      "lng": 13.4419,
       "stops": [],
       "price": {
         "amount": 12,
@@ -9694,7 +9905,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Jewish_Museum_Berlin"
+        "wiki": "Jewish_Museum_Berlin",
+        "file": "Jewish_Museum_Berlin_-_panoramio_(2).jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -10138,7 +10350,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Neukölln"
+        "wiki": "Neukölln",
+        "file": "Berlin_Neukoelln_Hermannplatz_asv2021-03_img1.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -10481,8 +10694,8 @@
       "description": "Feria gigante con pabellones de todos los países y regiones de Alemania para probar cervezas, quesos, salchichas y más. Del 15 al 24 de enero de 2027.",
       "category": "experiencia",
       "zone": "charlottenburg",
-      "lat": 52.503,
-      "lng": 13.27,
+      "lat": 52.5051,
+      "lng": 13.2782,
       "stops": [],
       "price": {
         "amount": 18,
@@ -10578,7 +10791,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Teufelsberg"
+        "wiki": "Teufelsberg",
+        "file": "Teufelsberg_ehem_Radaranlage.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -10694,7 +10908,7 @@
         "label": "Gratis"
       },
       "duration": {
-        "minutes": 300,
+        "minutes": 210,
         "class": "media"
       },
       "outdoor": true,
@@ -10726,7 +10940,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Sachsenhausen_concentration_camp"
+        "wiki": "Sachsenhausen_concentration_camp",
+        "file": "Sachsenhausen_1_-_Flickr_-_GregTheBusker.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -10734,6 +10949,139 @@
         "claude_take": {
           "verdict": "si",
           "note": "Muy fuerte; medio día entero. Ir el domingo, no el lunes."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "tranenpalast",
+      "city": "berlin",
+      "name": "Tränenpalast (Palacio de las Lágrimas)",
+      "emoji": "🛂",
+      "tagline": "El paso fronterizo donde se despedían las familias",
+      "description": "La vieja terminal de control de la estación Friedrichstraße, por donde se cruzaba de Berlín Este a Oeste. Muestra gratis sobre la división: las cabinas de control, los pasaportes y las historias de los que se quedaban del otro lado. Queda en el camino entre Brandeburgo y la Isla de los Museos.",
+      "category": "museo",
+      "zone": "mitte",
+      "lat": 52.5203,
+      "lng": 13.3866,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "EUR",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:00",
+          "18:00"
+        ],
+        "sat": [
+          "10:00",
+          "18:00"
+        ],
+        "sun": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [
+        "mon"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": "No hace falta entrada; la audioguía es gratis.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "gratis",
+        "historia",
+        "lluvia-ok"
+      ],
+      "link": "https://www.hdg.de/en/traenenpalast",
+      "image": {
+        "wiki": "Tränenpalast",
+        "file": "Tränenpalast-2025-12-msu-2--9029.jpg"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Gratis, corto y muy bueno para entender la división; ideal con el walking tour."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "museo-historia-alemana",
+      "city": "berlin",
+      "name": "Museo de Historia Alemana (DHM)",
+      "emoji": "📜",
+      "tagline": "La historia de Alemania, en Unter den Linden",
+      "description": "El Deutsches Historisches Museum. El edificio principal (el Zeughaus) está cerrado por obras por varios años, así que se visita el edificio de I. M. Pei, con la muestra 'Objetos. Historia. Historias' (unas 200 piezas de la colección, hasta octubre de 2027) y exposiciones temporales.",
+      "category": "museo",
+      "zone": "mitte",
+      "lat": 52.5185,
+      "lng": 13.3962,
+      "stops": [],
+      "price": {
+        "amount": 7,
+        "currency": "EUR",
+        "label": "€7 (todas las muestras, €10)"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "La muestra permanente de siempre (en el Zeughaus) está cerrada por obras; queda la del edificio de Pei."
+      ],
+      "tags": [
+        "historia",
+        "lluvia-ok"
+      ],
+      "link": "https://www.dhm.de/en/visitor-information/your-visit.html",
+      "image": {
+        "wiki": "Deutsches_Historisches_Museum",
+        "file": "Historisches Museum Eingang Pei-Bau.jpg"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Buen plan si llueve, pero con el edificio principal cerrado es una versión chica."
         }
       },
       "checked": false
