@@ -229,9 +229,11 @@ const nightAfter = (it: Item, day: CityDay, entries: Entry[]) => {
   return slot != null ? Math.max(slot, ready) : Math.max(nightStart(it, day), grid(ready));
 };
 
-// El plan de noche tiene que terminar antes de la hora de irse (con media hora de gracia).
-function nightFits(it: Item, day: CityDay) {
-  return !day.no_night && (!day.limit || nightStart(it, day) + it.minutes <= toMin(day.limit) + 30);
+// El plan de noche tiene que terminar a tiempo para volver al alojamiento antes de la hora de irse (con media hora de gracia).
+// La vuelta cuenta: una noche en otra ciudad el día que sale el bus no llega.
+const nightBack = (it: Item, day: CityDay, base: [number, number]) => travel(it.pos, homeOf(day, base)).minutes;
+function nightFits(it: Item, day: CityDay, base: [number, number], start = nightStart(it, day)) {
+  return !day.no_night && (!day.limit || start + it.minutes + nightBack(it, day, base) <= toMin(day.limit) + 30);
 }
 
 export function toItem(r: CardResult, core: boolean, variant: string | null): Item {
@@ -709,7 +711,7 @@ function assemble(
   // 2) Lo de la noche: uno por noche, aparte del paseo. Si es lejos, solo la noche del día que se va para allá.
   const lateBack = (it: Item, x: (typeof days)[number]) => !!x.fullDay && (fullDaySpan(x.day, x.fullDay)?.[1] ?? 0) > nightStart(it, x.day) - NIGHT_GAP;
   const nightOk = (it: Item, x: (typeof days)[number]) =>
-    !x.night && nightFits(it, x.day) && !lateBack(it, x) && canDo(it, x.day.weekday) && (!far(it) || x.trip === it.r.card.zone);
+    !x.night && nightFits(it, x.day, base) && !lateBack(it, x) && canDo(it, x.day.weekday) && (!far(it) || x.trip === it.r.card.zone);
   for (const it of items.filter((x) => x.night && !x.fullDay)) {
     // Primero las noches con horario fijo; entre esas, la noche en que están más de los que lo votaron.
     const ok = days.filter((x) => nightOk(it, x));
@@ -722,8 +724,12 @@ function assemble(
         reason: !days.some((x) => canDo(it, x.day.weekday))
           ? notOpen(it)
           : far(it)
-            ? `Es de noche en ${zoneLabel(it.r.card.zone)} y no hay un día que termine allá.`
-            : "Es de noche y no quedó una noche libre.",
+            ? days.some((x) => x.trip === it.r.card.zone && x.day.limit && !nightFits(it, x.day, base))
+              ? `Es de noche en ${zoneLabel(it.r.card.zone)} y el día que van para allá sale el viaje esa noche: no llegan a volver a tiempo.`
+              : `Es de noche en ${zoneLabel(it.r.card.zone)} y no hay un día que termine allá.`
+            : days.some((x) => x.day.limit && canDo(it, x.day.weekday) && !nightFits(it, x.day, base))
+              ? "Es de noche y la única noche libre es la del viaje: no llega a terminar antes de salir."
+              : "Es de noche y no quedó una noche libre.",
       });
   }
 
@@ -1247,13 +1253,13 @@ function personalizeAll(general: Itinerary, results: Results, city: City, decisi
       const able = members.filter((m) => !it.r.against?.includes(m) && (!isFar(it) || goesThere(dayOf(m, di), it)));
       if (it.night) {
         const lateBack = gd.entries.some((e) => e.kind === "visita" && e.fullDay && e.end > nightStart(it, gd.day) - NIGHT_GAP);
-        if (lateBack || !nightFits(it, gd.day)) continue;
+        if (lateBack || !nightFits(it, gd.day, base)) continue;
         const ns = nightStart(it, gd.day);
         const fixed = slotFor(it, gd.day.weekday) != null;
         const free = able.filter((m) => !dayOf(m, di).night && sleepsHere(m, di)).map((m) => ({ m, ...nightReady(m, di, it) }));
         for (const s of new Set([ns, ...(fixed ? [] : free.map((x) => Math.max(ns, x.ready)))])) {
           if (s > NIGHT_LATEST && s > ns) continue;
-          if (gd.day.limit && s + it.minutes > toMin(gd.day.limit) + 30) continue;
+          if (!nightFits(it, gd.day, base, s)) continue;
           out.push({ it, start: s, end: s + it.minutes, who: new Map(free.filter((x) => x.ready <= s).map((x) => [x.m, x.detour])) });
         }
         continue;
