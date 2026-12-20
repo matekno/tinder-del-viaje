@@ -884,5 +884,13 @@
   "szentendre": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Szentendre_montage1.jpg/960px-Szentendre_montage1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "gallery": []
+  },
+  "tranenpalast": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Bundesarchiv_Bild_183-1990-0403-016%2C_Berlin%2C_Bahnhof_Friedrichstra%C3%9Fe%2C_Grenz%C3%BCbergang.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "gallery": []
+  },
+  "museo-historia-alemana": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Zeughaus_Berlin_2012.jpg/960px-Zeughaus_Berlin_2012.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "gallery": []
   }
 }
