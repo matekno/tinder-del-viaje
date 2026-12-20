@@ -8306,7 +8306,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Humboldt_Forum"
+        "wiki": "Humboldt_Forum",
+        "file": "Berlin-Mitte_Stadtschloss_asv2023-10_(cropped).jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -9157,7 +9158,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Mauerpark"
+        "wiki": "Mauerpark",
+        "file": "Berlin_Mauerpark_2022.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -9433,7 +9435,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Friedrichshain"
+        "wiki": "Friedrichshain",
+        "file": "RAW_Berlin_Tor1.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -9488,7 +9491,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Karl-Marx-Allee"
+        "wiki": "Karl-Marx-Allee",
+        "file": "Karl-Marx-Allee, Berlin (12.09.20)-1.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -9509,8 +9513,8 @@
       "description": "Museo sobre la historia de los videojuegos con muchas máquinas para jugar, incluida la 'PainStation' que te quema si perdés.",
       "category": "museo",
       "zone": "friedrichshain",
-      "lat": 52.516,
-      "lng": 13.429,
+      "lat": 52.5176,
+      "lng": 13.4419,
       "stops": [],
       "price": {
         "amount": 12,
@@ -9725,7 +9729,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Jewish_Museum_Berlin"
+        "wiki": "Jewish_Museum_Berlin",
+        "file": "Jewish_Museum_Berlin_-_panoramio_(2).jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -10169,7 +10174,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Neukölln"
+        "wiki": "Neukölln",
+        "file": "Berlin_Neukoelln_Hermannplatz_asv2021-03_img1.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -10512,8 +10518,8 @@
       "description": "Feria gigante con pabellones de todos los países y regiones de Alemania para probar cervezas, quesos, salchichas y más. Del 15 al 24 de enero de 2027.",
       "category": "experiencia",
       "zone": "charlottenburg",
-      "lat": 52.503,
-      "lng": 13.27,
+      "lat": 52.5051,
+      "lng": 13.2782,
       "stops": [],
       "price": {
         "amount": 18,
@@ -10609,7 +10615,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Teufelsberg"
+        "wiki": "Teufelsberg",
+        "file": "Teufelsberg_ehem_Radaranlage.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -10725,7 +10732,7 @@
         "label": "Gratis"
       },
       "duration": {
-        "minutes": 300,
+        "minutes": 210,
         "class": "media"
       },
       "outdoor": true,
@@ -10757,7 +10764,8 @@
       ],
       "link": null,
       "image": {
-        "wiki": "Sachsenhausen_concentration_camp"
+        "wiki": "Sachsenhausen_concentration_camp",
+        "file": "Sachsenhausen_1_-_Flickr_-_GregTheBusker.jpg"
       },
       "hidden": {
         "ari_rating": null,
@@ -10888,7 +10896,8 @@
       ],
       "link": "https://www.dhm.de/en/visitor-information/your-visit.html",
       "image": {
-        "wiki": "Deutsches_Historisches_Museum"
+        "wiki": "Deutsches_Historisches_Museum",
+        "file": "Historisches Museum Eingang Pei-Bau.jpg"
       },
       "hidden": {
         "ari_rating": null,
