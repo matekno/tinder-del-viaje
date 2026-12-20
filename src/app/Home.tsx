@@ -7,17 +7,19 @@ import { Avatar } from "@/components/Avatar";
 import { PhoneHeader } from "@/components/PhoneHeader";
 import { getJSON, setMember, useMember } from "@/lib/client";
 import { downloadBlob, tripPdf } from "@/lib/itineraryPdf";
+import type { Agenda } from "@/lib/schedule";
 import { joinEs } from "@/lib/ui";
 import type { CityId, MyVote, Trip } from "@/lib/types";
 import { CITY_FLAGS, canVote, cx, memberColor } from "@/lib/ui";
 
-type Progress = { total: Record<CityId, number>; members: Record<string, Record<CityId, number>>; revealed: Record<CityId, boolean> };
+type Progress = { total: Record<CityId, number>; members: Record<string, Record<CityId, number>>; revealed: Record<CityId, boolean>; final?: Record<CityId, boolean> };
+type Agendas = Partial<Record<CityId, Agenda>>;
 
-export function Home({ trip }: { trip: Trip }) {
+export function Home({ trip, agendas }: { trip: Trip; agendas: Agendas }) {
   const member = useMember();
   if (member === undefined) return null;
   if (!member || !trip.members.includes(member)) return <WhoAreYou trip={trip} />;
-  return <Cities trip={trip} member={member} />;
+  return <Cities trip={trip} member={member} agendas={agendas} />;
 }
 
 function WhoAreYou({ trip }: { trip: Trip }) {
@@ -47,7 +49,7 @@ function WhoAreYou({ trip }: { trip: Trip }) {
   );
 }
 
-function Cities({ trip, member }: { trip: Trip; member: string }) {
+function Cities({ trip, member, agendas }: { trip: Trip; member: string; agendas: Agendas }) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [musts, setMusts] = useState<Record<string, number>>({});
 
@@ -83,6 +85,7 @@ function Cities({ trip, member }: { trip: Trip; member: string }) {
           const done = progress?.members[member]?.[c.id] ?? 0;
           const revealed = progress?.revealed[c.id];
           const complete = total > 0 && done >= total;
+          const final = !!revealed && !!progress?.final?.[c.id]; // ya hay un itinerario definitivo
           if (!canVote(trip, member, c.id))
             return (
               <div key={c.id} className="overflow-hidden rounded-3xl border border-line bg-surface/60">
@@ -93,6 +96,11 @@ function Cities({ trip, member }: { trip: Trip; member: string }) {
                   <div className="mt-1 text-sm text-muted">No votás en esta ciudad.</div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 p-4 pt-1">
+                  {final && (
+                    <Link href={`/itinerario/${c.id}`} className="col-span-3 rounded-2xl bg-white py-3 text-center font-bold text-black">
+                      ★ Ver el itinerario
+                    </Link>
+                  )}
                   {revealed && (
                     <Link href={`/resultados/${c.id}`} className="col-span-2 rounded-2xl bg-white/10 py-3 text-center font-bold">
                       Ver resultados
@@ -116,19 +124,30 @@ function Cities({ trip, member }: { trip: Trip; member: string }) {
                   </div>
                 </div>
                 {complete && !revealed && <span className="rounded-full bg-si/20 px-3 py-1 text-xs font-bold text-si">¡Listo!</span>}
-                {revealed && <span className="rounded-full bg-accent/20 px-3 py-1 text-xs font-bold text-accent">Revelada</span>}
+                {revealed && !final && <span className="rounded-full bg-accent/20 px-3 py-1 text-xs font-bold text-accent">Revelada</span>}
+                {final && <span className="rounded-full bg-must/20 px-3 py-1 text-xs font-bold text-must">★ Itinerario listo</span>}
               </div>
               <div className="mx-5 h-2 overflow-hidden rounded-full bg-white/10">
                 <div className="h-full rounded-full bg-accent transition-all" style={{ width: total ? `${(done / total) * 100}%` : 0 }} />
               </div>
               <div className="grid grid-cols-3 gap-2 p-4">
-                {revealed ? (
+                {final ? (
+                  // Con el itinerario cerrado, lo principal es verlo: los resultados pasan a segundo plano.
+                  <>
+                    <Link href={`/itinerario/${c.id}`} className="col-span-3 rounded-2xl bg-accent py-3.5 text-center font-display text-lg font-extrabold">
+                      ★ Ver el itinerario
+                    </Link>
+                    <Link href={`/resultados/${c.id}`} className="col-span-2 rounded-2xl bg-white/10 py-2.5 text-center text-sm font-semibold">
+                      Resultados
+                    </Link>
+                  </>
+                ) : revealed ? (
                   <>
                     <Link href={`/resultados/${c.id}`} className="col-span-2 rounded-2xl bg-accent py-3 text-center font-bold">
                       Ver resultados
                     </Link>
                     <Link href={`/itinerario/${c.id}`} className="order-last col-span-3 rounded-2xl bg-white/10 py-2.5 text-center text-sm font-semibold">
-                      🗓️ Itinerario
+                      🗓️ Armar el itinerario
                     </Link>
                   </>
                 ) : (
@@ -136,7 +155,7 @@ function Cities({ trip, member }: { trip: Trip; member: string }) {
                     {done === 0 ? "Empezar" : complete ? "Ver el final" : "Seguir votando"}
                   </Link>
                 )}
-                <Link href={`/mapa/${c.id}`} className="rounded-2xl bg-white/10 py-3 text-center font-semibold">
+                <Link href={`/mapa/${c.id}`} className={cx("rounded-2xl bg-white/10 text-center font-semibold", final ? "py-2.5 text-sm" : "py-3")}>
                   Mapa
                 </Link>
                 {!revealed && done > 0 && (
@@ -157,26 +176,42 @@ function Cities({ trip, member }: { trip: Trip; member: string }) {
           );
         })}
       </div>
-      <TripPdfButton trip={trip} member={member} revealed={trip.cities.filter((c) => progress?.revealed[c.id]).map((c) => c.name)} />
+      <TripPdfButton trip={trip} member={member} agendas={agendas} revealed={trip.cities.filter((c) => progress?.revealed[c.id]).map((c) => c.name)} />
     </main>
   );
 }
 
 // Un solo PDF con el viaje entero: cada ciudad revelada con su portada y sus días (el itinerario de quien está en este celu).
-function TripPdfButton({ trip, member, revealed }: { trip: Trip; member: string; revealed: string[] }) {
+// Donde ya hay un definitivo va ese; donde no, la recomendación.
+function TripPdfButton({ trip, member, agendas, revealed }: { trip: Trip; member: string; agendas: Agendas; revealed: string[] }) {
   const [status, setStatus] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [made, setMade] = useState<{ url: string; blob: Blob } | null>(null);
+  useEffect(() => () => void (made && URL.revokeObjectURL(made.url)), [made]);
+  const name = `itinerario-completo-${member.toLowerCase()}.pdf`;
+  const file = made && typeof File !== "undefined" ? new File([made.blob], name, { type: "application/pdf" }) : null;
+  const canShare = !!file && typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [file] });
 
   async function run() {
     setNote(null);
     try {
-      const { blob, included, missing } = await tripPdf(trip, member, setStatus);
+      const { blob, included, finals, missing } = await tripPdf(trip, member, setStatus, agendas);
       if (!blob) {
         setNote("Todavía no se reveló ninguna ciudad.");
         return;
       }
-      downloadBlob(blob, `itinerario-completo-${member.toLowerCase()}.pdf`);
-      setNote(`Incluye ${joinEs(included)}.${missing.length ? ` Falta revelar ${joinEs(missing)}.` : ""}`);
+      setMade({ url: URL.createObjectURL(blob), blob });
+      downloadBlob(blob, name);
+      const rest = included.filter((c) => !finals.includes(c));
+      setNote(
+        [
+          finals.length ? `${joinEs(finals)}: el itinerario definitivo.` : "",
+          rest.length ? `${joinEs(rest)}: la recomendación (todavía no hay definitivo).` : "",
+          missing.length ? `Falta revelar ${joinEs(missing)}.` : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
     } catch (e) {
       setNote((e as Error).message);
     } finally {
@@ -193,6 +228,22 @@ function TripPdfButton({ trip, member, revealed }: { trip: Trip; member: string;
       >
         {status ?? "📄 Descargar itinerario completo"}
       </button>
+      {/* Armarlo tarda, y hay navegadores que para entonces ya no bajan nada solos: queda a un toque. */}
+      {made && !status && (
+        <div className={cx("mt-2 grid gap-2 text-sm", canShare ? "grid-cols-3" : "grid-cols-2")}>
+          <a href={made.url} download={name} className="rounded-2xl bg-white/10 py-2.5 text-center font-semibold">
+            ⬇️ Guardar
+          </a>
+          <a href={made.url} target="_blank" rel="noreferrer" className="rounded-2xl bg-white/10 py-2.5 text-center font-semibold">
+            👀 Abrir
+          </a>
+          {canShare && (
+            <button type="button" onClick={() => file && navigator.share({ files: [file], title: name }).catch(() => {})} className="rounded-2xl bg-white/10 py-2.5 font-semibold">
+              📤 Compartir
+            </button>
+          )}
+        </div>
+      )}
       <p className="mt-2 text-center text-xs text-muted">
         {note ??
           (revealed.length
@@ -202,4 +253,3 @@ function TripPdfButton({ trip, member, revealed }: { trip: Trip; member: string;
     </div>
   );
 }
-

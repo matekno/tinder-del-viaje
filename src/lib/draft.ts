@@ -2,7 +2,7 @@
 // copia con nombre y autor que se toca a mano. Guarda bloques con su hora: nada se recalcula ni se reordena solo.
 // Los traslados entre bloques, el tiempo libre y los avisos se deducen al mostrarlo.
 // Un borrador es el plan de todos: el del grupo y el de cada persona son vistas del mismo documento.
-import { SLACK, eatsLunch, fmt, grid, opening, slotFor, toItem, toMin, type Entry, type Itinerary, type ItineraryDay, type SavedItinerary, type Visit } from "./itinerary";
+import { SLACK, eatsLunch, fmt, grid, opening, slotFor, toItem, toMin, type Entry, type Itinerary, type ItineraryDay, type SavedItinerary, type Split, type Visit } from "./itinerary";
 import { effective } from "./results";
 import type { Agenda, Avail } from "./schedule";
 import { BLOCK_NOTE_MAX, cleanNote, type CardNotes, type PlanNote } from "./notes";
@@ -96,6 +96,9 @@ export function absence(a: Avail, s: number, e: number): string | null {
   if (a.until != null && e > a.until) return a.late ?? "a esa hora ya se fue";
   return null;
 }
+
+// Los traslados del viaje que le tocan a quien mira: los suyos, o los de la mayoría si mira el plan del grupo.
+export const fixedFor = (ctx: Ctx, date: string, viewer: string | null) => ctx.agenda.fixed.filter((f) => f.date === date && (viewer ? f.who.includes(viewer) : f.main));
 
 // ---------- los bloques ----------
 
@@ -611,43 +614,97 @@ export function toItinerary(ctx: Ctx, blocks: Block[], viewer: string | null): I
   let cost = 0;
   const days = ctx.city.days.map((day): ItineraryDay => {
     const a = availOf(ctx, day.date, viewer);
-    const mine = blocks
-      .filter((b) => b.date === day.date && b.kind !== "propio" && (viewer ? attends(ctx, b, viewer) : !b.who && goers(ctx, b).length > 0))
-      .sort((x, y) => x.start - y.start);
-    let near: string | null = null;
-    const entries: Entry[] = [];
-    for (const b of mine) {
-      const end = endFor(ctx, b, viewer);
-      if (b.kind === "almuerzo") {
-        const notes = notesOf(ctx, b);
-        entries.push({ kind: "almuerzo", start: b.start, end, near, ...(notes.length ? { notes } : {}) });
-        continue;
-      }
-      const r = cardOf(ctx, b);
-      if (!r) continue;
-      const variant = variantFor(b, viewer);
+    const today = blocks.filter((b) => b.date === day.date).sort((x, y) => x.start - y.start);
+    const mine = today.filter((b) => (viewer ? attends(ctx, b, viewer) : !b.who && goers(ctx, b).length > 0));
+    const visit = (b: Block, r: CardResult, who: string | null): Visit => {
+      const variant = variantFor(b, who);
       const eff = effective(r.card, variant);
-      cost += eff.price.amount ?? 0;
-      const pr = previous(ctx, blocks, b, viewer);
+      const pr = previous(ctx, blocks, b, who);
       const notes = notesOf(ctx, b);
-      near = r.card.name;
-      entries.push({
+      return {
         kind: "visita",
         r,
         variant,
         variantLabel: eff.label,
         start: b.start,
-        end,
+        end: endFor(ctx, b, who),
         travel: pr && pr.travel.minutes > MIN_TRAVEL ? pr.travel : null,
         ...(b.lunch ? { lunch: true } : {}),
-        ...(b.who && viewer ? { personal: invited(ctx, b).filter((m) => m !== viewer) } : {}),
+        ...(b.who && who ? { personal: invited(ctx, b).filter((m) => m !== who) } : {}),
         ...(notes.length ? { notes } : {}),
-      });
+      };
+    };
+    let near: string | null = null;
+    const entries: Entry[] = [];
+    for (const b of mine) {
+      if (b.kind !== "visita") {
+        const notes = notesOf(ctx, b);
+        const own = b.kind === "propio" ? { own: b.title || "Bloque propio" } : {};
+        entries.push({ kind: "almuerzo", start: b.start, end: endFor(ctx, b, viewer), near: b.kind === "almuerzo" ? near : null, ...own, ...(notes.length ? { notes } : {}) });
+        continue;
+      }
+      const r = cardOf(ctx, b);
+      if (!r) continue;
+      const v = visit(b, r, viewer);
+      cost += effective(r.card, v.variant).price.amount ?? 0;
+      near = r.card.name;
+      entries.push(v);
     }
+    // En el del grupo, lo que hace solo una parte: va aparte, con los que van.
+    const splits: Split[] = [];
+    if (!viewer)
+      for (const b of today) {
+        const r = b.who ? cardOf(ctx, b) : null;
+        const who = goers(ctx, b);
+        if (r && who.length) splits.push({ start: b.start, end: b.start + b.minutes, plans: [{ v: visit(b, r, null), who, night: false }], free: [] });
+      }
+    const fixed = fixedFor(ctx, day.date, viewer).flatMap((f) => f.items);
     const start = entries[0]?.start ?? Math.max(9 * 60, a.from ?? 0);
     const end = entries.reduce((x, e) => Math.max(x, e.end), start);
-    return { day, start, end, entries, night: null, freeMinutes: 0, ...(viewer && a.away ? { away: true } : {}) };
+    return { day, start, end, entries, night: null, freeMinutes: 0, ...(viewer && a.away ? { away: true } : {}), ...(splits.length ? { splits } : {}), ...(fixed.length ? { fixed } : {}) };
   });
   const group = new Set(blocks.filter((b) => b.kind === "visita" && !b.who).map((b) => b.card));
   return { person: viewer, source: "votos", days, leftovers: [], mineLeftovers: [], cost, core: group.size, coreScheduled: group.size, extras: blocks.filter((b) => b.kind === "visita" && b.who && (!viewer || b.who.includes(viewer))).length };
+}
+
+// ---------- cuánto sale ----------
+
+// Lo que se paga en una visita: la entrada de cada uno según la opción con la que va.
+// prices: cuántos pagan cada precio (no todos van con la misma opción), del más caro al más barato.
+export type CostLine = { id: string; date: string; start: number; card: CardResult; label: string; prices: { amount: number; count: number }[]; who: string[]; total: number };
+export type Costs = {
+  lines: CostLine[]; // lo que tiene precio (o no se sabe cuánto sale), en el orden del viaje
+  perPerson: Record<string, number>;
+  total: number;
+  unknown: number; // cuántas visitas no tienen el precio cargado
+};
+
+// Las entradas del plan: del grupo entero (cada uno paga lo suyo) o de una persona. No cuenta comida ni transporte.
+export function costs(ctx: Ctx, blocks: Block[], viewer: string | null): Costs {
+  const perPerson: Record<string, number> = Object.fromEntries((viewer ? [viewer] : ctx.members).map((m) => [m, 0]));
+  const lines: CostLine[] = [];
+  let unknown = 0;
+  for (const b of [...blocks].sort((x, y) => x.date.localeCompare(y.date) || x.start - y.start)) {
+    const r = cardOf(ctx, b);
+    if (!r) continue;
+    const who = viewer ? (attends(ctx, b, viewer) ? [viewer] : []) : goers(ctx, b);
+    if (!who.length) continue;
+    const main = effective(r.card, variantFor(b, viewer));
+    let total = 0;
+    let missing = false;
+    const count = new Map<number, number>();
+    for (const m of who) {
+      const amount = effective(r.card, variantFor(b, m)).price.amount;
+      if (amount == null) missing = true;
+      else {
+        total += amount;
+        perPerson[m] = (perPerson[m] ?? 0) + amount;
+        count.set(amount, (count.get(amount) ?? 0) + 1);
+      }
+    }
+    if (missing) unknown++;
+    const prices = [...count].map(([amount, n]) => ({ amount, count: n })).sort((x, y) => y.amount - x.amount);
+    if (total > 0 || missing) lines.push({ id: b.id, date: b.date, start: b.start, card: r, label: main.label ?? main.price.label, prices, who, total });
+  }
+  return { lines, perPerson, total: Object.values(perPerson).reduce((x, y) => x + y, 0), unknown };
 }

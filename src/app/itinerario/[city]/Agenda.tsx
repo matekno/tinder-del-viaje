@@ -5,7 +5,7 @@
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import { InfoButton } from "@/components/CardInfo";
-import { LUNCH, SNAP, TIGHT, attends, availOf, cardOf, check, endFor, goers, invited, layout, minutesFor, needsLunch, notesOf, posOf, previous, shared, variantFor, type Block, type Ctx, SHORT_HOP } from "@/lib/draft";
+import { LUNCH, SNAP, TIGHT, attends, availOf, cardOf, check, endFor, fixedFor, goers, invited, layout, minutesFor, needsLunch, notesOf, posOf, previous, shared, variantFor, type Block, type Ctx, SHORT_HOP } from "@/lib/draft";
 import { fmt } from "@/lib/itinerary";
 import { KIND } from "@/lib/itineraryPdf";
 import { NOTE_ICON } from "@/lib/notes";
@@ -19,9 +19,6 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const WD: Record<Weekday, string> = { mon: "Lun", tue: "Mar", wed: "Mié", thu: "Jue", fri: "Vie", sat: "Sáb", sun: "Dom" };
 
 export const dayShort = (ctx: Ctx, date: string) => `${WD[ctx.weekday[date]].toLowerCase()} ${Number(date.slice(8))}`;
-
-// Los traslados del viaje que le tocan a quien mira: los suyos, o los de la mayoría si mira el plan del grupo.
-export const fixedFor = (ctx: Ctx, date: string, viewer: string | null) => ctx.agenda.fixed.filter((f) => f.date === date && (viewer ? f.who.includes(viewer) : f.main));
 
 export function blockTitle(ctx: Ctx, b: Block) {
   if (b.kind === "almuerzo") return "🍽️ Almuerzo";

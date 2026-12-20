@@ -4,13 +4,13 @@
 import { Fragment } from "react";
 import { Avatar } from "@/components/Avatar";
 import { InfoButton } from "@/components/CardInfo";
-import { LUNCH, SHORT_HOP, TIGHT, attends, availOf, cardOf, check, goers, invited, minutesFor, needsLunch, notesOf, previous, variantFor, type Block, type Ctx } from "@/lib/draft";
+import { LUNCH, SHORT_HOP, TIGHT, attends, availOf, cardOf, check, fixedFor, goers, invited, minutesFor, needsLunch, notesOf, previous, variantFor, type Block, type Ctx } from "@/lib/draft";
 import { fmt } from "@/lib/itinerary";
 import { KIND, dateLabel } from "@/lib/itineraryPdf";
 import type { FixedItem } from "@/lib/schedule";
 import { MIN_TRAVEL, MODE_ICON, routeLabel } from "@/lib/travel";
 import { CATEGORY, cx, minutesLabel } from "@/lib/ui";
-import { blockTitle, fixedFor } from "./Agenda";
+import { blockTitle } from "./Agenda";
 import { NoteLines } from "./Notes";
 
 type Props = {

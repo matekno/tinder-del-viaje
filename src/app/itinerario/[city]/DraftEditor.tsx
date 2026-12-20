@@ -381,6 +381,7 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
   // Lo que habría que correr para que lo elegido entre donde está (null si ya entra).
   const fix = useMemo(() => (selected && !readOnly && !selected.startsWith("fix:") ? room(ctx, blocks, selected, viewer) : null), [ctx, blocks, selected, viewer, readOnly]);
   const plan = useMemo(() => toItinerary(ctx, blocks, viewer), [ctx, blocks, viewer]);
+  const source = useMemo(() => ({ name: meta.name, final: isFinal }), [meta.name, isFinal]);
 
   if (loadError) return <p className="mx-4 mt-4 rounded-2xl bg-no/15 px-3 py-2 text-sm text-no">No se pudo abrir el borrador: {loadError}</p>;
   if (!draft) return <p className="mx-4 mt-6 text-sm text-muted">Abriendo el borrador…</p>;
@@ -414,6 +415,8 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
           </button>
         )}
         <span className="flex-1" />
+        {/* En computadora el PDF va acá arriba, a la vista (sale de lo que se está mirando: el grupo o una persona). */}
+        {wide && <DownloadAll compact plan={plan} trip={trip} city={city} draft={source} />}
         {!readOnly && (
           <>
             <button type="button" className={pill} disabled={!undoable} onClick={undo} title="Ctrl/Cmd + Z">
@@ -522,10 +525,6 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
               />
             )}
             <LogPanel log={log} members={trip.members} />
-            <div className="rounded-3xl border border-line bg-surface p-4">
-              <DownloadAll plan={plan} trip={trip} city={city} />
-              <p className="mt-2 text-xs text-muted">El PDF sale de este borrador{viewer ? `, con el plan de ${viewer}` : ", con lo del grupo"}.</p>
-            </div>
           </aside>
         </div>
       ) : (
@@ -538,7 +537,7 @@ export function DraftEditor({ trip, city, ctx, member, meta, isFinal, wide, onLi
           ) : (
             <DraftList ctx={ctx} members={trip.members} blocks={blocks} viewer={viewer} readOnly={readOnly} onSelect={setSelected} onAdd={setAdding} onSwap={setSwapping} />
           )}
-          <DownloadAll plan={plan} trip={trip} city={city} />
+          <DownloadAll plan={plan} trip={trip} city={city} draft={source} />
           {plan.days.map((d) => (
             <details key={d.day.date} className="overflow-hidden rounded-3xl border border-line bg-surface">
               <summary className="cursor-pointer p-4 text-sm font-semibold">🖼️ Imagen del {dateLabel(d.day.date, d.day.weekday).toLowerCase()}</summary>

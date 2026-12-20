@@ -19,6 +19,7 @@ import { CATEGORY, CITY_FLAGS, CITY_NAMES, cityVoters, cx, joinEs, minutesLabel,
 import { Avatar, AvatarStack } from "@/components/Avatar";
 import { DayImage, DownloadAll } from "./Downloads";
 import { DraftEditor } from "./DraftEditor";
+import { FinalView } from "./FinalView";
 import { HowToGo } from "./HowToGo";
 import { NoteLines, type NoteResult } from "./Notes";
 
@@ -125,16 +126,29 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
   const ctx = useMemo(() => (results ? makeCtx(cityInfo, voters, results, agenda, notes) : null), [results, cityInfo, voters, agenda, notes]);
   // La recomendación no se edita, pero muestra (y lleva a la imagen y al PDF) las notas de cada carta.
   const shownPlan = useMemo(() => plan && annotate(plan, notes), [plan, notes]);
-  // Qué se está viendo: "rec" o un borrador. Queda en el link (?plan=...); si no dice nada, se abre el definitivo.
+  // Qué se está viendo: "rec" o un borrador, para armarlo. Queda en el link (?plan=...).
+  // Si no dice nada y ya hay un definitivo, no se abre el taller: se muestra el itinerario que quedó, para leerlo.
   const [tab, setTabState] = useState<string | null>(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("plan")));
   const setTab = (t: string | null) => {
     setTabState(t ?? "rec");
     const url = new URL(window.location.href);
     url.searchParams.set("plan", t ?? "rec");
     window.history.replaceState(null, "", url);
+    window.scrollTo(0, 0);
+  };
+  const showFinal = () => {
+    setTabState(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("plan");
+    window.history.replaceState(null, "", url);
+    window.scrollTo(0, 0);
   };
   const drafts = list?.drafts ?? [];
-  const open = drafts.find((d) => d.id === (tab ?? list?.final)) ?? null;
+  const final = drafts.find((d) => d.id === list?.final) ?? null;
+  const reading = tab === null && !!final; // la pantalla del itinerario definitivo
+  const open = drafts.find((d) => d.id === tab) ?? null;
+  // Sin nada en el link, hasta saber si hay un definitivo no se muestra el taller (para que no parpadee).
+  const waiting = tab === null && (!progress || (revealed && !list));
   const [naming, setNaming] = useState<{ title: string; initial: string; done: (name: string) => void } | null>(null);
   const askName = (title: string, initial: string, done: (name: string) => void) => setNaming({ title, initial, done });
   const [draftError, setDraftError] = useState<string | null>(null);
@@ -164,11 +178,16 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
 
   return (
     <CardInfoProvider zones={trip.zones}>
-    <main className={cx("mx-auto flex min-h-dvh flex-col pb-16", open && wide ? "max-w-[1800px]" : "max-w-2xl")}>
-      <PhoneHeader title={`Itinerario: ${CITY_FLAGS[city]} ${CITY_NAMES[city]}`} back={`/resultados/${city}`} member={member} members={trip.members} />
+    <main className={cx("mx-auto flex min-h-dvh flex-col pb-16", open && wide ? "max-w-[1800px]" : reading ? "max-w-2xl lg:max-w-6xl" : "max-w-2xl")}>
+      <PhoneHeader title={`Itinerario: ${CITY_FLAGS[city]} ${CITY_NAMES[city]}`} back={reading ? "/" : `/resultados/${city}`} member={member} members={trip.members} />
 
-      {revealed && (plans || drafts.length > 0) && (
+      {revealed && !reading && !waiting && (plans || drafts.length > 0) && (
         <nav className="no-scrollbar flex items-center gap-2 overflow-x-auto px-4 pb-3">
+          {final && (
+            <button onClick={showFinal} className="shrink-0 rounded-full bg-must/20 px-3 py-1.5 text-sm font-bold text-must">
+              ‹ ★ El itinerario
+            </button>
+          )}
           <button onClick={() => setTab(null)} className={cx("shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold", !open ? "bg-white text-black" : "bg-white/10")}>
             ✨ Recomendación
           </button>
@@ -205,7 +224,11 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
         />
       )}
 
-      {open && ctx ? (
+      {waiting || (reading && !ctx) ? (
+        <p className="mx-4 mt-6 text-sm text-muted">Abriendo el itinerario…</p>
+      ) : reading && final && ctx ? (
+        <FinalView key={final.id} trip={trip} ctx={ctx} meta={final} member={member} others={drafts.length - 1} onEdit={() => setTab(final.id)} onWorkshop={() => setTab(null)} />
+      ) : open && ctx ? (
         <DraftEditor
           key={open.id}
           trip={trip}
