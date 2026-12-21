@@ -153,6 +153,12 @@ function Cities({ trip, member, agendas }: { trip: Trip; member: string; agendas
                     <Link href={`/resultados/${c.id}`} className="col-span-2 rounded-2xl bg-accent py-3 text-center font-bold">
                       Ver resultados
                     </Link>
+                    {!complete && progress && (
+                      // Cartas que se sumaron después del revelado (o que quedaron sin votar): se votan igual.
+                      <Link href={`/votar/${c.id}`} className="order-last col-span-3 rounded-2xl bg-white py-2.5 text-center text-sm font-bold text-black">
+                        Votar {total - done === 1 ? "la carta que falta" : `las ${total - done} que faltan`}
+                      </Link>
+                    )}
                     <Link href={`/itinerario/${c.id}`} className="order-last col-span-3 rounded-2xl bg-white/10 py-2.5 text-center text-sm font-semibold">
                       🗓️ Armar el itinerario
                     </Link>

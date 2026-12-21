@@ -134,7 +134,7 @@ function RoundButton(props: { label: string; color: string; size: "sm" | "md" | 
 export function SwipeDeck({ trip, city }: { trip: Trip; city: CityId }) {
   const member = useMember();
   const router = useRouter();
-  const { cards, revealed, votes, vote, remove, offline, error, clearError } = useVotes(member, city);
+  const { cards, revealed, votes, vote, remove, locked, offline, error, clearError } = useVotes(member, city);
   const [forcedTop, setForcedTop] = useState<string | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [sheet, setSheet] = useState<{ card: Card; value: VoteValue; dir: Dir } | null>(null);
@@ -192,8 +192,10 @@ export function SwipeDeck({ trip, city }: { trip: Trip; city: CityId }) {
     [current, sheet, mustsUsed, limit, city, finish],
   );
 
+  // Revelada la ciudad, solo se deshace un voto hecho después (los de antes quedaron cerrados).
+  const canUndo = !!lastVoted && !locked(lastVoted);
   function undo() {
-    if (!lastVoted || busy.current) return;
+    if (!lastVoted || !canUndo || busy.current) return;
     remove(lastVoted);
     setForcedTop(lastVoted);
     setFlipped(false);
@@ -226,7 +228,8 @@ export function SwipeDeck({ trip, city }: { trip: Trip; city: CityId }) {
     />
   );
 
-  if (revealed) {
+  // Revelada: si quedan cartas sin votar (las que se sumaron después), se votan igual; si no, se cierra.
+  if (revealed && cards && !pending.length) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col">
         {header}
@@ -245,6 +248,11 @@ export function SwipeDeck({ trip, city }: { trip: Trip; city: CityId }) {
   return (
     <main className="fixed inset-0 mx-auto flex max-w-md flex-col overflow-hidden">
       {header}
+      {revealed && (
+        <p className="mx-4 mb-2 shrink-0 rounded-xl bg-accent/10 px-3 py-2 text-center text-xs text-accent">
+          {CITY_NAMES[city]} ya se reveló: te {pending.length === 1 ? "queda 1 carta" : `quedan ${pending.length} cartas`} sin votar. Los votos de antes no se cambian.
+        </p>
+      )}
       <div className="mx-4 h-1.5 shrink-0 overflow-hidden rounded-full bg-white/10">
         <div className="h-full rounded-full bg-accent transition-all duration-300" style={{ width: total ? `${(done / total) * 100}%` : 0 }} />
       </div>
@@ -288,7 +296,7 @@ export function SwipeDeck({ trip, city }: { trip: Trip; city: CityId }) {
       </div>
 
       <div className="flex shrink-0 items-start justify-center gap-3 px-2 pt-2" style={{ paddingBottom: "max(env(safe-area-inset-bottom), 14px)" }}>
-        <RoundButton label="Deshacer" color="#a39cb1" size="sm" onClick={undo} disabled={!lastVoted}>
+        <RoundButton label="Deshacer" color="#a39cb1" size="sm" onClick={undo} disabled={!canUndo}>
           ↩
         </RoundButton>
         <RoundButton label="No" color={VOTES.no.color} size="lg" onClick={() => intent("left")} disabled={!current}>
