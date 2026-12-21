@@ -330,7 +330,8 @@
         "vysehrad": "Vyšehrad",
         "letna": "Letná",
         "zizkov": "Žižkov",
-        "kutnahora": "Kutná Hora (excursión)"
+        "kutnahora": "Kutná Hora (excursión)",
+        "terezin": "Terezín (excursión)"
       },
       "budapest": {
         "parlamento": "Parlamento y Lipótváros",
@@ -342,7 +343,8 @@
         "varosliget": "Plaza de los Héroes y Városliget",
         "margarita": "Isla Margarita",
         "afueras": "Memento Park (afueras)",
-        "szentendre": "Szentendre (excursión)"
+        "szentendre": "Szentendre (excursión)",
+        "recodo": "Recodo del Danubio (excursión)"
       }
     }
   },
@@ -11564,7 +11566,7 @@
       "name": "Barrio judío (Josefov)",
       "emoji": "🕍",
       "tagline": "Sinagogas y el cementerio judío antiguo",
-      "description": "Un solo ticket entra a la Sinagoga Española (la más linda), la Pinkas con los nombres de las víctimas, la Maisel y el cementerio judío viejo con lápidas amontonadas.",
+      "description": "Un solo ticket entra a la Sinagoga Española (la más linda), la Pinkas con los nombres de las víctimas, la Maisel, la Sinagoga Vieja-Nueva (la más antigua de Europa que sigue en uso) y el cementerio judío viejo con lápidas amontonadas.",
       "category": "museo",
       "zone": "josefov",
       "lat": 50.09,
@@ -12427,6 +12429,952 @@
       "checked": false
     },
     {
+      "id": "torre-libros",
+      "city": "praga",
+      "name": "Idiom: la torre de libros",
+      "emoji": "📚",
+      "tagline": "La columna infinita de libros con espejos",
+      "description": "En el hall de la Biblioteca Municipal, una torre hecha con miles de libros apilados. Adentro hay espejos arriba y abajo, así que al asomarse parece no terminar nunca. Es gratis y no hace falta ser socio.",
+      "category": "foto",
+      "zone": "staremesto",
+      "lat": 50.0876,
+      "lng": 14.417,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "CZK",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 20,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "13:00",
+          "19:30"
+        ],
+        "tue": [
+          "09:00",
+          "19:30"
+        ],
+        "wed": [
+          "09:00",
+          "19:30"
+        ],
+        "thu": [
+          "09:00",
+          "19:30"
+        ],
+        "fri": [
+          "09:00",
+          "19:30"
+        ],
+        "sat": [
+          "13:00",
+          "18:00"
+        ],
+        "sun": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "Se hace fila para asomarse: unos 30 minutos en invierno. Los horarios cambian seguido: confirmar en mlp.cz."
+      ],
+      "tags": [
+        "fotos",
+        "lluvia-ok"
+      ],
+      "link": "https://mlp.cz/en/about-us/idiom",
+      "image": {
+        "wiki": "Municipal_Library_of_Prague"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Diez minutos y gratis, a pasos de la plaza de la Ciudad Vieja."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "filarmonica-rudolfinum",
+      "city": "praga",
+      "name": "Filarmónica Checa en el Rudolfinum",
+      "emoji": "🎻",
+      "tagline": "Rachmaninov el miércoles 27 a las 19:30",
+      "description": "La mejor orquesta del país en la sala Dvořák del Rudolfinum, dirigida por Semyon Bychkov: el concierto para trompeta de Glanert y la Sinfonía n.º 2 de Rachmaninov. Dura unos 90 minutos con intervalo, así que da para el bus de las 23:45.",
+      "category": "experiencia",
+      "zone": "staremesto",
+      "lat": 50.0899,
+      "lng": 14.4155,
+      "stops": [],
+      "price": {
+        "amount": 800,
+        "currency": "CZK",
+        "label": "550 a 1800 Kč"
+      },
+      "duration": {
+        "minutes": 120,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "noche",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [
+        "wed"
+      ],
+      "preferred_days": [],
+      "slots": [
+        {
+          "days": [
+            "wed"
+          ],
+          "start": "19:30"
+        }
+      ],
+      "booking": {
+        "required": true,
+        "note": "Comprar entradas en ceskafilharmonie.cz.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "noche",
+        "reserva",
+        "musica"
+      ],
+      "link": "https://www.ceskafilharmonie.cz/en/event/35508-semyon-bychkov-czech-philharmonic/",
+      "image": {
+        "wiki": "Rudolfinum"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Una noche distinta y con fecha justa; hay que reservar."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "museo-kafka",
+      "city": "praga",
+      "name": "Museo Kafka y la estatua 'Piss'",
+      "emoji": "🪲",
+      "tagline": "Kafka y los dos tipos de Černý",
+      "description": "Un museo oscuro y raro sobre la vida y la Praga de Kafka. En el patio están las dos estatuas de David Černý que hacen pis sobre un mapa de Chequia: esas se ven gratis.",
+      "category": "museo",
+      "zone": "malastrana",
+      "lat": 50.0882,
+      "lng": 14.41,
+      "stops": [],
+      "price": {
+        "amount": 350,
+        "currency": "CZK",
+        "label": "~350 Kč (el patio gratis)"
+      },
+      "duration": {
+        "minutes": 60,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok"
+      ],
+      "link": "https://kafkamuseum.cz/",
+      "image": {
+        "wiki": "Franz_Kafka_Museum"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "La estatua de Černý queda de paso en Malá Strana."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "patio",
+          "label": "Ver la estatua del patio",
+          "price": {
+            "amount": 0,
+            "currency": "CZK",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 10,
+            "class": "rapida"
+          },
+          "outdoor": true,
+          "hours": null
+        },
+        {
+          "id": "museo",
+          "label": "Entrar al museo",
+          "price": {
+            "amount": 350,
+            "currency": "CZK",
+            "label": "~350 Kč"
+          },
+          "duration": {
+            "minutes": 60,
+            "class": "corta"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vitkov",
+      "city": "praga",
+      "name": "Memorial Nacional de Vítkov",
+      "emoji": "🐎",
+      "tagline": "La estatua ecuestre más grande del mundo",
+      "description": "Un mausoleo funcionalista sobre la colina de Žižkov, con la estatua ecuestre de Jan Žižka y una terraza mirador sobre la ciudad. Adentro, la historia checa del siglo XX y la tumba del soldado desconocido.",
+      "category": "mirador",
+      "zone": "zizkov",
+      "lat": 50.0885,
+      "lng": 14.4499,
+      "stops": [],
+      "price": {
+        "amount": 200,
+        "currency": "CZK",
+        "label": "Gratis afuera o ~200 Kč"
+      },
+      "duration": {
+        "minutes": 60,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [
+        "mon"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "La terraza del techo puede cerrar si hay hielo."
+      ],
+      "tags": [
+        "vista",
+        "historia"
+      ],
+      "link": "https://www.vhu.cz/en/vitkov-national-memorial-with-the-tomb-of-the-unknown-soldier/",
+      "image": {
+        "wiki": "National_Monument_(Vítkov)",
+        "file": "Památník Národní památník (Žižkov).JPG"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Buena vista y poca gente; queda cerca de la Torre de Žižkov."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "dox",
+      "city": "praga",
+      "name": "DOX: arte contemporáneo",
+      "emoji": "🎈",
+      "tagline": "El dirigible de madera sobre una fábrica",
+      "description": "El centro de arte contemporáneo más grande de Praga, en una ex fábrica de Holešovice, con 'Gulliver', un dirigible de madera de 42 metros apoyado en la terraza.",
+      "category": "museo",
+      "zone": "letna",
+      "lat": 50.1067,
+      "lng": 14.4488,
+      "stops": [],
+      "price": {
+        "amount": 300,
+        "currency": "CZK",
+        "label": "~300 Kč"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "11:00",
+          "19:00"
+        ]
+      },
+      "closed_days": [
+        "mon"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok",
+        "arte"
+      ],
+      "link": "https://www.dox.cz/en",
+      "image": {
+        "wiki": "DOX_Centre_for_Contemporary_Art",
+        "file": "DOX Centre for Contemporary Art.jpg"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Para los que les gusta el arte contemporáneo; queda lejos del resto."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "terezin",
+      "city": "praga",
+      "name": "Terezín: el gueto y la Pequeña Fortaleza",
+      "emoji": "🕯️",
+      "tagline": "La ciudad-gueto de la Segunda Guerra",
+      "description": "Excursión a una hora en bus: la fortaleza que los nazis usaron como prisión de la Gestapo y la ciudad convertida en gueto, por donde pasaron 150.000 judíos. El miércoles 27 de enero es el Día de la Memoria del Holocausto.",
+      "category": "excursion",
+      "zone": "terezin",
+      "lat": 50.5138,
+      "lng": 14.167,
+      "stops": [],
+      "price": {
+        "amount": 300,
+        "currency": "CZK",
+        "label": "~300 Kč + bus"
+      },
+      "duration": {
+        "minutes": 360,
+        "class": "dia"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:00",
+          "16:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": "Bus desde Praha Nádraží Holešovice (~1 h) hasta Terezín.",
+      "warnings": [
+        "Ocupa casi todo el día y compite con Kutná Hora."
+      ],
+      "tags": [
+        "historia"
+      ],
+      "link": "https://www.pamatnik-terezin.cz/",
+      "image": {
+        "wiki": "Theresienstadt_Ghetto",
+        "file": "Malá pevnost a Národní hřbitov, Terezín.jpg"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Muy fuerte; con un día y medio en Praga es difícil."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "spa-cerveza",
+      "city": "praga",
+      "name": "Spa de cerveza",
+      "emoji": "🍺",
+      "tagline": "Una tina de cerveza con canilla libre",
+      "description": "Una bañera de madera con agua, lúpulo y levadura de cerveza, con una canilla al lado para servirse toda la que quieran mientras dura el baño. Turístico y caro, pero un plan de invierno.",
+      "category": "experiencia",
+      "zone": "staremesto",
+      "lat": 50.088,
+      "lng": 14.4242,
+      "stops": [],
+      "price": {
+        "amount": 2000,
+        "currency": "CZK",
+        "label": "~2000 Kč"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "11:00",
+          "23:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": true,
+        "note": "Reservar el turno online.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok",
+        "reserva"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Beer_in_the_Czech_Republic"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Caro para lo que es, pero a algunos les encanta."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "cervecerias-vinohrady",
+      "city": "praga",
+      "name": "Cervecerías de Vinohrady y Žižkov",
+      "emoji": "🍻",
+      "tagline": "Las cervezas del barrio donde duermen",
+      "description": "Pivovar Vinohrady hace su propia cerveza a pocas cuadras del alojamiento; BeerGeek tiene 32 canillas de artesanales checas; y en Žižkov están los pubs de barrio (U Vystřelenýho oka, U Sadu) con Pilsner barata y casi sin turistas.",
+      "category": "noche",
+      "zone": "zizkov",
+      "lat": 50.0752,
+      "lng": 14.4492,
+      "stops": [],
+      "price": {
+        "amount": 150,
+        "currency": "CZK",
+        "label": "~60 Kč la pinta"
+      },
+      "duration": {
+        "minutes": 120,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "noche",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "noche",
+        "cerveza"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Vinohrady"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Al lado de casa, barato y sin turistas."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "museo-nacional-praga",
+      "city": "praga",
+      "name": "Museo Nacional",
+      "emoji": "🏛️",
+      "tagline": "El edificio al fondo de Wenceslao, por dentro",
+      "description": "El edificio neorrenacentista que cierra la Plaza Wenceslao: el Panteón con las estatuas de los grandes checos, la cúpula con vista a la plaza y las salas de historia natural con el esqueleto de una ballena.",
+      "category": "museo",
+      "zone": "novemesto",
+      "lat": 50.0789,
+      "lng": 14.431,
+      "stops": [],
+      "price": {
+        "amount": 350,
+        "currency": "CZK",
+        "label": "~350 Kč"
+      },
+      "duration": {
+        "minutes": 120,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok",
+        "historia"
+      ],
+      "link": "https://www.nm.cz/en",
+      "image": {
+        "wiki": "National_Museum_(Prague)"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Bueno para cuando oscurece temprano."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "pasaje-lucerna",
+      "city": "praga",
+      "name": "Pasaje Lucerna y el caballo al revés",
+      "emoji": "🐴",
+      "tagline": "San Wenceslao montado en un caballo muerto",
+      "description": "Una galería Art Nouveau a la vuelta de Wenceslao, con la escultura de David Černý: San Wenceslao montado en la panza de un caballo colgado boca abajo. Arriba, el Café Lucerna de los años 30.",
+      "category": "foto",
+      "zone": "novemesto",
+      "lat": 50.0811,
+      "lng": 14.426,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "CZK",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 30,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "fotos",
+        "lluvia-ok"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Lucerna_(building)",
+        "file": "Palác Lucerna Praha 02.JPG"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Gratis, techado y a una cuadra de Wenceslao."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "cafes-historicos",
+      "city": "praga",
+      "name": "Cafés históricos: Louvre y Slavia",
+      "emoji": "☕",
+      "tagline": "Donde tomaban café Kafka y Havel",
+      "description": "El Café Louvre, de 1902, donde iban Kafka y Einstein, y el Slavia, frente al Teatro Nacional y con vista al Castillo, el de los disidentes. Buenos para escapar del frío.",
+      "category": "experiencia",
+      "zone": "novemesto",
+      "lat": 50.0821,
+      "lng": 14.4187,
+      "stops": [],
+      "price": {
+        "amount": 200,
+        "currency": "CZK",
+        "label": "~200 Kč"
+      },
+      "duration": {
+        "minutes": 60,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "08:00",
+          "22:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok",
+        "comida"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Café_Slavia"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Una pausa linda entre visitas."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "loreta",
+      "city": "praga",
+      "name": "Loreta",
+      "emoji": "🔔",
+      "tagline": "El santuario con el carillón de 27 campanas",
+      "description": "Un santuario barroco en Hradčany con una réplica de la Santa Casa, claustros pintados y un tesoro con una custodia de 6.222 diamantes. El carillón toca cada hora en punto. Queda entre Strahov y el Castillo.",
+      "category": "monumento",
+      "zone": "hradcany",
+      "lat": 50.0893,
+      "lng": 14.3915,
+      "stops": [],
+      "price": {
+        "amount": 280,
+        "currency": "CZK",
+        "label": "~280 Kč"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "17:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "historia"
+      ],
+      "link": "https://www.loreta.cz/en/",
+      "image": {
+        "wiki": "Loreto_(Prague)",
+        "file": "Loreta Monastery.png"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "De paso entre Strahov y el Castillo."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "opera-praga",
+      "city": "praga",
+      "name": "Ópera o ballet en el Teatro Nacional",
+      "emoji": "🎭",
+      "tagline": "Una función en el teatro dorado del Moldava",
+      "description": "El Teatro Nacional, sobre el río, o la Ópera Estatal, al lado del Museo Nacional: ópera o ballet en salas del siglo XIX. Hay entradas baratas para la galería.",
+      "category": "experiencia",
+      "zone": "novemesto",
+      "lat": 50.0809,
+      "lng": 14.4136,
+      "stops": [],
+      "price": {
+        "amount": 800,
+        "currency": "CZK",
+        "label": "~300 a 1500 Kč"
+      },
+      "duration": {
+        "minutes": 180,
+        "class": "media"
+      },
+      "outdoor": false,
+      "time_pref": "noche",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": true,
+        "note": "Ver la cartelera de esas noches en narodni-divadlo.cz.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "La programación del 26 y 27 de enero puede no estar publicada todavía."
+      ],
+      "tags": [
+        "noche",
+        "reserva",
+        "musica"
+      ],
+      "link": "https://www.narodni-divadlo.cz/en",
+      "image": {
+        "wiki": "National_Theatre_(Prague)",
+        "file": "National Theatre Prague 2026.JPG"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Alternativa al teatro negro si hay función."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "cripta-heydrich",
+      "city": "praga",
+      "name": "Iglesia de San Cirilo y Metodio: la cripta",
+      "emoji": "🪖",
+      "tagline": "Donde resistieron los que mataron a Heydrich",
+      "description": "En la cripta de esta iglesia se escondieron los paracaidistas que mataron a Reinhard Heydrich en 1942 y murieron resistiendo a las SS. Todavía se ven los agujeros de bala en la pared. Gratis, al lado de la Casa Danzante.",
+      "category": "museo",
+      "zone": "novemesto",
+      "lat": 50.0757,
+      "lng": 14.4171,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "CZK",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:00",
+          "17:00"
+        ]
+      },
+      "closed_days": [
+        "mon"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "historia",
+        "lluvia-ok"
+      ],
+      "link": "https://vhu.cz/muzea/ostatni-expozice/krypta/the-national-memorial-to-the-heroes-of-the-heydrich-terror/",
+      "image": {
+        "wiki": "National_Memorial_to_the_Heroes_of_the_Heydrich_Terror"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "Gratis, corto y una de las historias más fuertes de la ciudad."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "torre-puente-carlos",
+      "city": "praga",
+      "name": "Torre del Puente de Carlos",
+      "emoji": "🏰",
+      "tagline": "El puente y el Castillo desde arriba",
+      "description": "La torre gótica en la punta del Puente de Carlos del lado de la Ciudad Vieja. Arriba se ve todo el puente con el Castillo atrás. La primera hora después de abrir sale la mitad.",
+      "category": "mirador",
+      "zone": "staremesto",
+      "lat": 50.0862,
+      "lng": 14.4136,
+      "stops": [],
+      "price": {
+        "amount": 190,
+        "currency": "CZK",
+        "label": "~190 Kč"
+      },
+      "duration": {
+        "minutes": 30,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "vista"
+      ],
+      "link": "https://prague.eu/en/objevujte/old-town-bridge-tower/",
+      "image": {
+        "wiki": "Old_Town_Bridge_Tower"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "La mejor foto del puente, rápida."
+        }
+      },
+      "checked": false
+    },
+    {
       "id": "parlamento",
       "city": "budapest",
       "name": "Parlamento húngaro",
@@ -13108,7 +14056,9 @@
       },
       "flexible_location": false,
       "travel_note": null,
-      "warnings": [],
+      "warnings": [
+        "Viernes y sábados abre también de noche, de 22:00 a 3:00, con la pileta de la terraza."
+      ],
       "tags": [
         "lluvia-ok",
         "vista"
@@ -13925,6 +14875,1034 @@
         "claude_take": {
           "verdict": "no",
           "note": "Con solo dos días en Budapest, no vale la pena."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "bellas-artes",
+      "city": "budapest",
+      "name": "Museo de Bellas Artes",
+      "emoji": "🖼️",
+      "tagline": "El Greco, Goya y Rafael en la Plaza de los Héroes",
+      "description": "La gran pinacoteca de Budapest, con una de las mejores colecciones de El Greco fuera de España, más Goya, Rafael y la sala románica restaurada.",
+      "category": "museo",
+      "zone": "varosliget",
+      "lat": 47.5162,
+      "lng": 19.0764,
+      "stops": [],
+      "price": {
+        "amount": 4800,
+        "currency": "HUF",
+        "label": "~4.800 Ft"
+      },
+      "duration": {
+        "minutes": 150,
+        "class": "media"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [
+        "mon"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "lluvia-ok",
+        "arte"
+      ],
+      "link": "https://www.szepmuveszeti.hu/en/",
+      "image": {
+        "wiki": "Museum_of_Fine_Arts_(Budapest)"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Para un rato de lluvia o frío, al lado de la Plaza de los Héroes."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "casa-musica",
+      "city": "budapest",
+      "name": "Casa de la Música",
+      "emoji": "🎶",
+      "tagline": "El edificio con el techo lleno de agujeros",
+      "description": "Un edificio de Sou Fujimoto en el Városliget, con un techo calado por el que entran los árboles. Adentro, una muestra interactiva sobre la música y la Sound Dome, una cúpula de sonido envolvente.",
+      "category": "museo",
+      "zone": "varosliget",
+      "lat": 47.5131,
+      "lng": 19.0837,
+      "stops": [],
+      "price": {
+        "amount": 4500,
+        "currency": "HUF",
+        "label": "~4.500 Ft"
+      },
+      "duration": {
+        "minutes": 75,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [
+        "mon"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": true,
+        "note": "La muestra entra por turnos de 30 minutos: conviene reservar.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "Cierra los lunes y el primer martes de cada mes. Confirmar el horario de invierno en zenehaza.hu."
+      ],
+      "tags": [
+        "lluvia-ok",
+        "musica"
+      ],
+      "link": "https://zenehaza.hu/en",
+      "image": {
+        "wiki": "House_of_Music_Hungary",
+        "file": "Magyar Zene háza 2021 12 27.jpg"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "El edificio solo ya vale la vuelta."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "museo-etnografia",
+      "city": "budapest",
+      "name": "Museo de Etnografía y su techo",
+      "emoji": "🌿",
+      "tagline": "El techo verde que es un mirador gratis",
+      "description": "El museo nuevo del Városliget, con un techo de pasto en pendiente que se sube gratis y da vista al parque. Adentro, la cultura popular húngara y del mundo.",
+      "category": "museo",
+      "zone": "varosliget",
+      "lat": 47.5122,
+      "lng": 19.0807,
+      "stops": [],
+      "price": {
+        "amount": 3600,
+        "currency": "HUF",
+        "label": "Gratis el techo o ~3.600 Ft"
+      },
+      "duration": {
+        "minutes": 60,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [
+        "mon"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "vista",
+        "lluvia-ok"
+      ],
+      "link": "https://www.neprajz.hu/en/",
+      "image": {
+        "wiki": "Museum_of_Ethnography_(Budapest)"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "El techo es gratis y queda de paso por el parque."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "techo",
+          "label": "Subir al techo",
+          "price": {
+            "amount": 0,
+            "currency": "HUF",
+            "label": "Gratis"
+          },
+          "duration": {
+            "minutes": 20,
+            "class": "rapida"
+          },
+          "outdoor": true,
+          "hours": null
+        },
+        {
+          "id": "museo",
+          "label": "Entrar al museo",
+          "price": {
+            "amount": 3600,
+            "currency": "HUF",
+            "label": "~3.600 Ft"
+          },
+          "duration": {
+            "minutes": 90,
+            "class": "corta"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cueva-palvolgyi",
+      "city": "budapest",
+      "name": "Cueva Pál-völgyi",
+      "emoji": "🦇",
+      "tagline": "Una cueva bajo las colinas de Buda",
+      "description": "La cueva más larga de Hungría, a 11 °C todo el año: visita guiada de una hora por galerías, escaleras y pasillos angostos. Para los más aventureros hay espeleología de verdad en la de Mátyás-hegy, al lado.",
+      "category": "experiencia",
+      "zone": "afueras",
+      "lat": 47.5329,
+      "lng": 19.0161,
+      "stops": [],
+      "price": {
+        "amount": 4000,
+        "currency": "HUF",
+        "label": "~4.000 Ft"
+      },
+      "duration": {
+        "minutes": 75,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "17:00"
+        ]
+      },
+      "closed_days": [
+        "mon"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": "Bus 65 desde Kolosy tér (~15 min).",
+      "warnings": [
+        "Las visitas salen cada hora, de 10 a 16, con audioguía en inglés. Hay escaleras."
+      ],
+      "tags": [
+        "lluvia-ok",
+        "aventura"
+      ],
+      "link": "https://www.dunaipoly.hu/en/",
+      "image": {
+        "wiki": "Pál-völgy_Cave",
+        "file": "Pál-völgyi-barlang, 163.jpg"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Distinto a todo lo demás; queda a trasmano."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "biblioteca-szabo-ervin",
+      "city": "budapest",
+      "name": "Biblioteca Szabó Ervin",
+      "emoji": "📖",
+      "tagline": "Una biblioteca en un palacio neobarroco",
+      "description": "La biblioteca central de Budapest ocupa el palacio Wenckheim: en el cuarto piso, salones con boiserie, arañas y una escalera de caracol de libros. Se entra con un pase de día barato.",
+      "category": "museo",
+      "zone": "centro",
+      "lat": 47.4895,
+      "lng": 19.0649,
+      "stops": [],
+      "price": {
+        "amount": 1500,
+        "currency": "HUF",
+        "label": "~1.500 Ft"
+      },
+      "duration": {
+        "minutes": 30,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "20:00"
+        ]
+      },
+      "closed_days": [
+        "sat",
+        "sun"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "Cierra los fines de semana y a veces por eventos."
+      ],
+      "tags": [
+        "lluvia-ok",
+        "fotos"
+      ],
+      "link": "https://www.fszek.hu/",
+      "image": {
+        "wiki": "Metropolitan_Ervin_Szabó_Library"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Joya escondida, solo jueves o viernes."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "sinagogas-rumbach-kazinczy",
+      "city": "budapest",
+      "name": "Sinagogas Rumbach y Kazinczy",
+      "emoji": "✡️",
+      "tagline": "Las otras dos sinagogas del barrio judío",
+      "description": "La sinagoga Rumbach, de estilo morisco y restaurada hace poco, y la Kazinczy, ortodoxa y Art Nouveau. Con la Dohány completan el 'triángulo' del barrio judío.",
+      "category": "museo",
+      "zone": "judio",
+      "lat": 47.4979,
+      "lng": 19.0589,
+      "stops": [],
+      "price": {
+        "amount": 3000,
+        "currency": "HUF",
+        "label": "~3.000 Ft"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "16:00"
+        ],
+        "fri": [
+          "10:00",
+          "14:00"
+        ]
+      },
+      "closed_days": [
+        "sat"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "En invierno la Rumbach puede abrir menos días: confirmar antes."
+      ],
+      "tags": [
+        "historia",
+        "lluvia-ok"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Rumbach_Street_Synagogue"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Para completar el barrio judío, si ya fueron a la Dohány."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "budapest-eye",
+      "city": "budapest",
+      "name": "Budapest Eye",
+      "emoji": "🎡",
+      "tagline": "La vuelta al mundo del centro",
+      "description": "La rueda de 65 metros en Erzsébet tér: unos 10 minutos con vista a la Basílica, el Parlamento y el Castillo. De noche, con todo iluminado, está mejor.",
+      "category": "mirador",
+      "zone": "centro",
+      "lat": 47.4983,
+      "lng": 19.0533,
+      "stops": [],
+      "price": {
+        "amount": 4000,
+        "currency": "HUF",
+        "label": "~4.000 Ft"
+      },
+      "duration": {
+        "minutes": 20,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "11:00",
+          "23:00"
+        ],
+        "fri": [
+          "11:00",
+          "23:59"
+        ],
+        "sat": [
+          "11:00",
+          "23:59"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "vista",
+        "noche"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Budapest_Eye",
+        "file": "Budapest Eye at night.jpg"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Rápido y lindo de noche, pero caro para lo que dura."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "bares-vino",
+      "city": "budapest",
+      "name": "Bares de vino húngaro: Doblo y Kadarka",
+      "emoji": "🍷",
+      "tagline": "Tokaji y tintos de Eger en el barrio judío",
+      "description": "Doblo, en Dob utca, y Kadarka, en Király utca, tienen más de 100 vinos húngaros por copa: Tokaji, Egri Bikavér, Kadarka. Quedan a pasos del alojamiento.",
+      "category": "noche",
+      "zone": "judio",
+      "lat": 47.4981,
+      "lng": 19.0609,
+      "stops": [],
+      "price": {
+        "amount": 3000,
+        "currency": "HUF",
+        "label": "~1.500 Ft la copa"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "noche",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "noche",
+        "vino"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Hungarian_wine",
+        "file": "Tokaji wine.jpg"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Al lado de casa, y el vino húngaro sorprende."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "cerveza-elesztohaz",
+      "city": "budapest",
+      "name": "Élesztőház: cerveza artesanal",
+      "emoji": "🍺",
+      "tagline": "Más de 20 canillas en una ex fábrica de vidrio",
+      "description": "El bar de cerveza artesanal más grande de Budapest, con más de 20 canillas húngaras y una cervecería propia en el patio de una vieja fábrica, en el distrito IX.",
+      "category": "noche",
+      "zone": "centro",
+      "lat": 47.4836,
+      "lng": 19.0727,
+      "stops": [],
+      "price": {
+        "amount": 2000,
+        "currency": "HUF",
+        "label": "~1.200 Ft la pinta"
+      },
+      "duration": {
+        "minutes": 90,
+        "class": "corta"
+      },
+      "outdoor": false,
+      "time_pref": "noche",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "noche",
+        "cerveza"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Ferencváros"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Si les tiran más las artesanales que los ruin bars."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "opera-concierto-budapest",
+      "city": "budapest",
+      "name": "Una función en la Ópera o la Academia Liszt",
+      "emoji": "🎼",
+      "tagline": "Música de verdad, no solo el tour",
+      "description": "Una función en la Ópera Estatal, recién restaurada, o un concierto en la sala Art Nouveau de la Academia Liszt. Las dos quedan a pasos del alojamiento.",
+      "category": "experiencia",
+      "zone": "andrassy",
+      "lat": 47.5029,
+      "lng": 19.0582,
+      "stops": [],
+      "price": {
+        "amount": 8000,
+        "currency": "HUF",
+        "label": "~4.000 a 15.000 Ft"
+      },
+      "duration": {
+        "minutes": 150,
+        "class": "media"
+      },
+      "outdoor": false,
+      "time_pref": "noche",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": true,
+        "note": "Ver la cartelera en opera.hu y zeneakademia.hu.",
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "La programación del 28 y 29 de enero todavía no está publicada."
+      ],
+      "tags": [
+        "noche",
+        "reserva",
+        "musica"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Hungarian_State_Opera"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Si hay algo bueno esas noches, vale mucho la pena."
+        }
+      },
+      "checked": false,
+      "variants": [
+        {
+          "id": "opera",
+          "label": "Ópera o ballet en la Ópera Estatal",
+          "price": {
+            "amount": 8000,
+            "currency": "HUF",
+            "label": "~4.000 a 15.000 Ft"
+          },
+          "duration": {
+            "minutes": 180,
+            "class": "media"
+          }
+        },
+        {
+          "id": "liszt",
+          "label": "Concierto en la Academia Liszt",
+          "price": {
+            "amount": 6000,
+            "currency": "HUF",
+            "label": "~4.000 a 10.000 Ft"
+          },
+          "duration": {
+            "minutes": 120,
+            "class": "corta"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tren-ninos",
+      "city": "budapest",
+      "name": "Tren de los Niños y los cerros de Buda",
+      "emoji": "🚂",
+      "tagline": "Un tren manejado por chicos en el bosque",
+      "description": "El Gyermekvasút: un tren de trocha angosta por los cerros de Buda donde todo el personal, salvo el maquinista, son chicos de 10 a 14 años. Se combina con el tren de cremallera y el telesilla de Zugliget.",
+      "category": "excursion",
+      "zone": "afueras",
+      "lat": 47.4929,
+      "lng": 18.9827,
+      "stops": [],
+      "price": {
+        "amount": 1400,
+        "currency": "HUF",
+        "label": "~1.400 Ft"
+      },
+      "duration": {
+        "minutes": 180,
+        "class": "media"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:00",
+          "16:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": "Tranvía 56 o 59 hasta Városmajor y tren de cremallera (60) hasta Széchenyi-hegy.",
+      "warnings": [
+        "En invierno algunos lunes no funciona y el telesilla para los lunes de semanas pares."
+      ],
+      "tags": [
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Children's_Railway_(Budapest)"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "no",
+          "note": "Curioso, pero es medio día y en enero oscurece temprano."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "recodo-danubio",
+      "city": "budapest",
+      "name": "Recodo del Danubio: Esztergom",
+      "emoji": "⛪",
+      "tagline": "La basílica más grande de Hungría sobre el río",
+      "description": "Excursión a 1 h 15 en tren: la basílica de Esztergom, enorme, sobre la frontera con Eslovaquia, con la cúpula con vista al Danubio. Se puede sumar Visegrád y su castillo.",
+      "category": "excursion",
+      "zone": "recodo",
+      "lat": 47.7991,
+      "lng": 18.7365,
+      "stops": [],
+      "price": {
+        "amount": 2000,
+        "currency": "HUF",
+        "label": "~2.000 Ft + tren"
+      },
+      "duration": {
+        "minutes": 360,
+        "class": "dia"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "08:00",
+          "18:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": "Tren desde Nyugati (~1 h 15) hasta Esztergom.",
+      "warnings": [],
+      "tags": [
+        "vista",
+        "historia"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Esztergom_Basilica"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "no",
+          "note": "Con dos días en Budapest, no da."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "iglesia-cueva",
+      "city": "budapest",
+      "name": "Iglesia de la Cueva",
+      "emoji": "🕯️",
+      "tagline": "Una iglesia dentro de la colina Gellért",
+      "description": "Una capilla de los monjes paulinos excavada en la roca de la colina Gellért, frente al puente de la Libertad. La entrada incluye audioguía.",
+      "category": "monumento",
+      "zone": "gellert",
+      "lat": 47.4849,
+      "lng": 19.0522,
+      "stops": [],
+      "price": {
+        "amount": 1400,
+        "currency": "HUF",
+        "label": "~1.400 Ft"
+      },
+      "duration": {
+        "minutes": 30,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "09:30",
+          "19:30"
+        ]
+      },
+      "closed_days": [
+        "sun"
+      ],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "Durante la misa de las 17:00 no se puede visitar."
+      ],
+      "tags": [
+        "lluvia-ok"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Gellért_Hill_Cave"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Rápida y de paso al subir a la Citadella."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "plaza-libertad",
+      "city": "budapest",
+      "name": "Plaza de la Libertad",
+      "emoji": "🗽",
+      "tagline": "Un memorial soviético, Reagan y la embajada de EE. UU.",
+      "description": "La plaza entre el Parlamento y la Basílica: el último memorial soviético de la ciudad frente a la embajada de Estados Unidos, una estatua de Ronald Reagan caminando y el polémico monumento a la ocupación alemana.",
+      "category": "monumento",
+      "zone": "parlamento",
+      "lat": 47.5032,
+      "lng": 19.0507,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "HUF",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 20,
+        "class": "rapida"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": null,
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "historia",
+        "fotos"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Liberty_Square_(Budapest)"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "si",
+          "note": "De paso entre el Parlamento y la Basílica."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "laberinto-castillo",
+      "city": "budapest",
+      "name": "Laberinto del Castillo de Buda",
+      "emoji": "🕳️",
+      "tagline": "Túneles en la roca bajo el Castillo",
+      "description": "Cuevas y pasillos bajo la colina del Castillo, usados como refugio y prisión: según la leyenda, ahí estuvo preso Drácula. Se recorren a media luz.",
+      "category": "experiencia",
+      "zone": "castillo",
+      "lat": 47.501,
+      "lng": 19.034,
+      "stops": [],
+      "price": {
+        "amount": 5000,
+        "currency": "HUF",
+        "label": "~5.000 Ft"
+      },
+      "duration": {
+        "minutes": 45,
+        "class": "rapida"
+      },
+      "outdoor": false,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "10:00",
+          "19:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [
+        "Muchas reseñas dicen que es caro para lo que es."
+      ],
+      "tags": [
+        "lluvia-ok"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Buda_Castle_Labyrinth",
+        "file": "Buda Castle Labyrinth (5477335408).jpg"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "no",
+          "note": "Si van al Hospital en la Roca, este sobra."
+        }
+      },
+      "checked": false
+    },
+    {
+      "id": "cementerio-kerepesi",
+      "city": "budapest",
+      "name": "Cementerio Kerepesi",
+      "emoji": "🪦",
+      "tagline": "El panteón nacional húngaro",
+      "description": "Un cementerio del siglo XIX con mausoleos enormes (Kossuth, Batthyány, Deák), la parcela de los líderes comunistas y la tumba de los de 1956. Muy tranquilo y gratis.",
+      "category": "paseo",
+      "zone": "centro",
+      "lat": 47.494,
+      "lng": 19.0927,
+      "stops": [],
+      "price": {
+        "amount": 0,
+        "currency": "HUF",
+        "label": "Gratis"
+      },
+      "duration": {
+        "minutes": 75,
+        "class": "corta"
+      },
+      "outdoor": true,
+      "time_pref": "cualquiera",
+      "hours": {
+        "default": [
+          "07:30",
+          "17:00"
+        ]
+      },
+      "closed_days": [],
+      "only_days": [],
+      "preferred_days": [],
+      "slots": [],
+      "booking": {
+        "required": false,
+        "note": null,
+        "hint": null
+      },
+      "flexible_location": false,
+      "travel_note": null,
+      "warnings": [],
+      "tags": [
+        "historia",
+        "exterior"
+      ],
+      "link": null,
+      "image": {
+        "wiki": "Kerepesi_Cemetery"
+      },
+      "hidden": {
+        "ari_rating": null,
+        "ari_note": null,
+        "claude_take": {
+          "verdict": "quizas",
+          "note": "Para los de historia; cierra temprano en invierno."
         }
       },
       "checked": false
