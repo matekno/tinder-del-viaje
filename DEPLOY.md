@@ -54,7 +54,7 @@ docker rm -f tinder-del-viaje
 # y el mismo docker run de arriba
 ```
 
-Los votos quedan en el volumen. Si cambió `data/mazo.json`, las cartas se actualizan solas al arrancar: los votos existentes se conservan y las cartas que se sacaron quedan inactivas. Las cartas agregadas desde la app también están en el volumen y no se tocan.
+Los votos quedan en el volumen, y también lo que cada uno marca en `/papeles` (los links de Drive que pega y lo que "no hace falta"): `data/papeles.json` es solo el mapa de la carpeta que se leyó con el conector, y se suma a eso. Si cambió `data/mazo.json`, las cartas se actualizan solas al arrancar: los votos existentes se conservan y las cartas que se sacaron quedan inactivas. Las cartas agregadas desde la app también están en el volumen y no se tocan.
 
 ## Backup
 

@@ -1,13 +1,15 @@
 "use client";
 
-// Papeles: lo de cada uno o lo de todos. Los archivos se suben a Drive; acá se ve qué hay, qué falta y dónde va cada cosa.
-// Quién se mira queda en el link (?quien=todos, ?quien=Romi), para mandarlo por el grupo.
+// Papeles: lo de cada uno o lo de todos. Los archivos se suben a Drive; acá se ve qué hay, qué falta y dónde va cada cosa,
+// y cada uno pega el link de lo que subió (o marca que no le hace falta). Quién se mira queda en el link
+// (?quien=todos, ?quien=Romi), para mandarlo por el grupo.
 import { useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { PhoneHeader } from "@/components/PhoneHeader";
 import { useMember } from "@/lib/client";
 import { shortDate, type Item, type Papeles } from "@/lib/papeles";
 import { cx } from "@/lib/ui";
+import { PaperActions } from "./actions";
 import { GroupPapers } from "./GroupPapers";
 import { PersonPapers } from "./PersonPapers";
 import { todayIso } from "./parts";
@@ -53,14 +55,17 @@ export function PapersView({ members, items, papeles, pending }: Props) {
         ))}
       </div>
 
-      {who === ALL ? (
-        <GroupPapers items={items} papeles={papeles} members={members} today={today} onPick={pick} />
-      ) : (
-        <PersonPapers items={items} papeles={papeles} member={who} mine={who === me} pending={pending} today={today} />
-      )}
+      <PaperActions me={me} members={members} items={items} papeles={papeles}>
+        {who === ALL ? (
+          <GroupPapers items={items} papeles={papeles} members={members} today={today} onPick={pick} />
+        ) : (
+          <PersonPapers items={items} papeles={papeles} member={who} mine={who === me} pending={pending} today={today} />
+        )}
+      </PaperActions>
 
       <p className="mt-6 px-6 text-center text-xs text-muted">
-        Drive leído el {shortDate(papeles.updated)}. Si subiste algo y acá no aparece, avisale a Rapo para que lo sincronice.
+        Si subiste algo a Drive, tocá &quot;Ya lo subí&quot; y pegá el link: aparece al instante para todos. Lo demás sale de leer la carpeta el{" "}
+        {shortDate(papeles.updated)}.
       </p>
     </main>
   );

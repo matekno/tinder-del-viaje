@@ -1,24 +1,48 @@
 // Los papeles del viaje: qué necesita cada uno y dónde está cada cosa en Drive. Los archivos viven en Drive, nunca en la app.
 // - Lo que hace falta sale del viaje (data/viaje.json: cada tramo y cada alojamiento), de los documentos que pide cada
 //   país y de las entradas del itinerario definitivo de cada ciudad (tickets.ts).
-// - Lo que ya está subido sale de data/papeles.json, el mapa de la carpeta de Drive. No se actualiza solo: se regenera
-//   leyendo la carpeta. El repo es público: ahí no van códigos de reserva ni nombres reales, solo el id de Drive.
+// - Lo que ya está subido es la suma de dos cosas: data/papeles.json, el mapa de la carpeta de Drive (se regenera a mano
+//   leyendo la carpeta), y los links que cada uno pega desde la app, que se guardan en la base y aparecen al instante.
+//   El repo es público: en el mapa no van códigos de reserva ni nombres reales, solo el id de Drive.
+// - Lo que alguien no necesita ("no hace falta") se marca desde la app y también queda en la base.
 // Un papel es uno solo para todos los que lo necesitan (la reserva del Airbnb, el pasaporte de cada uno): cada archivo
 // dice a quiénes cubre, así una reserva del grupo vale para todos y un pasaje individual solo para su dueño.
 import type { Journey, Leg } from "./journey";
 
-export type PaperFile = { id: string; url: string; label: string; folder: string; who: string[]; for: string[] };
+// id: el id de Drive en los del mapa; en los que se pegaron desde la app, el de esa marca ("app-…"), que se puede borrar.
+export type PaperFile = {
+  id: string;
+  url: string;
+  label: string;
+  folder: string;
+  who: string[];
+  for: string[];
+  added?: { by: string | null; at: string }; // solo en los que se pegaron desde la app
+};
 
 // Algo que alguien no necesita aunque el viaje diga que sí (por ejemplo, dormir en lo de un familiar, sin reserva).
 export type NotNeeded = { for: string; who: string[]; why: string };
 
-export type Papeles = {
+// data/papeles.json: la carpeta de Drive leída con el conector.
+export type DriveMap = {
   updated: string;
   root: string; // la carpeta "EUROBARADERO · Nueva organización"
   folders: Record<string, string>; // "03 Londres", "00 Personal/Rapo"… -> url
   files: PaperFile[];
-  notNeeded: NotNeeded[];
 };
+
+// Lo que marcó el grupo desde la app (la base).
+export type Marks = { files: PaperFile[]; skips: NotNeeded[] };
+
+// Lo que se ve: el mapa de Drive más lo marcado desde la app.
+export type Papeles = DriveMap & { notNeeded: NotNeeded[] };
+
+// Si el mapa ya tiene un archivo que alguien pegó desde la app (porque se volvió a leer la carpeta), queda el del mapa.
+export function withMarks(map: DriveMap, marks: Marks): Papeles {
+  const inMap = (f: PaperFile) =>
+    map.files.some((g) => g.url === f.url && f.for.every((k) => g.for.includes(k)) && f.who.every((m) => g.who.includes(m)));
+  return { ...map, files: [...map.files, ...marks.files.filter((f) => !inMap(f))], notNeeded: marks.skips };
+}
 
 // Una entrada o un turno del itinerario definitivo (lo arma tickets.ts en el servidor).
 export type Ticket = {
@@ -62,6 +86,25 @@ export const CATEGORIES: Category[] = [
   { id: "ticket", label: "Entradas" },
 ];
 const categoryOf = (k: Kind): Category["id"] => (k === "doc" ? "doc" : k === "ticket" ? "ticket" : "viaje");
+
+// Etiquetas para el link que se pega: cortas, para que se entienda qué es sin abrirlo. Si no se elige, va la primera.
+const LABELS: Record<string, string[]> = {
+  "doc:pasaporte": ["Foto", "Pasaporte"],
+  "doc:dni": ["Frente", "Dorso", "Frente y dorso"],
+  "doc:eta-israel": ["ETA aprobada", "Captura"],
+  "doc:eta-uk": ["ETA aprobada", "Captura"],
+  "doc:seguro": ["Póliza", "Captura"],
+  leg: ["Pasaje", "Pase de abordar", "Reserva", "Factura", "Captura"],
+  stay: ["Reserva", "Confirmación", "Factura", "Captura"],
+  ticket: ["Entrada", "Reserva", "Captura"],
+  doc: ["Foto", "Captura"],
+};
+export const labelsFor = (it: Item) => LABELS[it.key] ?? LABELS[it.kind];
+
+export const LABEL_MAX = 40;
+export const WHY_MAX = 120;
+// Un texto corto, en una línea (la etiqueta de un link, por qué algo no hace falta).
+export const oneLine = (x: unknown, max: number) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, max).trim() : "");
 
 // Cada lugar tiene su carpeta. Un pasaje va en la carpeta del lugar al que lleva; la vuelta a casa, en "10 Vuelta".
 export const PLACE_FOLDER: Record<string, string> = {
