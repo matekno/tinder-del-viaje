@@ -79,6 +79,13 @@ function Cities({ trip, member, agendas }: { trip: Trip; member: string; agendas
         </div>
         <span className="text-2xl text-muted">›</span>
       </Link>
+      <Link href="/papeles" className="mx-5 mt-3 flex items-center justify-between gap-3 rounded-3xl border border-line bg-surface p-5">
+        <div>
+          <div className="font-display text-2xl font-extrabold">📁 Papeles</div>
+          <div className="mt-1 text-sm text-muted">Pasajes, reservas, entradas y documentos: qué hay en Drive y qué falta.</div>
+        </div>
+        <span className="text-2xl text-muted">›</span>
+      </Link>
       <div className="mt-6 space-y-4 px-5">
         {trip.cities.map((c) => {
           const total = progress?.total[c.id] ?? 0;
