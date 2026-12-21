@@ -1,7 +1,11 @@
+"use client";
+
 // Lo que comparten la vista de cada uno y la del grupo: el estado de un papel, sus links y los totales.
+import { useState } from "react";
 import type { Item, PaperFile, Stat } from "@/lib/papeles";
 import { shortDate } from "@/lib/papeles";
 import { cx, joinEs } from "@/lib/ui";
+import { usePaperActions } from "./context";
 
 export const todayIso = () => {
   const d = new Date();
@@ -43,6 +47,54 @@ export function Ext({ href, children, tone = "file" }: { href: string; children:
   );
 }
 
+// Lo que se hace desde la app con un papel: marcar que ya se subió, sumar otro link, decir que no hace falta.
+export function Btn({ onClick, children, tone = "plain" }: { onClick: () => void; children: React.ReactNode; tone?: "main" | "plain" | "quiet" }) {
+  const look = { main: "bg-must text-black", plain: "bg-white/10", quiet: "text-muted underline decoration-white/20 underline-offset-4" }[tone];
+  return (
+    <button type="button" onClick={onClick} className={cx("inline-flex items-center gap-1 rounded-full py-1.5 text-sm font-semibold", tone === "quiet" ? "px-1" : "px-3", look)}>
+      {children}
+    </button>
+  );
+}
+
+// Un archivo. Si se pegó desde la app, se puede borrar (solo el link: el archivo sigue en Drive). Antes pregunta ahí mismo.
+function FileLink({ f, children }: { f: PaperFile; children: React.ReactNode }) {
+  const actions = usePaperActions();
+  const [asking, setAsking] = useState(false);
+  if (!f.added || !actions) return <Ext href={f.url}>{children}</Ext>;
+  if (asking)
+    return (
+      <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-no/15 py-1 pl-3 pr-1 text-sm" role="group" aria-label={`Borrar el link ${f.label}`}>
+        <span className="font-semibold text-no">¿Borrar el link?</span>
+        <span className="text-xs text-muted">El archivo queda en Drive.</span>
+        <span className="flex gap-1">
+          <button type="button" onClick={() => actions.remove(f)} className="rounded-full bg-no px-3 py-1 font-bold text-black">
+            Borrar
+          </button>
+          <button type="button" onClick={() => setAsking(false)} className="rounded-full px-2 py-1 font-semibold text-muted">
+            No
+          </button>
+        </span>
+      </span>
+    );
+  const by = `Lo cargó ${f.added.by ?? "alguien"} el ${shortDate(f.added.at.slice(0, 10))} desde la app`;
+  return (
+    <span className="inline-flex items-center rounded-full bg-white/10">
+      <a href={f.url} target="_blank" rel="noreferrer" title={by} className="inline-flex items-center gap-1 py-1.5 pl-3 pr-1 text-sm font-semibold">
+        {children} ↗
+      </a>
+      <button
+        type="button"
+        onClick={() => setAsking(true)}
+        className="flex h-8 w-8 items-center justify-center rounded-full text-xs text-muted"
+        aria-label={`Borrar el link ${f.label}`}
+      >
+        ✕
+      </button>
+    </span>
+  );
+}
+
 // Los archivos de un papel. En la vista del grupo, varios con la misma etiqueta van juntos y cada uno dice de quién es
 // ("Pasaje: Rapo · Romi · …", "Reserva de Iberia: Ari, Colton, Mati y Uri · Romi · Rapo"). Uno solo dice a quiénes cubre,
 // salvo que cubra a todos.
@@ -60,17 +112,17 @@ export function Files({ files, everyone }: { files: PaperFile[]; everyone?: stri
             <span key={label} className="flex flex-wrap items-center gap-1.5">
               <span className="text-sm text-muted">{label}:</span>
               {group.map((f) => (
-                <Ext key={f.id} href={f.url}>
+                <FileLink key={f.id} f={f}>
                   {everyone.every((m) => f.who.includes(m)) ? "todos" : joinEs(f.who)}
-                </Ext>
+                </FileLink>
               ))}
             </span>
           );
         return group.map((f) => (
-          <Ext key={f.id} href={f.url}>
+          <FileLink key={f.id} f={f}>
             {label}
             {everyone && !everyone.every((m) => f.who.includes(m)) ? ` · ${joinEs(f.who)}` : ""}
-          </Ext>
+          </FileLink>
         ));
       })}
     </div>
@@ -113,4 +165,4 @@ export function Stats({ stats, tone }: { stats: Stat[]; tone: "persona" | "grupo
   );
 }
 
-export const ACCESS = "Los archivos se suben a Drive, no a la app. Los links abren con tu cuenta de Google si te compartieron la carpeta.";
+export const ACCESS = "Los archivos se suben a Drive, no a la app: acá solo se pega el link. Los links abren con tu cuenta de Google si te compartieron la carpeta.";

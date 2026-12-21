@@ -6,13 +6,13 @@ import transporte from "../../data/transporte.json";
 import viaje from "../../data/viaje.json";
 import papelesData from "../../data/papeles.json";
 import type { Journey } from "./journey";
-import type { Papeles } from "./papeles";
+import type { DriveMap } from "./papeles";
 import { withSchedule } from "./schedule";
 import type { Card, CityId, Transport, Trip } from "./types";
 
 export const journey = viaje as unknown as Journey;
-// Dónde está cada papel en Drive (los archivos viven allá, no en la app).
-export const papeles = papelesData as unknown as Papeles;
+// El mapa de la carpeta de Drive (los archivos viven allá, no en la app). Lo que se marca desde la app se suma en papelesServer.ts.
+export const driveMap = papelesData as unknown as DriveMap;
 // Los días y los votantes de cada ciudad salen del viaje real; el mazo solo aporta los datos de cada día (qué abre, qué cierra).
 const deck = mazo.trip as unknown as Trip;
 export const trip: Trip = { ...deck, cities: deck.cities.map((c) => withSchedule(journey, c)) };

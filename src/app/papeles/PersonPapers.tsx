@@ -1,9 +1,11 @@
 "use client";
 
 // Los papeles de una persona: sus documentos y, en el orden del viaje, cada etapa con sus pasajes, alojamientos y entradas.
-// Cada papel lleva al archivo en Drive o, si falta, a la carpeta donde se sube. Lo que ya pasó queda plegado al final.
+// Cada papel lleva al archivo en Drive o, si falta, a la carpeta donde se sube y a "Ya lo subí", para pegar el link ahí
+// mismo. Lo que ya pasó queda plegado al final.
 import { filesOf, folderOf, has, personPlan, shortDate, type Item, type Papeles, type Stage } from "@/lib/papeles";
-import { ACCESS, Dot, Due, Ext, Files, Stats, Title } from "./parts";
+import { usePaperActions } from "./context";
+import { ACCESS, Btn, Dot, Due, Ext, Files, Stats, Title } from "./parts";
 
 type Props = { items: Item[]; papeles: Papeles; member: string; mine: boolean; pending: string[]; today: string };
 
@@ -104,6 +106,7 @@ function StageCard({ stage, member, papeles, today, inside }: { stage: Stage; me
 }
 
 function Row({ it, member, papeles, today }: { it: Item; member: string; papeles: Papeles; today: string }) {
+  const actions = usePaperActions();
   const ok = has(it, member);
   const skip = !ok ? it.skipped[member] : undefined;
   const folder = folderOf(papeles, it, member);
@@ -116,21 +119,47 @@ function Row({ it, member, papeles, today }: { it: Item; member: string; papeles
         <Title it={it} />
         {it.detail && <div className="mt-0.5 text-sm text-muted">{it.detail}</div>}
         {ok ? (
-          <Files files={filesOf(it, member)} />
+          <>
+            <Files files={filesOf(it, member)} />
+            {actions && (
+              <div className="mt-2">
+                <Btn tone="quiet" onClick={() => actions.open(it, member, "link")}>
+                  + Sumar otro link
+                </Btn>
+              </div>
+            )}
+          </>
         ) : skip ? (
-          <div className="mt-1 text-sm text-muted">No hace falta: {skip}.</div>
+          <div className="mt-1 text-sm text-muted">
+            No hace falta: {skip}.{" "}
+            {actions && (
+              <Btn tone="quiet" onClick={() => actions.unskip(it, member)}>
+                Deshacer
+              </Btn>
+            )}
+          </div>
         ) : (
           <>
             {it.due && <Due due={it.due} today={today} />}
             {it.hint && <div className="mt-1 text-sm text-white/80">{it.hint}</div>}
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               <Ext href={folder.url} tone="upload">
                 Subir a {folder.name}
               </Ext>
+              {actions && (
+                <Btn tone="main" onClick={() => actions.open(it, member, "link")}>
+                  Ya lo subí
+                </Btn>
+              )}
               {it.buy && (
                 <Ext href={it.buy} tone="buy">
                   Dónde se saca
                 </Ext>
+              )}
+              {actions && (
+                <Btn tone="quiet" onClick={() => actions.open(it, member, "skip")}>
+                  No hace falta
+                </Btn>
               )}
             </div>
           </>

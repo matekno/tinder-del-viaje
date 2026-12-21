@@ -5,6 +5,7 @@ import path from "node:path";
 import { CITY_IDS, photos, seedCards, trip } from "./data";
 import type { Block, Draft, DraftMeta, LogEntry } from "./draft";
 import type { CardNote, CardNotes } from "./notes";
+import type { Marks, NotNeeded, PaperFile } from "./papeles";
 import type { Card, CityId, Decision, DecisionStatus, MyVote, VoteValue } from "./types";
 
 const SCHEMA = `
@@ -51,6 +52,27 @@ CREATE TABLE IF NOT EXISTS card_notes (
   text TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   updated_by TEXT
+);
+CREATE TABLE IF NOT EXISTS paper_links (
+  id TEXT PRIMARY KEY,
+  paper TEXT NOT NULL,
+  drive_id TEXT NOT NULL,
+  url TEXT NOT NULL,
+  label TEXT NOT NULL,
+  folder TEXT NOT NULL,
+  who TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  created_by TEXT,
+  deleted_at TEXT,
+  deleted_by TEXT
+);
+CREATE TABLE IF NOT EXISTS paper_skips (
+  paper TEXT NOT NULL,
+  member TEXT NOT NULL,
+  why TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  updated_by TEXT,
+  PRIMARY KEY (paper, member)
 );
 `;
 
@@ -297,6 +319,85 @@ export function saveCardNote(cardId: string, text: string, base: string, by: str
         .run(cardId, text, new Date().toISOString(), by);
     return { ok: true, note: getCardNote(cardId) };
   })();
+}
+
+// ---------- Papeles marcados desde la app ----------
+// Los archivos viven en Drive: acá queda solo el link que pegó alguien, de qué papel es y a quiénes cubre. Se suma al
+// mapa de Drive (data/papeles.json). Un link borrado queda marcado, no se pierde. "No hace falta" es uno por persona y papel.
+
+type LinkRow = { id: string; paper: string; url: string; label: string; folder: string; who: string; created_at: string; created_by: string | null };
+
+const toFile = (r: LinkRow): PaperFile => ({
+  id: r.id,
+  url: r.url,
+  label: r.label,
+  folder: r.folder,
+  who: JSON.parse(r.who) as string[],
+  for: [r.paper],
+  added: { by: r.created_by, at: r.created_at },
+});
+
+export function getPaperMarks(): Marks {
+  const conn = db();
+  const links = conn
+    .prepare("SELECT id, paper, url, label, folder, who, created_at, created_by FROM paper_links WHERE deleted_at IS NULL ORDER BY created_at, id")
+    .all() as LinkRow[];
+  const skips = conn.prepare("SELECT paper, member, why FROM paper_skips ORDER BY updated_at, member").all() as { paper: string; member: string; why: string }[];
+  return {
+    files: links.map(toFile),
+    skips: skips.map((s): NotNeeded => ({ for: s.paper, who: [s.member], why: s.why })),
+  };
+}
+
+// Si ese mismo archivo de Drive ya se pegó para ese papel: es uno solo, y a quiénes cubre se va ampliando.
+export function findPaperLink(paper: string, driveId: string): { id: string; who: string[] } | null {
+  const row = db().prepare("SELECT id, who FROM paper_links WHERE paper = ? AND drive_id = ? AND deleted_at IS NULL ORDER BY created_at LIMIT 1").get(paper, driveId) as
+    | { id: string; who: string }
+    | undefined;
+  return row ? { id: row.id, who: JSON.parse(row.who) as string[] } : null;
+}
+
+export function widenPaperLink(id: string, who: string[]) {
+  db().prepare("UPDATE paper_links SET who = ? WHERE id = ? AND deleted_at IS NULL").run(JSON.stringify(who), id);
+}
+
+export function addPaperLink(link: { paper: string; driveId: string; url: string; label: string; folder: string; who: string[] }, by: string): PaperFile {
+  const row: LinkRow = {
+    id: `app-${crypto.randomBytes(6).toString("hex")}`,
+    paper: link.paper,
+    url: link.url,
+    label: link.label,
+    folder: link.folder,
+    who: JSON.stringify(link.who),
+    created_at: new Date().toISOString(),
+    created_by: by,
+  };
+  db()
+    .prepare("INSERT INTO paper_links (id, paper, drive_id, url, label, folder, who, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .run(row.id, row.paper, link.driveId, row.url, row.label, row.folder, row.who, row.created_at, row.created_by);
+  return toFile(row);
+}
+
+// Solo los links que se pegaron desde la app: los del mapa de Drive se cambian volviendo a leer la carpeta.
+export function removePaperLink(id: string, by: string) {
+  const done = db().prepare("UPDATE paper_links SET deleted_at = ?, deleted_by = ? WHERE id = ? AND deleted_at IS NULL").run(new Date().toISOString(), by, id);
+  return done.changes === 1;
+}
+
+export function setPaperSkips(paper: string, who: string[], why: string, by: string) {
+  const conn = db();
+  const upsert = conn.prepare(
+    `INSERT INTO paper_skips (paper, member, why, updated_at, updated_by) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(paper, member) DO UPDATE SET why = excluded.why, updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
+  );
+  const now = new Date().toISOString();
+  conn.transaction(() => {
+    for (const m of who) upsert.run(paper, m, why, now, by);
+  })();
+}
+
+export function removePaperSkip(paper: string, member: string) {
+  return db().prepare("DELETE FROM paper_skips WHERE paper = ? AND member = ?").run(paper, member).changes === 1;
 }
 
 // ---------- Votos ----------

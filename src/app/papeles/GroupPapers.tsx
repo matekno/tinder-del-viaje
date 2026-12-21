@@ -1,13 +1,14 @@
 "use client";
 
 // Los papeles de todos: la tabla de documentos (cada uno sube los suyos) y, carpeta por carpeta como en Drive, cada
-// pasaje, alojamiento y entrada con quiénes lo necesitan, qué está subido y a quién le falta. Arriba, lo que falta listo
-// para mandar al grupo.
+// pasaje, alojamiento y entrada con quiénes lo necesitan, qué está subido y a quién le falta. Lo que falta se resuelve
+// ahí mismo: "Ya lo subí" para pegar el link, o "No hace falta". Arriba, lo que falta listo para mandar al grupo.
 import { useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { folderOf, groupPlan, has, missing, missingText, people, type Item, type Papeles } from "@/lib/papeles";
 import { joinEs } from "@/lib/ui";
-import { ACCESS, Dot, Ext, Files, Stats, Title, type Status } from "./parts";
+import { usePaperActions } from "./context";
+import { ACCESS, Btn, Dot, Ext, Files, Stats, Title, type Status } from "./parts";
 
 type Props = { items: Item[]; papeles: Papeles; members: string[]; today: string; onPick: (m: string) => void };
 
@@ -29,7 +30,7 @@ export function GroupPapers({ items, papeles, members, today, onPick }: Props) {
 
       <section className="mx-4 mt-6">
         <h2 className="font-display text-lg font-bold">Documentos</h2>
-        <p className="text-xs text-muted">Cada uno sube los suyos a su carpeta, en 00 Personal. Tocá un casillero para abrirla.</p>
+        <p className="text-xs text-muted">Cada uno sube los suyos a su carpeta, en 00 Personal. Tocá un ! para pegar el link; los demás casilleros abren la carpeta.</p>
         <div className="mt-2 overflow-hidden rounded-3xl border border-line bg-surface p-3">
           <div className="grid items-center gap-y-2" style={{ gridTemplateColumns: `minmax(0,1fr) repeat(${members.length}, 2.1rem)` }}>
             <span />
@@ -65,6 +66,7 @@ export function GroupPapers({ items, papeles, members, today, onPick }: Props) {
 }
 
 function DocRow({ it, members, papeles }: { it: Item; members: string[]; papeles: Papeles }) {
+  const actions = usePaperActions();
   return (
     <>
       <span className="truncate pr-2 text-sm font-semibold">{it.short}</span>
@@ -72,6 +74,13 @@ function DocRow({ it, members, papeles }: { it: Item; members: string[]; papeles
         if (!it.who.includes(m)) return <span key={m} className="text-center text-muted" aria-label={`${m}: no le toca`}>·</span>;
         const status: Status = has(it, m) ? "ok" : it.skipped[m] ? "no" : "falta";
         const label = `${it.short} de ${m}: ${status === "ok" ? "está" : status === "no" ? "no hace falta" : "falta"}`;
+        // Lo que falta se carga ahí mismo; lo demás abre la carpeta de la persona.
+        if (status === "falta" && actions)
+          return (
+            <button key={m} type="button" onClick={() => actions.open(it, m, "link")} className="flex justify-center" aria-label={`${label}. Cargar el link`}>
+              <Dot status={status} label={label} />
+            </button>
+          );
         return (
           <a key={m} href={folderOf(papeles, it, m).url} target="_blank" rel="noreferrer" className="flex justify-center">
             <Dot status={status} label={label} />
@@ -83,6 +92,7 @@ function DocRow({ it, members, papeles }: { it: Item; members: string[]; papeles
 }
 
 function GroupRow({ it, papeles, everyone }: { it: Item; papeles: Papeles; everyone: (list: string[]) => string }) {
+  const actions = usePaperActions();
   const need = it.who.filter((m) => !it.skipped[m]);
   const lack = missing(it);
   const status: Status = !need.length ? "no" : !lack.length ? "ok" : lack.length < need.length ? "parte" : "falta";
@@ -98,29 +108,56 @@ function GroupRow({ it, papeles, everyone }: { it: Item; papeles: Papeles; every
           {[it.detail, `para ${everyone(it.who)}`].filter(Boolean).join(" · ")}
         </div>
         <Files files={it.files} everyone={need} />
-        {lack.length > 0 && (
+        {lack.length > 0 ? (
           <>
             <div className="mt-2 text-sm font-semibold text-must">{lack.length === need.length ? "Falta" : `Falta para ${joinEs(lack)}`}</div>
             {it.hint && <div className="mt-0.5 text-sm text-white/80">{it.hint}</div>}
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               <Ext href={folder.url} tone="upload">
                 Subir a {folder.name}
               </Ext>
+              {actions && (
+                <Btn tone="main" onClick={() => actions.open(it, null, "link")}>
+                  Ya lo subí
+                </Btn>
+              )}
               {it.buy && (
                 <Ext href={it.buy} tone="buy">
                   Dónde se saca
                 </Ext>
               )}
+              {actions && (
+                <Btn tone="quiet" onClick={() => actions.open(it, null, "skip")}>
+                  No hace falta
+                </Btn>
+              )}
             </div>
           </>
+        ) : (
+          need.length > 0 &&
+          actions && (
+            <div className="mt-2">
+              <Btn tone="quiet" onClick={() => actions.open(it, null, "link")}>
+                + Sumar otro link
+              </Btn>
+            </div>
+          )
         )}
         {need.length < it.who.length && (
-          <div className="mt-1 text-xs text-muted">
+          <ul className="mt-2 space-y-0.5 text-xs text-muted">
             {it.who
               .filter((m) => it.skipped[m])
-              .map((m) => `${m} no lo necesita: ${it.skipped[m]}`)
-              .join(". ")}
-          </div>
+              .map((m) => (
+                <li key={m}>
+                  {m} no lo necesita: {it.skipped[m]}.{" "}
+                  {actions && (
+                    <Btn tone="quiet" onClick={() => actions.unskip(it, m)}>
+                      Deshacer
+                    </Btn>
+                  )}
+                </li>
+              ))}
+          </ul>
         )}
       </div>
     </li>
