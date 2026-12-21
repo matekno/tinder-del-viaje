@@ -194,6 +194,21 @@ export function setRevealed(city: CityId, revealed: boolean) {
   db()
     .prepare("INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
     .run(`revealed:${city}`, revealed ? "1" : "0");
+  if (revealed) revealedAt(city);
+  else db().prepare("DELETE FROM state WHERE key = ?").run(`revealed_at:${city}`);
+}
+
+// Desde cuándo está revelada (null si no lo está). Los votos de antes quedan cerrados; las cartas que
+// alguien no votó (por ejemplo, las que se sumaron después) se pueden votar igual, y esos votos se pueden cambiar.
+// Las ciudades reveladas antes de que existiera esta fecha la toman la primera vez que se pregunta.
+export function revealedAt(city: CityId): string | null {
+  if (!isRevealed(city)) return null;
+  const key = `revealed_at:${city}`;
+  const row = db().prepare("SELECT value FROM state WHERE key = ?").get(key) as { value: string } | undefined;
+  if (row) return row.value;
+  const now = new Date().toISOString();
+  db().prepare("INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING").run(key, now);
+  return now;
 }
 
 // ---------- Itinerario guardado (uno por ciudad, compartido por todo el grupo) ----------
@@ -438,6 +453,12 @@ export function saveVote(member: string, cardId: string, value: VoteValue, varia
        ON CONFLICT(member, card_id) DO UPDATE SET value = excluded.value, variant = excluded.variant, updated_at = excluded.updated_at`,
     )
     .run(member, cardId, value, variant, new Date().toISOString());
+}
+
+export function getVote(member: string, cardId: string) {
+  return db().prepare("SELECT value, variant, updated_at FROM votes WHERE member = ? AND card_id = ?").get(member, cardId) as
+    | { value: VoteValue; variant: string | null; updated_at: string }
+    | undefined;
 }
 
 export function deleteVote(member: string, cardId: string) {

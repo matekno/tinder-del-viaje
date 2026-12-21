@@ -8,6 +8,7 @@ import {
   getCards,
   getExtraOwner,
   isRevealed,
+  revealedAt,
   publicCard,
   removeExtraCard,
   updateExtraCard,
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
   const city = new URL(request.url).searchParams.get("city");
   if (!isCity(city)) return fail("Ciudad inválida");
   const revealed = isRevealed(city);
-  return json({ revealed, cards: getCards(city).map((c) => publicCard(c, revealed)) });
+  return json({ revealed, revealed_at: revealedAt(city), cards: getCards(city).map((c) => publicCard(c, revealed)) });
 }
 
 const hashToken = (token: string) => "app:" + crypto.createHash("sha256").update(token).digest("hex");

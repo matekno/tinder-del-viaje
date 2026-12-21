@@ -17,7 +17,7 @@ const ORDER: VoteValue[] = ["no", "igual", "si", "imperdible"];
 export function MyVotes({ trip, city }: { trip: Trip; city: CityId }) {
   const member = useMember();
   const router = useRouter();
-  const { cards, revealed, votes, vote, offline, error, clearError } = useVotes(member, city);
+  const { cards, revealed, votes, vote, locked, offline, error, clearError } = useVotes(member, city);
   const [sheet, setSheet] = useState<{ card: Card; value: VoteValue } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [filter, setFilter] = useState<VoteValue | "todas" | "sin">("todas");
@@ -36,7 +36,7 @@ export function MyVotes({ trip, city }: { trip: Trip; city: CityId }) {
   }, [cards, votes, filter]);
 
   function choose(card: Card, value: VoteValue) {
-    if (revealed) return;
+    if (locked(card.id)) return;
     if (value === "imperdible" && votes[card.id]?.value !== "imperdible" && musts >= limit) {
       setToast(`Ya usaste tus ${limit} imperdibles. Sacale la estrella a otra primero.`);
       return;
@@ -59,7 +59,7 @@ export function MyVotes({ trip, city }: { trip: Trip; city: CityId }) {
       />
       {revealed ? (
         <div className="mx-4 mb-3 rounded-2xl border border-accent/40 bg-accent/10 p-3 text-sm">
-          {CITY_NAMES[city]} ya se reveló: los votos quedaron bloqueados.{" "}
+          {CITY_NAMES[city]} ya se reveló: los votos de antes quedaron cerrados, pero podés votar las cartas que te faltan.{" "}
           <Link href={`/resultados/${city}`} className="font-bold underline">
             Ver resultados
           </Link>
@@ -97,7 +97,7 @@ export function MyVotes({ trip, city }: { trip: Trip; city: CityId }) {
                   {ORDER.map((value) => (
                     <button
                       key={value}
-                      disabled={revealed}
+                      disabled={locked(card.id)}
                       onClick={() => choose(card, value)}
                       aria-label={VOTES[value].label}
                       className={cx(

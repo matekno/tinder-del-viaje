@@ -11,12 +11,17 @@ type Op = { kind: "vote" | "delete"; cardId: string; value?: VoteValue; variant?
 export function useVotes(member: string | null | undefined, city: CityId) {
   const [cards, setCards] = useState<Card[] | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [revealedAt, setRevealedAt] = useState<string | null>(null);
   const [votes, setVotes] = useState<Record<string, LocalVote>>({});
   const [offline, setOffline] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const queue = useRef<Op[]>([]);
   const flushing = useRef(false);
   const votesRef = useRef(votes);
+  const revealedRef = useRef(revealed);
+  useEffect(() => {
+    revealedRef.current = revealed;
+  }, [revealed]);
   useEffect(() => {
     votesRef.current = votes;
   }, [votes]);
@@ -25,13 +30,14 @@ export function useVotes(member: string | null | undefined, city: CityId) {
     if (!member) return;
     let alive = true;
     Promise.all([
-      getJSON<{ revealed: boolean; cards: Card[] }>(`/api/cards?city=${city}`),
+      getJSON<{ revealed: boolean; revealed_at: string | null; cards: Card[] }>(`/api/cards?city=${city}`),
       getJSON<{ votes: Record<string, LocalVote> }>(`/api/my-votes?member=${encodeURIComponent(member)}&city=${city}`),
     ])
       .then(([c, v]) => {
         if (!alive) return;
         setCards(c.cards);
         setRevealed(c.revealed);
+        setRevealedAt(c.revealed_at);
         setVotes(v.votes);
       })
       .catch(() => alive && setError("No pude cargar las cartas. Revisá la conexión y recargá."));
@@ -45,10 +51,11 @@ export function useVotes(member: string | null | undefined, city: CityId) {
     if (!member) return;
     const refresh = () => {
       if (document.visibilityState !== "visible") return;
-      getJSON<{ revealed: boolean; cards: Card[] }>(`/api/cards?city=${city}`)
+      getJSON<{ revealed: boolean; revealed_at: string | null; cards: Card[] }>(`/api/cards?city=${city}`)
         .then((c) => {
           setCards((prev) => (prev && JSON.stringify(prev) === JSON.stringify(c.cards) ? prev : c.cards));
           setRevealed(c.revealed);
+          setRevealedAt(c.revealed_at);
         })
         .catch(() => {});
     };
@@ -77,7 +84,7 @@ export function useVotes(member: string | null | undefined, city: CityId) {
         if (!res.ok) {
           const data = await res.json().catch(() => ({}));
           setError(data.error || "No se pudo guardar el voto.");
-          if (res.status === 409 && String(data.error || "").includes("reveló")) setRevealed(true);
+          if (res.status === 409 && String(data.error || "").includes("reveló") && !revealedRef.current) setRevealed(true);
           setVotes((all) => {
             const next = { ...all };
             if (op.prev) next[op.cardId] = op.prev;
@@ -121,5 +128,14 @@ export function useVotes(member: string | null | undefined, city: CityId) {
     [flush],
   );
 
-  return { cards, revealed, votes, vote, remove, offline, error, clearError: () => setError(null) };
+  // Cerrado: la ciudad ya se reveló y ese voto es de antes. Lo que no votaste (o votaste después) sigue abierto.
+  const locked = useCallback(
+    (cardId: string) => {
+      const v = votes[cardId];
+      return revealed && !!v && (!revealedAt || v.updated_at < revealedAt);
+    },
+    [votes, revealed, revealedAt],
+  );
+
+  return { cards, revealed, votes, vote, remove, locked, offline, error, clearError: () => setError(null) };
 }
