@@ -1,0 +1,713 @@
+{
+  "updated": "2026-12-21",
+  "root": "https://drive.google.com/drive/folders/1vYUfOFYyRUAWDzHfGZGb-jwPtt124zZf",
+  "folders": {
+    "00 Personal": "https://drive.google.com/drive/folders/12mPNZtSTDg9cHpyZMU1WH5wdDO7LtNc6",
+    "00 Personal/Rapo": "https://drive.google.com/drive/folders/1CkzXQs0kIc-sF1Y-3f7lLQtUMzEqoGEn",
+    "00 Personal/Romi": "https://drive.google.com/drive/folders/1pxsOXCQIbqjzy8MSsKCnB-9F4-gxWQ7i",
+    "00 Personal/Pere": "https://drive.google.com/drive/folders/1idYpRVDPK8vUFcoLTJ2RDbnWzHg2buyE",
+    "00 Personal/Ari": "https://drive.google.com/drive/folders/1c7DROIgdhh_HpJt_buPHO44xFHgZSM0u",
+    "00 Personal/Colton": "https://drive.google.com/drive/folders/1JLpvtrkHPGMoSaAJmAllR3R8D76VRO2c",
+    "00 Personal/Mati": "https://drive.google.com/drive/folders/12IfdlFcFM6wbvoVd6ikAfWgXtdlvIinh",
+    "00 Personal/Uri": "https://drive.google.com/drive/folders/1uDOxlVr7q66s-LGerhdUSrXL84uSnkqb",
+    "01 Israel": "https://drive.google.com/drive/folders/1JWuCi-foD77tCLAa3UGRtBBkitIPfVkf",
+    "02 Madrid": "https://drive.google.com/drive/folders/1C6_BJDgSlkQDtVi0T7yQQVMMOQwbKIie",
+    "03 Londres": "https://drive.google.com/drive/folders/10lF6_SQCTEBJpMG7oTKKZYxy1N8xACRG",
+    "04 Berlín": "https://drive.google.com/drive/folders/1TIHanc97_YFO6F88A11YB4XgbPD3STHp",
+    "05 Edimburgo": "https://drive.google.com/drive/folders/1G4sqa6y0gMgERTWu7E5zk5uF0OILqnOd",
+    "06 Liverpool": "https://drive.google.com/drive/folders/19in8WfH-OzjXC9gMdYIJFi4j5InyAv2G",
+    "07 París": "https://drive.google.com/drive/folders/1kWDHkDsPhONh8HVY0uYaHUK4kFAFKU9l",
+    "08 Praga": "https://drive.google.com/drive/folders/1lj9wQJnQj1VXwFbrO0Nw-MveFpofmfN8",
+    "09 Budapest": "https://drive.google.com/drive/folders/11nQdxEgk4XhokAmA3NVwjW8zXQAhRytc",
+    "10 Vuelta": "https://drive.google.com/drive/folders/129L0sLe1r0iq_4Y7TgSPld9FdCzy-i34"
+  },
+  "files": [
+    {
+      "id": "19OIwyCtj8lz_6YF1POh-IaLBOWWLJMDf",
+      "url": "https://drive.google.com/file/d/19OIwyCtj8lz_6YF1POh-IaLBOWWLJMDf/view",
+      "label": "Foto",
+      "folder": "00 Personal/Ari",
+      "who": [
+        "Ari"
+      ],
+      "for": [
+        "doc:pasaporte"
+      ]
+    },
+    {
+      "id": "1aLFqrdL4LlvKRiSs6CEzxF491BQHAWI5",
+      "url": "https://drive.google.com/file/d/1aLFqrdL4LlvKRiSs6CEzxF491BQHAWI5/view",
+      "label": "Frente",
+      "folder": "00 Personal/Colton",
+      "who": [
+        "Colton"
+      ],
+      "for": [
+        "doc:dni"
+      ]
+    },
+    {
+      "id": "1V5Iw5V124cDaWUckCPSIXa-ZpWInLrSC",
+      "url": "https://drive.google.com/file/d/1V5Iw5V124cDaWUckCPSIXa-ZpWInLrSC/view",
+      "label": "Dorso",
+      "folder": "00 Personal/Colton",
+      "who": [
+        "Colton"
+      ],
+      "for": [
+        "doc:dni"
+      ]
+    },
+    {
+      "id": "1805l6CTgASYn4ZTprbD-dbkxQhHnP1ZO",
+      "url": "https://drive.google.com/file/d/1805l6CTgASYn4ZTprbD-dbkxQhHnP1ZO/view",
+      "label": "Foto",
+      "folder": "00 Personal/Colton",
+      "who": [
+        "Colton"
+      ],
+      "for": [
+        "doc:pasaporte"
+      ]
+    },
+    {
+      "id": "1mxzk0uPXI0BmcDQRmunTdohjBzV-T7i_",
+      "url": "https://drive.google.com/file/d/1mxzk0uPXI0BmcDQRmunTdohjBzV-T7i_/view",
+      "label": "Frente",
+      "folder": "00 Personal/Mati",
+      "who": [
+        "Mati"
+      ],
+      "for": [
+        "doc:dni"
+      ]
+    },
+    {
+      "id": "1O2HUOyzJkL7UCNMLiOenSE6EakwzvTXB",
+      "url": "https://drive.google.com/file/d/1O2HUOyzJkL7UCNMLiOenSE6EakwzvTXB/view",
+      "label": "Dorso",
+      "folder": "00 Personal/Mati",
+      "who": [
+        "Mati"
+      ],
+      "for": [
+        "doc:dni"
+      ]
+    },
+    {
+      "id": "1w5xgrf8SMu5muZXYXm99_5pbqn0VORhl",
+      "url": "https://drive.google.com/file/d/1w5xgrf8SMu5muZXYXm99_5pbqn0VORhl/view",
+      "label": "Foto",
+      "folder": "00 Personal/Mati",
+      "who": [
+        "Mati"
+      ],
+      "for": [
+        "doc:pasaporte"
+      ]
+    },
+    {
+      "id": "10-WBmsVbAp3ei3isW5NZDdaSrTmdiTqB",
+      "url": "https://drive.google.com/file/d/10-WBmsVbAp3ei3isW5NZDdaSrTmdiTqB/view",
+      "label": "Frente",
+      "folder": "00 Personal/Uri",
+      "who": [
+        "Uri"
+      ],
+      "for": [
+        "doc:dni"
+      ]
+    },
+    {
+      "id": "1WEHKBZnW_l1x1L2WM_UiC0yuYTmduSU4",
+      "url": "https://drive.google.com/file/d/1WEHKBZnW_l1x1L2WM_UiC0yuYTmduSU4/view",
+      "label": "Dorso",
+      "folder": "00 Personal/Uri",
+      "who": [
+        "Uri"
+      ],
+      "for": [
+        "doc:dni"
+      ]
+    },
+    {
+      "id": "1r0knLnt4KRvplaa9uNjxZTpwn5P3TIRH",
+      "url": "https://drive.google.com/file/d/1r0knLnt4KRvplaa9uNjxZTpwn5P3TIRH/view",
+      "label": "Foto",
+      "folder": "00 Personal/Uri",
+      "who": [
+        "Uri"
+      ],
+      "for": [
+        "doc:pasaporte"
+      ]
+    },
+    {
+      "id": "18j19Kyp0l0O-x9lbMgYClO90YID6YroL",
+      "url": "https://drive.google.com/file/d/18j19Kyp0l0O-x9lbMgYClO90YID6YroL/view",
+      "label": "Foto anterior",
+      "folder": "00 Personal/Uri",
+      "who": [
+        "Uri"
+      ],
+      "for": [
+        "doc:pasaporte"
+      ]
+    },
+    {
+      "id": "1evlG89AHcgoWo2WhM_visS3nhFaEbdnNG5qy4tilj5s",
+      "url": "https://docs.google.com/document/d/1evlG89AHcgoWo2WhM_visS3nhFaEbdnNG5qy4tilj5s/edit",
+      "label": "En un documento",
+      "folder": "00 Personal/Uri",
+      "who": [
+        "Uri"
+      ],
+      "for": [
+        "doc:pasaporte"
+      ]
+    },
+    {
+      "id": "1Tx1iYhfB0xb_VlzLOagsNpLFlg-1dOn-",
+      "url": "https://drive.google.com/file/d/1Tx1iYhfB0xb_VlzLOagsNpLFlg-1dOn-/view",
+      "label": "Frente",
+      "folder": "00 Personal/Pere",
+      "who": [
+        "Pere"
+      ],
+      "for": [
+        "doc:dni"
+      ]
+    },
+    {
+      "id": "1cwErv_eZnuzIf473s7eQuQTx6zzY8kOp",
+      "url": "https://drive.google.com/file/d/1cwErv_eZnuzIf473s7eQuQTx6zzY8kOp/view",
+      "label": "Dorso",
+      "folder": "00 Personal/Pere",
+      "who": [
+        "Pere"
+      ],
+      "for": [
+        "doc:dni"
+      ]
+    },
+    {
+      "id": "1B-S1O5DRIpRYwW7_aYO7HbRtOKCSzCNt",
+      "url": "https://drive.google.com/file/d/1B-S1O5DRIpRYwW7_aYO7HbRtOKCSzCNt/view",
+      "label": "Foto",
+      "folder": "00 Personal/Pere",
+      "who": [
+        "Pere"
+      ],
+      "for": [
+        "doc:pasaporte"
+      ]
+    },
+    {
+      "id": "1HuNBuIFJZXHD-b2L1pYDCOx9aMwVONMs",
+      "url": "https://drive.google.com/file/d/1HuNBuIFJZXHD-b2L1pYDCOx9aMwVONMs/view",
+      "label": "Reserva de Iberia",
+      "folder": "01 Israel",
+      "who": [
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "leg:buenos-aires-madrid",
+        "leg:madrid-tel-aviv"
+      ]
+    },
+    {
+      "id": "1FD7UgfMA2vJNHduB9wceSDUMik1gcJws",
+      "url": "https://drive.google.com/file/d/1FD7UgfMA2vJNHduB9wceSDUMik1gcJws/view",
+      "label": "Reserva de Iberia",
+      "folder": "01 Israel",
+      "who": [
+        "Romi"
+      ],
+      "for": [
+        "leg:buenos-aires-madrid",
+        "leg:madrid-tel-aviv"
+      ]
+    },
+    {
+      "id": "1iw1QDRu4KN5dQ_rX8i46wbeQTSAsRR54",
+      "url": "https://drive.google.com/file/d/1iw1QDRu4KN5dQ_rX8i46wbeQTSAsRR54/view",
+      "label": "Reserva de Iberia",
+      "folder": "01 Israel",
+      "who": [
+        "Rapo"
+      ],
+      "for": [
+        "leg:buenos-aires-madrid",
+        "leg:madrid-tel-aviv"
+      ]
+    },
+    {
+      "id": "1yJg5ZQzUkU5EwYMu-fhDMdgB-vlI1HBM",
+      "url": "https://drive.google.com/file/d/1yJg5ZQzUkU5EwYMu-fhDMdgB-vlI1HBM/view",
+      "label": "Reserva de Iberia",
+      "folder": "02 Madrid",
+      "who": [
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "leg:tel-aviv-madrid"
+      ]
+    },
+    {
+      "id": "1Rn8SSZPZd0qodqSad_TfI9Lv6J4QEvGJ",
+      "url": "https://drive.google.com/file/d/1Rn8SSZPZd0qodqSad_TfI9Lv6J4QEvGJ/view",
+      "label": "Reserva de Iberia",
+      "folder": "02 Madrid",
+      "who": [
+        "Romi"
+      ],
+      "for": [
+        "leg:tel-aviv-madrid"
+      ]
+    },
+    {
+      "id": "1ep_Zu2o8gdC8kXtVlUtfgTOLL5t3inbK",
+      "url": "https://drive.google.com/file/d/1ep_Zu2o8gdC8kXtVlUtfgTOLL5t3inbK/view",
+      "label": "Reserva de Iberia",
+      "folder": "02 Madrid",
+      "who": [
+        "Rapo"
+      ],
+      "for": [
+        "leg:tel-aviv-madrid"
+      ]
+    },
+    {
+      "id": "1_FEzqURqMS6U4myZysUzEwN1Ak8hxqMH",
+      "url": "https://drive.google.com/file/d/1_FEzqURqMS6U4myZysUzEwN1Ak8hxqMH/view",
+      "label": "Comprobante de pago",
+      "folder": "02 Madrid",
+      "who": [
+        "Rapo",
+        "Romi",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "stay:madrid-hostel"
+      ]
+    },
+    {
+      "id": "1J60rbfyJRqWavdGDWav22HLmKxoh3CfE",
+      "url": "https://drive.google.com/file/d/1J60rbfyJRqWavdGDWav22HLmKxoh3CfE/view",
+      "label": "Captura de la reserva",
+      "folder": "02 Madrid",
+      "who": [
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "leg:berlin-madrid"
+      ]
+    },
+    {
+      "id": "1tpEvzC9YXeE1OTX0aSBDhXyQ_yodT-DJ",
+      "url": "https://drive.google.com/file/d/1tpEvzC9YXeE1OTX0aSBDhXyQ_yodT-DJ/view",
+      "label": "Reserva",
+      "folder": "02 Madrid",
+      "who": [
+        "Romi",
+        "Pere"
+      ],
+      "for": [
+        "leg:budapest-madrid"
+      ]
+    },
+    {
+      "id": "1xCFqvA7pA19sK4ZcY-J9Vcb6hoC2oGMg",
+      "url": "https://drive.google.com/file/d/1xCFqvA7pA19sK4ZcY-J9Vcb6hoC2oGMg/view",
+      "label": "Captura de la reserva",
+      "folder": "02 Madrid",
+      "who": [
+        "Romi",
+        "Pere"
+      ],
+      "for": [
+        "leg:budapest-madrid"
+      ]
+    },
+    {
+      "id": "1TsW7cXicdwSlb-30gQNRkzizan23mWQd",
+      "url": "https://drive.google.com/file/d/1TsW7cXicdwSlb-30gQNRkzizan23mWQd/view",
+      "label": "Reserva del grupo",
+      "folder": "03 Londres",
+      "who": [
+        "Rapo",
+        "Romi",
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "leg:madrid-londres"
+      ]
+    },
+    {
+      "id": "1IfYjaqyXAEBtKgU0oZBkusfPB4xWwobD",
+      "url": "https://drive.google.com/file/d/1IfYjaqyXAEBtKgU0oZBkusfPB4xWwobD/view",
+      "label": "Pasaje",
+      "folder": "03 Londres",
+      "who": [
+        "Colton"
+      ],
+      "for": [
+        "leg:madrid-londres"
+      ]
+    },
+    {
+      "id": "1y9heuTZMaZa7eqy2ASGm9SEfqZrPAPnK",
+      "url": "https://drive.google.com/file/d/1y9heuTZMaZa7eqy2ASGm9SEfqZrPAPnK/view",
+      "label": "Pasaje",
+      "folder": "03 Londres",
+      "who": [
+        "Romi"
+      ],
+      "for": [
+        "leg:madrid-londres"
+      ]
+    },
+    {
+      "id": "1tdnL4iZwQvHxapI8NT0BhNCiUNAVIJPp",
+      "url": "https://drive.google.com/file/d/1tdnL4iZwQvHxapI8NT0BhNCiUNAVIJPp/view",
+      "label": "Pasaje",
+      "folder": "03 Londres",
+      "who": [
+        "Ari"
+      ],
+      "for": [
+        "leg:madrid-londres"
+      ]
+    },
+    {
+      "id": "1i8WodygSj8XTQw-5uyPbAvGxUpHtbPas",
+      "url": "https://drive.google.com/file/d/1i8WodygSj8XTQw-5uyPbAvGxUpHtbPas/view",
+      "label": "Pasaje",
+      "folder": "03 Londres",
+      "who": [
+        "Mati"
+      ],
+      "for": [
+        "leg:madrid-londres"
+      ]
+    },
+    {
+      "id": "1ExREtKGDU5gWYPg-9lOocRvM7lp4ntym",
+      "url": "https://drive.google.com/file/d/1ExREtKGDU5gWYPg-9lOocRvM7lp4ntym/view",
+      "label": "Pasaje",
+      "folder": "03 Londres",
+      "who": [
+        "Rapo"
+      ],
+      "for": [
+        "leg:madrid-londres"
+      ]
+    },
+    {
+      "id": "1tfP1XXvlQ_ai8UTbs_OnSS-lUSEw5Mjq",
+      "url": "https://drive.google.com/file/d/1tfP1XXvlQ_ai8UTbs_OnSS-lUSEw5Mjq/view",
+      "label": "Pasaje",
+      "folder": "03 Londres",
+      "who": [
+        "Pere"
+      ],
+      "for": [
+        "leg:madrid-londres"
+      ]
+    },
+    {
+      "id": "1Bzc2LIoaJlbVg8zs0Dz9YnLYJfStx1UA",
+      "url": "https://drive.google.com/file/d/1Bzc2LIoaJlbVg8zs0Dz9YnLYJfStx1UA/view",
+      "label": "Pasaje",
+      "folder": "03 Londres",
+      "who": [
+        "Uri"
+      ],
+      "for": [
+        "leg:madrid-londres"
+      ]
+    },
+    {
+      "id": "1fCYdoLDtpd8nqjRGcQBI-xW8T6dgQrHj",
+      "url": "https://drive.google.com/file/d/1fCYdoLDtpd8nqjRGcQBI-xW8T6dgQrHj/view",
+      "label": "Captura de la reserva",
+      "folder": "03 Londres",
+      "who": [
+        "Rapo",
+        "Romi",
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "stay:londres-1"
+      ]
+    },
+    {
+      "id": "1BGweV50WUg9hon2VJMj622p6ltEW1Cka",
+      "url": "https://drive.google.com/file/d/1BGweV50WUg9hon2VJMj622p6ltEW1Cka/view",
+      "label": "Captura de la reserva",
+      "folder": "03 Londres",
+      "who": [
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "stay:londres-2"
+      ]
+    },
+    {
+      "id": "1z9C6WH9SmF1MfcesVAoWoRN13Qnrvkcu",
+      "url": "https://drive.google.com/file/d/1z9C6WH9SmF1MfcesVAoWoRN13Qnrvkcu/view",
+      "label": "Pases de abordar",
+      "folder": "04 Berlín",
+      "who": [
+        "Romi",
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "leg:paris-berlin"
+      ]
+    },
+    {
+      "id": "1qqi1cVewnqFTXHX5EbmeCBmcK9FntCD_",
+      "url": "https://drive.google.com/file/d/1qqi1cVewnqFTXHX5EbmeCBmcK9FntCD_/view",
+      "label": "Factura",
+      "folder": "04 Berlín",
+      "who": [
+        "Romi",
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "leg:paris-berlin"
+      ]
+    },
+    {
+      "id": "1pgoJcMQfcU4EHCx2CWoqROzTV90D2vWr",
+      "url": "https://drive.google.com/file/d/1pgoJcMQfcU4EHCx2CWoqROzTV90D2vWr/view",
+      "label": "Confirmación",
+      "folder": "04 Berlín",
+      "who": [
+        "Romi",
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "stay:berlin"
+      ]
+    },
+    {
+      "id": "1iJt1gK5_lQNugYZrWjpymf6if6YyzGIZ",
+      "url": "https://drive.google.com/file/d/1iJt1gK5_lQNugYZrWjpymf6if6YyzGIZ/view",
+      "label": "Detalle de la reserva",
+      "folder": "04 Berlín",
+      "who": [
+        "Romi",
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "stay:berlin"
+      ]
+    },
+    {
+      "id": "1a-kyIvbM54NTsYLtjymRrrcFSZHTw2zm",
+      "url": "https://drive.google.com/file/d/1a-kyIvbM54NTsYLtjymRrrcFSZHTw2zm/view",
+      "label": "Pases de abordar",
+      "folder": "06 Liverpool",
+      "who": [
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "leg:londres-liverpool"
+      ]
+    },
+    {
+      "id": "1IA6z1F8QI65wNmzeYdUTxF54aYJuBNO3",
+      "url": "https://drive.google.com/file/d/1IA6z1F8QI65wNmzeYdUTxF54aYJuBNO3/view",
+      "label": "Factura",
+      "folder": "06 Liverpool",
+      "who": [
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "leg:londres-liverpool"
+      ]
+    },
+    {
+      "id": "1JoW1Va_N4lX1BvZKJIC_Y_CsjlW8P_wq",
+      "url": "https://drive.google.com/file/d/1JoW1Va_N4lX1BvZKJIC_Y_CsjlW8P_wq/view",
+      "label": "Captura de la reserva",
+      "folder": "06 Liverpool",
+      "who": [
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "stay:liverpool"
+      ]
+    },
+    {
+      "id": "13rk10FMpyLnEEAsIqL99Gfk-8xTRGyRA",
+      "url": "https://drive.google.com/file/d/13rk10FMpyLnEEAsIqL99Gfk-8xTRGyRA/view",
+      "label": "Pases de abordar",
+      "folder": "07 París",
+      "who": [
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "leg:liverpool-londres"
+      ]
+    },
+    {
+      "id": "1MfrCvIk4Ep6fJICOppP7T_KGMHkuT1bu",
+      "url": "https://drive.google.com/file/d/1MfrCvIk4Ep6fJICOppP7T_KGMHkuT1bu/view",
+      "label": "Factura",
+      "folder": "07 París",
+      "who": [
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "leg:liverpool-londres"
+      ]
+    },
+    {
+      "id": "1jYWn_59mRP47l94gm898ytg8PZSoCMmu",
+      "url": "https://drive.google.com/file/d/1jYWn_59mRP47l94gm898ytg8PZSoCMmu/view",
+      "label": "Captura de la reserva",
+      "folder": "07 París",
+      "who": [
+        "Rapo",
+        "Romi",
+        "Pere",
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "stay:paris"
+      ]
+    },
+    {
+      "id": "1yqHGoVzzm3GN7HyyzUbv3kDaHO9mZiLI",
+      "url": "https://drive.google.com/file/d/1yqHGoVzzm3GN7HyyzUbv3kDaHO9mZiLI/view",
+      "label": "Pasaje de tren",
+      "folder": "08 Praga",
+      "who": [
+        "Romi",
+        "Pere"
+      ],
+      "for": [
+        "leg:berlin-praga"
+      ]
+    },
+    {
+      "id": "1HEhrJVx7TsgNov72Cqb-fjkph90fvDh5",
+      "url": "https://drive.google.com/file/d/1HEhrJVx7TsgNov72Cqb-fjkph90fvDh5/view",
+      "label": "Pases de abordar",
+      "folder": "09 Budapest",
+      "who": [
+        "Romi",
+        "Pere"
+      ],
+      "for": [
+        "leg:praga-budapest"
+      ]
+    },
+    {
+      "id": "1ohBv1m1xJmTcq2m3_oBNbiyi5kAg3apg",
+      "url": "https://drive.google.com/file/d/1ohBv1m1xJmTcq2m3_oBNbiyi5kAg3apg/view",
+      "label": "Reserva de Iberia",
+      "folder": "10 Vuelta",
+      "who": [
+        "Rapo"
+      ],
+      "for": [
+        "leg:madrid-buenos-aires-rapo"
+      ]
+    },
+    {
+      "id": "1yfxsDJyWEwToskamihF2vfWIS0cqd2N2",
+      "url": "https://drive.google.com/file/d/1yfxsDJyWEwToskamihF2vfWIS0cqd2N2/view",
+      "label": "Reserva de Iberia",
+      "folder": "10 Vuelta",
+      "who": [
+        "Ari",
+        "Colton",
+        "Mati",
+        "Uri"
+      ],
+      "for": [
+        "leg:madrid-buenos-aires-4"
+      ]
+    },
+    {
+      "id": "1zDKwHFsKgUN2-RcjBfyVsftCr6rix7X_",
+      "url": "https://drive.google.com/file/d/1zDKwHFsKgUN2-RcjBfyVsftCr6rix7X_/view",
+      "label": "Reserva de Iberia",
+      "folder": "10 Vuelta",
+      "who": [
+        "Romi"
+      ],
+      "for": [
+        "leg:madrid-buenos-aires-romi"
+      ]
+    }
+  ],
+  "notNeeded": []
+}

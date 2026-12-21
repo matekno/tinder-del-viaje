@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-10",
+  "updated": "2026-12-21",
   "about": "El viaje real: dónde duerme cada uno (stays) y cómo se mueve (legs). Horas en hora local. source dice de dónde sale el dato: 'reserva' = se vio la reserva o el pasaje; 'cronograma' = sale del cronograma del grupo, sin comprobante; 'pere' = lo cargó Pere en el mazo. En cada tramo, depart.wait y arrive.wait son los minutos en la terminal (antes de salir; migraciones y valijas al llegar) y access los minutos entre el alojamiento y esa terminal: si no están se usa lo de siempre para ese transporte (src/lib/schedule.ts).",
   "members": [
     "Rapo",
@@ -25,7 +25,7 @@
         "Uri"
       ],
       "in": {
-        "date": "2026-12-28",
+        "date": "2026-12-29",
         "time": null
       },
       "out": {
@@ -312,6 +312,7 @@
       "to": "Israel",
       "mode": "avion",
       "carrier": "Iberia IB1873",
+      "overnight": true,
       "who": [
         "Rapo",
         "Romi",
@@ -322,15 +323,16 @@
       ],
       "depart": {
         "date": "2026-12-28",
-        "time": "17:30",
+        "time": "21:30",
         "place": "Madrid (MAD)"
       },
       "arrive": {
-        "date": "2026-12-28",
-        "time": "23:20",
+        "date": "2026-12-29",
+        "time": "04:35",
         "place": "Tel Aviv (TLV)"
       },
-      "source": "reserva"
+      "source": "reserva",
+      "note": "Para en Atenas (llega 02:05, sigue 02:25); puede haber cambio de avión."
     },
     {
       "id": "buenos-aires-madrid-pere",
