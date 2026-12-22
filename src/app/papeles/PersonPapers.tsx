@@ -5,11 +5,12 @@
 // mismo. Lo que ya pasó queda plegado al final.
 import { filesOf, folderOf, has, personPlan, shortDate, type Item, type Papeles, type Stage } from "@/lib/papeles";
 import { usePaperActions } from "./context";
+import { AddExtra, ExtraRows } from "./Extras";
 import { ACCESS, Btn, Dot, Due, Ext, Files, Stats, Title } from "./parts";
 
-type Props = { items: Item[]; papeles: Papeles; member: string; mine: boolean; pending: string[]; today: string };
+type Props = { items: Item[]; papeles: Papeles; members: string[]; member: string; mine: boolean; pending: string[]; today: string };
 
-export function PersonPapers({ items, papeles, member, mine, pending, today }: Props) {
+export function PersonPapers({ items, papeles, members, member, mine, pending, today }: Props) {
   const plan = personPlan(items, papeles, member);
   const personal = papeles.folders[`00 Personal/${member}`] ?? null;
   const ahead = plan.stages.filter((s) => s.to >= today);
@@ -32,6 +33,7 @@ export function PersonPapers({ items, papeles, member, mine, pending, today }: P
             🗂️ Toda la carpeta ↗
           </a>
         </div>
+        <AddExtra member={member} />
         <p className="mt-2 text-xs text-muted">{ACCESS}</p>
       </section>
 
@@ -58,10 +60,11 @@ export function PersonPapers({ items, papeles, member, mine, pending, today }: P
         </details>
       )}
 
-      {plan.others.length > 0 && (
+      {plan.others.length + plan.extras.length > 0 && (
         <section className="mx-4 mt-6">
           <h2 className="font-display text-lg font-bold">Otros papeles</h2>
           <Files files={plan.others} />
+          <ExtraRows files={plan.extras} members={members} />
         </section>
       )}
 

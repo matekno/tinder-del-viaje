@@ -5,6 +5,8 @@
 //   leyendo la carpeta), y los links que cada uno pega desde la app, que se guardan en la base y aparecen al instante.
 //   El repo es público: en el mapa no van códigos de reserva ni nombres reales, solo el id de Drive.
 // - Lo que alguien no necesita ("no hace falta") se marca desde la app y también queda en la base.
+// - Lo que el viaje no pide (la reserva de un restaurante, una entrada suelta, otro documento) se agrega desde la app
+//   como "otra cosa": tiene nombre propio, no cuenta como que falta y también queda en la base.
 // Un papel es uno solo para todos los que lo necesitan (la reserva del Airbnb, el pasaporte de cada uno): cada archivo
 // dice a quiénes cubre, así una reserva del grupo vale para todos y un pasaje individual solo para su dueño.
 import type { Journey, Leg } from "./journey";
@@ -40,7 +42,7 @@ export type Papeles = DriveMap & { notNeeded: NotNeeded[] };
 // Si el mapa ya tiene un archivo que alguien pegó desde la app (porque se volvió a leer la carpeta), queda el del mapa.
 export function withMarks(map: DriveMap, marks: Marks): Papeles {
   const inMap = (f: PaperFile) =>
-    map.files.some((g) => g.url === f.url && f.for.every((k) => g.for.includes(k)) && f.who.every((m) => g.who.includes(m)));
+    map.files.some((g) => g.url === f.url && (!!extraOf(f) || f.for.every((k) => g.for.includes(k))) && f.who.every((m) => g.who.includes(m)));
   return { ...map, files: [...map.files, ...marks.files.filter((f) => !inMap(f))], notNeeded: marks.skips };
 }
 
@@ -121,6 +123,7 @@ export const PLACE_FOLDER: Record<string, string> = {
 };
 
 const HOME = "Buenos Aires";
+export const placeName = (place: string) => (place === HOME ? "La vuelta" : place);
 const UK = ["Londres", "Liverpool", "Edimburgo"];
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 export const shortDate = (date: string) => `${Number(date.slice(8, 10))} ${MONTHS[Number(date.slice(5, 7)) - 1]}`;
@@ -258,6 +261,39 @@ export function folderOf(papeles: Papeles, it: Item, m: string | null): { name: 
   return { name, url: papeles.folders[name] ?? papeles.root };
 }
 
+// ---------- otras cosas, que el viaje no pide ----------
+
+// Se guardan como los demás links, con "otro:<tipo>" en vez de un papel del viaje y el nombre como etiqueta.
+export type ExtraKind = "reserva" | "entrada" | "pasaje" | "documento" | "otra";
+export const EXTRAS: { id: ExtraKind; icon: string; label: string; example: string }[] = [
+  { id: "reserva", icon: "🧾", label: "Reserva", example: "Cena del 20 en París" },
+  { id: "entrada", icon: "🎟️", label: "Entrada", example: "Partido del sábado" },
+  { id: "pasaje", icon: "🚆", label: "Pasaje", example: "Tren al aeropuerto" },
+  { id: "documento", icon: "📄", label: "Documento", example: "Carnet de vacunas" },
+  { id: "otra", icon: "📎", label: "Otra cosa", example: "Mapa del subte" },
+];
+export const TITLE_MAX = 60;
+export const extraKey = (kind: ExtraKind) => `otro:${kind}`;
+export const extraOf = (f: PaperFile) => EXTRAS.find((x) => f.for.includes(extraKey(x.id))) ?? null;
+
+// Dónde se sube: la carpeta del lugar; sin lugar, la personal si es de uno solo, o la del viaje si es de varios.
+export function extraFolder(papeles: Papeles, place: string | null, who: string[]): { name: string; url: string } {
+  const name = place ? (PLACE_FOLDER[place] ?? "") : who.length === 1 ? `00 Personal/${who[0]}` : "";
+  return { name, url: papeles.folders[name] ?? papeles.root };
+}
+
+// De qué lugar es, por la carpeta. null si no es de ninguno en particular.
+export function extraPlace(f: PaperFile) {
+  const place = Object.keys(PLACE_FOLDER).find((p) => PLACE_FOLDER[p] === f.folder);
+  return place ? placeName(place) : null;
+}
+
+// Primero lo que no es de un lugar y después en el orden de las carpetas, que es el del viaje.
+const sortExtras = (files: PaperFile[]) => {
+  const rank = (f: PaperFile) => (extraPlace(f) ? f.folder : "");
+  return files.filter(extraOf).sort((a, b) => rank(a).localeCompare(rank(b)) || a.label.localeCompare(b.label));
+};
+
 export type Stat = Category & { have: number; total: number };
 
 function stats(items: Item[], count: (it: Item) => [number, number]): Stat[] {
@@ -287,12 +323,12 @@ export function personPlan(items: Item[], papeles: Papeles, m: string) {
     if (last && last.folder === folder) {
       last.items.push(it);
       if (end > last.to) last.to = end;
-    } else stages.push({ place: place === HOME ? "La vuelta" : place, folder, from: day, to: end, items: [it] });
+    } else stages.push({ place: placeName(place), folder, from: day, to: end, items: [it] });
   }
   const used = new Set(mine.flatMap((it) => it.files.map((f) => f.id)));
-  const others = papeles.files.filter((f) => f.who.includes(m) && !used.has(f.id));
+  const rest = papeles.files.filter((f) => f.who.includes(m) && !used.has(f.id));
   const counted = mine.filter((it) => needs(it, m));
-  return { docs, stages, others, stats: stats(counted, (it) => [has(it, m) ? 1 : 0, 1]) };
+  return { docs, stages, others: rest.filter((f) => !extraOf(f)), extras: sortExtras(rest), stats: stats(counted, (it) => [has(it, m) ? 1 : 0, 1]) };
 }
 
 // ---------- lo de todos ----------
@@ -315,7 +351,7 @@ export function groupPlan(items: Item[], papeles: Papeles) {
     if (it.kind === "doc") return [need.length - missing(it).length, need.length];
     return need.length ? [missing(it).length ? 0 : 1, 1] : [0, 0];
   };
-  return { docs, sections, stats: stats(items, count) };
+  return { docs, sections, extras: sortExtras(papeles.files), stats: stats(items, count) };
 }
 
 // Un grupo de personas dicho corto: "los 7", "todos menos Pere" o los nombres.
