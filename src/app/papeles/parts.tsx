@@ -58,7 +58,7 @@ export function Btn({ onClick, children, tone = "plain" }: { onClick: () => void
 }
 
 // Un archivo. Si se pegó desde la app, se puede borrar (solo el link: el archivo sigue en Drive). Antes pregunta ahí mismo.
-function FileLink({ f, children }: { f: PaperFile; children: React.ReactNode }) {
+export function FileLink({ f, children }: { f: PaperFile; children: React.ReactNode }) {
   const actions = usePaperActions();
   const [asking, setAsking] = useState(false);
   if (!f.added || !actions) return <Ext href={f.url}>{children}</Ext>;

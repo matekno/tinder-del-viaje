@@ -8,6 +8,7 @@ import { Avatar } from "@/components/Avatar";
 import { folderOf, groupPlan, has, missing, missingText, people, type Item, type Papeles } from "@/lib/papeles";
 import { joinEs } from "@/lib/ui";
 import { usePaperActions } from "./context";
+import { AddExtra, ExtraRows } from "./Extras";
 import { ACCESS, Btn, Dot, Ext, Files, Stats, Title, type Status } from "./parts";
 
 type Props = { items: Item[]; papeles: Papeles; members: string[]; today: string; onPick: (m: string) => void };
@@ -25,6 +26,7 @@ export function GroupPapers({ items, papeles, members, today, onPick }: Props) {
         <a href={papeles.root} target="_blank" rel="noreferrer" className="mt-2 block rounded-2xl bg-white/10 py-3 text-center font-semibold">
           🗂️ Toda la carpeta ↗
         </a>
+        <AddExtra member={null} />
         <p className="mt-2 text-xs text-muted">{ACCESS}</p>
       </section>
 
@@ -61,6 +63,13 @@ export function GroupPapers({ items, papeles, members, today, onPick }: Props) {
           </ul>
         </section>
       ))}
+
+      {plan.extras.length > 0 && (
+        <section className="mx-4 mt-6">
+          <h2 className="font-display text-lg font-bold">Otros papeles</h2>
+          <ExtraRows files={plan.extras} members={members} />
+        </section>
+      )}
     </>
   );
 }

@@ -59,7 +59,7 @@ export function PapersView({ members, items, papeles, pending }: Props) {
         {who === ALL ? (
           <GroupPapers items={items} papeles={papeles} members={members} today={today} onPick={pick} />
         ) : (
-          <PersonPapers items={items} papeles={papeles} member={who} mine={who === me} pending={pending} today={today} />
+          <PersonPapers items={items} papeles={papeles} members={members} member={who} mine={who === me} pending={pending} today={today} />
         )}
       </PaperActions>
 
