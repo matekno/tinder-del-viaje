@@ -503,6 +503,15 @@ export function unplaced(ctx: Ctx, blocks: Block[]): CardResult[] {
     .sort((a, b) => quorum(b) - quorum(a) || b.score - a.score || a.card.name.localeCompare(b.card.name));
 }
 
+// Lo que ya está en el plan, para poder ponerlo otra vez (por ejemplo, el mismo lugar en dos días para gente distinta).
+export function placed(ctx: Ctx, blocks: Block[]): CardResult[] {
+  const used = new Set(blocks.filter((b) => b.kind === "visita" && b.card).map((b) => b.card as string));
+  return [...used]
+    .map((id) => ctx.cards[id])
+    .filter((r): r is CardResult => !!r)
+    .sort((a, b) => a.card.name.localeCompare(b.card.name));
+}
+
 export function stamp(log: LogEntry[], by: string | null, text: string): LogEntry[] {
   const now = new Date().toISOString();
   // Varios retoques seguidos a lo mismo quedan como un solo renglón.
