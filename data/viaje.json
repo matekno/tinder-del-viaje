@@ -615,6 +615,28 @@
       "source": "reserva"
     },
     {
+      "id": "paris-madrid-rapo",
+      "from": "París",
+      "to": "Madrid",
+      "mode": "avion",
+      "carrier": "Iberia IB0580",
+      "who": [
+        "Rapo"
+      ],
+      "depart": {
+        "date": "2027-01-23",
+        "time": "18:55",
+        "place": "Paris Orly (ORY)"
+      },
+      "arrive": {
+        "date": "2027-01-23",
+        "time": "21:00",
+        "place": "Madrid (MAD)"
+      },
+      "source": "reserva",
+      "note": "Sale de Orly, Terminal 1 (no de Charles de Gaulle). Sin valija despachada."
+    },
+    {
       "id": "madrid-buenos-aires-rapo",
       "from": "Madrid",
       "to": "Buenos Aires",
@@ -811,7 +833,7 @@
   "pending": [
     "Londres → París del 19: hora, medio y quiénes van.",
     "Romi: ida y vuelta de Edimburgo, y dónde duerme en Madrid el 30.",
-    "Rapo: cómo va de París a Madrid y dónde duerme el 22 y el 23.",
+    "Rapo: dónde duerme el 22 en París y el 23 en Madrid.",
     "Ari, Colton, Mati y Uri: dónde duermen en Madrid el 26.",
     "Pere: dónde duerme en Madrid el 11, el 12 y el 30."
   ]
