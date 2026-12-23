@@ -1,8 +1,8 @@
 import { body, fail, json } from "@/lib/api";
-import { isMember } from "@/lib/data";
+import { isMember, trip } from "@/lib/data";
 import { addPaperLink, findPaperLink, removePaperLink, widenPaperLink } from "@/lib/db";
 import { parseDriveLink } from "@/lib/drive";
-import { LABEL_MAX, folderOf, labelsFor, oneLine } from "@/lib/papeles";
+import { LABEL_MAX, folderOf, labelsFor, oneLine, paperOf } from "@/lib/papeles";
 import { currentPapers } from "@/lib/papelesServer";
 import { joinEs } from "@/lib/ui";
 
@@ -24,18 +24,19 @@ export async function POST(request: Request) {
   if ("error" in link) return fail(link.error);
 
   // El mismo archivo en el mismo papel va una sola vez: si ya lo había pegado alguien, se suman las personas a ese link.
-  const same = findPaperLink(it.key, link.id);
-  const covered = new Set([...papeles.files.filter((f) => f.id === link.id && f.for.includes(it.key)).flatMap((f) => f.who), ...(same?.who ?? [])]);
+  const saved = paperOf(it.key);
+  const same = findPaperLink(saved, link.id);
+  const covered = new Set([...papeles.files.filter((f) => f.id === link.id && f.for.includes(saved)).flatMap((f) => f.who), ...(same?.who ?? [])]);
   const fresh = people.filter((m) => !covered.has(m));
   if (!fresh.length) return fail(`Ese archivo ya estaba cargado para ${joinEs(people)}.`, 409);
   if (same) {
-    widenPaperLink(same.id, it.who.filter((m) => same.who.includes(m) || fresh.includes(m)));
+    widenPaperLink(same.id, trip.members.filter((m) => same.who.includes(m) || fresh.includes(m)));
     return json({ ok: true });
   }
 
   const file = addPaperLink(
     {
-      paper: it.key,
+      paper: saved,
       driveId: link.id,
       url: link.url,
       label: oneLine(label, LABEL_MAX) || labelsFor(it)[0],

@@ -24,6 +24,8 @@ import {
   room,
   roomLabel,
   swapDays,
+  placed,
+  toggleWho,
   unplaced,
   variantFor,
   variantMinutes,
@@ -138,15 +140,7 @@ export function Inspector({ ctx, members, blocks, block: b, viewer, readOnly, ap
   const cardNote = r ? ctx.notes[r.card.id] : undefined;
   const hasNotes = !!b.note || !!cardNote;
 
-  const toggle = (m: string) =>
-    set(`cambió quiénes van a ${name}`, (x) => {
-      if (x.who) {
-        const who = x.who.includes(m) ? x.who.filter((p) => p !== m) : ctx.members.filter((p) => x.who!.includes(p) || p === m);
-        return { ...x, who: who.length === ctx.members.length ? null : who, out: undefined };
-      }
-      const out = x.out?.includes(m) ? x.out.filter((p) => p !== m) : [...(x.out ?? []), m];
-      return { ...x, out: out.length ? out : undefined };
-    });
+  const toggle = (m: string) => set(`cambió quiénes van a ${name}`, (x) => toggleWho(ctx, x, m));
 
   return (
     <div className="rounded-3xl border border-line bg-surface p-4">
@@ -472,6 +466,7 @@ type AddProps = {
 
 export function AddPanel({ ctx, blocks, viewer, onGrab, onPick, date, hint }: AddProps) {
   const left = unplaced(ctx, blocks);
+  const again = placed(ctx, blocks);
   const quorum = left.filter((r) => r.category === "total" || r.category === "match");
   const rest = left.filter((r) => !quorum.includes(r));
   const item = (key: string, block: () => Block, label: string, sub: string, color: string, info?: Card) => (
@@ -489,8 +484,8 @@ export function AddPanel({ ctx, blocks, viewer, onGrab, onPick, date, hint }: Ad
       {info && <InfoButton card={info} className={onGrab ? "h-5 w-5 text-xs" : "h-8 w-8 text-base"} />}
     </div>
   );
-  const card = (r: (typeof left)[number]) =>
-    item(r.card.id, () => newVisit(ctx, r.card.id, date, 0, viewer), `${r.card.emoji} ${r.card.name}`, `♥ ${r.likes} · ${minutesLabel(variantMinutes(r, r.topVariant))}`, CATEGORY[r.category].color, r.card);
+  const card = (r: (typeof left)[number], prefix = "") =>
+    item(prefix + r.card.id, () => newVisit(ctx, r.card.id, date, 0, viewer, blocks), `${r.card.emoji} ${r.card.name}`, `♥ ${r.likes} · ${minutesLabel(variantMinutes(r, r.topVariant))}`, CATEGORY[r.category].color, r.card);
 
   return (
     <div className="rounded-3xl border border-line bg-surface p-4">
@@ -506,15 +501,22 @@ export function AddPanel({ ctx, blocks, viewer, onGrab, onPick, date, hint }: Ad
       </div>
       {quorum.length > 0 && (
         <Section title={`Del grupo, quedó afuera (${quorum.length})`}>
-          <div className="space-y-1.5">{quorum.map(card)}</div>
+          <div className="space-y-1.5">{quorum.map((r) => card(r))}</div>
         </Section>
       )}
       {rest.length > 0 && (
         <Section title={`Sin quórum (${rest.length})`}>
-          <div className="space-y-1.5">{rest.map(card)}</div>
+          <div className="space-y-1.5">{rest.map((r) => card(r))}</div>
         </Section>
       )}
       {!left.length && <p className="mt-3 text-xs text-muted">Todo lo que tuvo algún voto ya está en el plan.</p>}
+      {again.length > 0 && (
+        // Plegado para no llenar el panel: sirve para poner un lugar otra vez, por ejemplo otro día para los que no estaban.
+        <details className="mt-3">
+          <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-wide text-muted">Ya está en el plan: ponerlo otra vez ({again.length})</summary>
+          <div className="mt-1.5 space-y-1.5">{again.map((r) => card(r, "otra-"))}</div>
+        </details>
+      )}
     </div>
   );
 }

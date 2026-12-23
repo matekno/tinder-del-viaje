@@ -4,13 +4,13 @@ import { journey, trip } from "./data";
 import { getCardNotes, getCards, getCityVotes, getDraft, getFinalDraft } from "./db";
 import { cardOf, goers, makeCtx, variantFor } from "./draft";
 import { fmt } from "./itinerary";
-import type { Ticket } from "./papeles";
+import { ticketKey, type Ticket } from "./papeles";
 import { computeResults } from "./results";
 import { cityAgenda } from "./schedule";
 import { CITY_NAMES, cityVoters } from "./ui";
 
 export function tripTickets(): Ticket[] {
-  const out = new Map<string, Ticket>();
+  const out: Ticket[] = [];
   const order = (names: string[]) => trip.members.filter((m) => names.includes(m));
   for (const city of trip.cities) {
     const id = getFinalDraft(city.id);
@@ -18,21 +18,22 @@ export function tripTickets(): Ticket[] {
     if (!draft) continue;
     const results = computeResults(trip, city, getCards(city.id), getCityVotes(city.id));
     const ctx = makeCtx(city, cityVoters(trip, city.id), results, cityAgenda(journey, city), getCardNotes(city.id));
+    const byCard = new Map<string, Ticket[]>();
     const blocks = [...draft.blocks].sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
     for (const b of blocks) {
       const card = cardOf(ctx, b)?.card;
       if (!card?.booking?.required) continue;
       const who = goers(ctx, b);
       if (!who.length) continue;
-      // Una entrada por carta: si la misma visita aparece dos veces (dos subgrupos), se juntan los que van.
-      const key = `ticket:${card.id}`;
-      const seen = out.get(key);
+      // Una entrada por carta, día y hora: si dos subgrupos van a la vez se juntan; si van en días distintos, cada uno ve la suya.
+      const same = byCard.get(card.id) ?? [];
+      const seen = same.find((t) => t.date === b.date && t.time === fmt(b.start));
       if (seen) {
         seen.who = order([...seen.who, ...who]);
         continue;
       }
-      out.set(key, {
-        key,
+      const ticket: Ticket = {
+        key: ticketKey(card.id),
         place: CITY_NAMES[city.id],
         title: card.name,
         icon: card.emoji,
@@ -42,8 +43,11 @@ export function tripTickets(): Ticket[] {
         who: order(who),
         hint: [card.booking.note, card.booking.hint].filter(Boolean).join(" ") || null,
         link: card.link,
-      });
+      };
+      byCard.set(card.id, [...same, ticket]);
+      out.push(ticket);
     }
+    for (const [id, list] of byCard) if (list.length > 1) for (const t of list) t.key = ticketKey(id, `${t.date} ${t.time}`);
   }
-  return [...out.values()];
+  return out;
 }

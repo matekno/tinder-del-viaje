@@ -60,10 +60,15 @@ export type Ticket = {
   link: string | null;
 };
 
+// Si se va a lo mismo en días distintos hay una entrada por vez, y la clave dice cuál. Lo que se marca se guarda con la de
+// la carta, sin la vez: así no se pierde si cambia la hora, o si se agrega o se saca un día. Cada vez muestra lo de los que van.
+export const ticketKey = (card: string, when?: string) => `ticket:${card}${when ? `@${when}` : ""}`;
+export const paperOf = (key: string) => (key.startsWith("ticket:") ? key.split("@")[0] : key);
+
 export type Kind = "doc" | "leg" | "stay" | "ticket";
 
 export type Item = {
-  key: string; // "doc:pasaporte", "leg:<id>", "stay:<id>", "ticket:<carta>"
+  key: string; // "doc:pasaporte", "leg:<id>", "stay:<id>", "ticket:<carta>" (con "@<día y hora>" si se va más de una vez)
   kind: Kind;
   icon: string;
   title: string;
@@ -136,7 +141,8 @@ export function tripItems(journey: Journey, papeles: Papeles, tickets: Ticket[])
   const order = (names: string[]) => members.filter((m) => names.includes(m));
   const base = (key: string, kind: Kind, who: string[]): Item => {
     const skipped: Record<string, string> = {};
-    for (const n of papeles.notNeeded) if (n.for === key) for (const m of n.who) skipped[m] = n.why;
+    const paper = paperOf(key);
+    for (const n of papeles.notNeeded) if (n.for === paper) for (const m of n.who) skipped[m] = n.why;
     return {
       key,
       kind,
@@ -151,7 +157,7 @@ export function tripItems(journey: Journey, papeles: Papeles, tickets: Ticket[])
       unverified: false,
       who: order(who),
       skipped,
-      files: papeles.files.filter((f) => f.for.includes(key)),
+      files: papeles.files.filter((f) => f.for.includes(paper) && (key === paper || f.who.some((m) => who.includes(m)))),
       buy: null,
       hint: null,
     };
