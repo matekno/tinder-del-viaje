@@ -473,14 +473,35 @@ export function settle(blocks: Block[], ctx: Ctx): Block[] {
 export const patch = (blocks: Block[], id: string, fn: (b: Block) => Block) => blocks.map((b) => (b.id === id ? fn(b) : b));
 
 // Una carta nueva en el plan. Si tuvo quórum va para todo el grupo; si no, para los que la votaron.
-export function newVisit(ctx: Ctx, cardId: string, date: string, start: number, viewer: string | null): Block {
+// Si ya está en el plan (blocks), la repetición es para los que no van a la otra, y para quien mira su plan.
+// Si no falta nadie, va para los mismos y se elige a mano quiénes van.
+export function newVisit(ctx: Ctx, cardId: string, date: string, start: number, viewer: string | null, blocks: Block[] = []): Block {
   const r = ctx.cards[cardId];
   const variant = r?.topVariant ?? null;
   const quorum = r?.category === "total" || r?.category === "match";
   const fans = ctx.members.filter((m) => r?.likers.includes(m) || m === viewer);
-  const who = quorum || !fans.length || fans.length === ctx.members.length ? null : fans;
+  const all = quorum || !fans.length ? ctx.members : fans;
+  const going = new Set(blocks.filter((b) => b.kind === "visita" && b.card === cardId).flatMap((b) => goers(ctx, b)));
+  const left = all.filter((m) => !going.has(m) || m === viewer);
+  const names = left.length ? left : all;
+  const who = names.length === ctx.members.length ? null : names;
   const options = r ? ownOptions(r, variant, who ?? ctx.members) : undefined;
   return { id: newId(), kind: "visita", date, start, minutes: r ? variantMinutes(r, variant) : 60, card: cardId, variant, who, ...(options ? { options } : {}) };
+}
+
+// Suma o saca a alguien de un bloque. Una visita del grupo a la que va la mitad o menos ya es un plan de subgrupo:
+// así el PDF y la imagen la muestran aparte, con los que van, y no como algo de todos.
+export function toggleWho(ctx: Ctx, b: Block, m: string): Block {
+  if (b.who) {
+    const who = b.who.includes(m) ? b.who.filter((p) => p !== m) : ctx.members.filter((p) => b.who!.includes(p) || p === m);
+    // Sin nadie, una lista vacía se leería como "todo el grupo": queda como del grupo, sin ninguno.
+    if (!who.length) return { ...b, who: null, out: [...ctx.members] };
+    return { ...b, who: who.length === ctx.members.length ? null : who, out: undefined };
+  }
+  const out = b.out?.includes(m) ? b.out.filter((p) => p !== m) : [...(b.out ?? []), m];
+  const next: Block = { ...b, out: out.length ? out : undefined };
+  const left = invited(ctx, next);
+  return b.kind === "visita" && left.length && left.length * 2 <= ctx.members.length ? { ...next, who: left, out: undefined } : next;
 }
 
 export const newLunch = (date: string, start: number): Block => ({ id: newId(), kind: "almuerzo", date, start, minutes: LUNCH.normal.minutes, size: "normal", who: null });

@@ -25,6 +25,7 @@ import {
   roomLabel,
   swapDays,
   placed,
+  toggleWho,
   unplaced,
   variantFor,
   variantMinutes,
@@ -139,15 +140,7 @@ export function Inspector({ ctx, members, blocks, block: b, viewer, readOnly, ap
   const cardNote = r ? ctx.notes[r.card.id] : undefined;
   const hasNotes = !!b.note || !!cardNote;
 
-  const toggle = (m: string) =>
-    set(`cambió quiénes van a ${name}`, (x) => {
-      if (x.who) {
-        const who = x.who.includes(m) ? x.who.filter((p) => p !== m) : ctx.members.filter((p) => x.who!.includes(p) || p === m);
-        return { ...x, who: who.length === ctx.members.length ? null : who, out: undefined };
-      }
-      const out = x.out?.includes(m) ? x.out.filter((p) => p !== m) : [...(x.out ?? []), m];
-      return { ...x, out: out.length ? out : undefined };
-    });
+  const toggle = (m: string) => set(`cambió quiénes van a ${name}`, (x) => toggleWho(ctx, x, m));
 
   return (
     <div className="rounded-3xl border border-line bg-surface p-4">
@@ -492,7 +485,7 @@ export function AddPanel({ ctx, blocks, viewer, onGrab, onPick, date, hint }: Ad
     </div>
   );
   const card = (r: (typeof left)[number], prefix = "") =>
-    item(prefix + r.card.id, () => newVisit(ctx, r.card.id, date, 0, viewer), `${r.card.emoji} ${r.card.name}`, `♥ ${r.likes} · ${minutesLabel(variantMinutes(r, r.topVariant))}`, CATEGORY[r.category].color, r.card);
+    item(prefix + r.card.id, () => newVisit(ctx, r.card.id, date, 0, viewer, blocks), `${r.card.emoji} ${r.card.name}`, `♥ ${r.likes} · ${minutesLabel(variantMinutes(r, r.topVariant))}`, CATEGORY[r.category].color, r.card);
 
   return (
     <div className="rounded-3xl border border-line bg-surface p-4">

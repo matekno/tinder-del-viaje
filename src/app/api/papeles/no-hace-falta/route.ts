@@ -1,7 +1,7 @@
 import { body, fail, json } from "@/lib/api";
 import { isMember } from "@/lib/data";
 import { removePaperSkip, setPaperSkips } from "@/lib/db";
-import { WHY_MAX, oneLine } from "@/lib/papeles";
+import { WHY_MAX, oneLine, paperOf } from "@/lib/papeles";
 import { currentPapers } from "@/lib/papelesServer";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export async function PUT(request: Request) {
     return fail("Elegí para quién no hace falta.");
   const reason = oneLine(why, WHY_MAX);
   if (reason.length < 3) return fail("Contá por qué no hace falta, así los demás lo entienden.");
-  setPaperSkips(it.key, it.who.filter((m) => who.includes(m)), reason, by);
+  setPaperSkips(paperOf(it.key), it.who.filter((m) => who.includes(m)), reason, by);
   return json({ ok: true });
 }
 
@@ -26,6 +26,6 @@ export async function DELETE(request: Request) {
   const { by, paper, member } = await body(request);
   if (!isMember(by)) return fail("¿Quién sos? Elegilo en la pantalla de inicio.");
   if (typeof paper !== "string" || !isMember(member)) return fail("Falta el papel o la persona.");
-  if (!removePaperSkip(paper, member)) return fail("Eso ya hacía falta.", 404);
+  if (!removePaperSkip(paperOf(paper), member)) return fail("Eso ya hacía falta.", 404);
   return json({ ok: true });
 }
