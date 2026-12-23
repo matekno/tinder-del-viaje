@@ -134,7 +134,7 @@ function RoundButton(props: { label: string; color: string; size: "sm" | "md" | 
 export function SwipeDeck({ trip, city }: { trip: Trip; city: CityId }) {
   const member = useMember();
   const router = useRouter();
-  const { cards, revealed, votes, vote, remove, locked, offline, error, clearError } = useVotes(member, city);
+  const { cards, revealed, votes, vote, remove, locked, canSwapMust, offline, error, clearError } = useVotes(member, city);
   const [forcedTop, setForcedTop] = useState<string | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [sheet, setSheet] = useState<{ card: Card; value: VoteValue; dir: Dir } | null>(null);
@@ -179,7 +179,11 @@ export function SwipeDeck({ trip, city }: { trip: Trip; city: CityId }) {
       const value = DIR_VALUE[dir];
       if (value === "imperdible" && mustsUsed >= limit) {
         top.current?.bounce();
-        setToast(`Ya usaste tus ${limit} imperdibles de ${CITY_NAMES[city]}. Podés cambiar uno desde Mis votos.`);
+        setToast(
+          canSwapMust
+            ? `Ya usaste tus ${limit} imperdibles de ${CITY_NAMES[city]}. Podés cambiar uno desde Mis votos.`
+            : `Ya usaste tus ${limit} imperdibles de ${CITY_NAMES[city]} y quedaron cerrados con el revelado. Si te gusta, dale Sí.`,
+        );
         return;
       }
       if ((value === "si" || value === "imperdible") && current.variants?.length) {
@@ -189,7 +193,7 @@ export function SwipeDeck({ trip, city }: { trip: Trip; city: CityId }) {
       }
       finish(current, dir, value, null);
     },
-    [current, sheet, mustsUsed, limit, city, finish],
+    [current, sheet, mustsUsed, limit, city, finish, canSwapMust],
   );
 
   // Revelada la ciudad, solo se deshace un voto hecho después (los de antes quedaron cerrados).
@@ -234,12 +238,20 @@ export function SwipeDeck({ trip, city }: { trip: Trip; city: CityId }) {
       <main className="mx-auto flex min-h-dvh max-w-md flex-col">
         {header}
         <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-          <div className="text-6xl">🔓</div>
-          <h2 className="mt-4 font-display text-3xl font-extrabold">{CITY_NAMES[city]} ya se reveló</h2>
-          <p className="mt-2 text-muted">Los votos quedaron cerrados.</p>
-          <Link href={`/resultados/${city}`} className="mt-6 rounded-2xl bg-accent px-6 py-3 font-bold">
+          <div className="text-6xl">{canUndo ? "🎉" : "🔓"}</div>
+          <h2 className="mt-4 font-display text-3xl font-extrabold">{canUndo ? `¡Listo ${CITY_NAMES[city]}!` : `${CITY_NAMES[city]} ya se reveló`}</h2>
+          <p className="mt-2 text-muted">{canUndo ? "No te queda ninguna sin votar. Los votos que hiciste después del revelado todavía se pueden cambiar." : "Los votos quedaron cerrados."}</p>
+          <Link href={`/resultados/${city}`} className="mt-6 w-full rounded-2xl bg-accent py-3 font-bold">
             Ver resultados
           </Link>
+          <Link href={`/mis-votos/${city}`} className="mt-3 w-full rounded-2xl bg-white/10 py-3 font-bold">
+            {canUndo ? "Revisar mis votos" : "Ver mis votos"}
+          </Link>
+          {canUndo && (
+            <button onClick={undo} className="mt-5 text-sm font-semibold text-accent">
+              ↩ Deshacer el último voto
+            </button>
+          )}
         </div>
       </main>
     );
