@@ -181,14 +181,19 @@ export function ItineraryView({ trip, city, agenda }: { trip: Trip; city: CityId
     <main className={cx("mx-auto flex min-h-dvh flex-col pb-16", open && wide ? "max-w-[1800px]" : reading ? "max-w-2xl lg:max-w-6xl" : "max-w-2xl")}>
       <PhoneHeader title={`Itinerario: ${CITY_FLAGS[city]} ${CITY_NAMES[city]}`} back={reading ? "/" : `/resultados/${city}`} member={member} members={trip.members} />
 
-      {revealed && !reading && !waiting && (plans || drafts.length > 0) && (
+      {/* Con un definitivo marcado, la barra sigue a la vista: se puede abrir cualquier otro borrador (o la recomendación)
+          y, desde el borrador, marcarlo como el nuevo definitivo. */}
+      {revealed && !waiting && (plans || drafts.length > 0) && (
         <nav className="no-scrollbar flex items-center gap-2 overflow-x-auto px-4 pb-3">
           {final && (
-            <button onClick={showFinal} className="shrink-0 rounded-full bg-must/20 px-3 py-1.5 text-sm font-bold text-must">
-              ‹ ★ El itinerario
+            <button
+              onClick={showFinal}
+              className={cx("shrink-0 rounded-full px-3 py-1.5 text-sm font-bold", reading ? "bg-must text-black" : "bg-must/20 text-must")}
+            >
+              ★ El itinerario
             </button>
           )}
-          <button onClick={() => setTab(null)} className={cx("shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold", !open ? "bg-white text-black" : "bg-white/10")}>
+          <button onClick={() => setTab(null)} className={cx("shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold", !open && !reading ? "bg-white text-black" : "bg-white/10")}>
             ✨ Recomendación
           </button>
           {drafts.map((d) => (
