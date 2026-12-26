@@ -399,6 +399,22 @@ export function removePaperLink(id: string, by: string) {
   return done.changes === 1;
 }
 
+// Qué paradas del itinerario llevan comprobante, más allá de lo que diga la carta ("hay que reservar"): true sí, false no.
+// Se guarda por carta, así vale para todas las veces que se va.
+const CHOICE = "comprobante:";
+export function getTicketChoices(): Record<string, boolean> {
+  const rows = db().prepare("SELECT key, value FROM state WHERE key LIKE ?").all(`${CHOICE}%`) as { key: string; value: string }[];
+  return Object.fromEntries(rows.map((r) => [r.key.slice(CHOICE.length), r.value === "si"]));
+}
+
+export function setTicketChoice(card: string, needs: boolean | null) {
+  if (needs === null) db().prepare("DELETE FROM state WHERE key = ?").run(CHOICE + card);
+  else
+    db()
+      .prepare("INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+      .run(CHOICE + card, needs ? "si" : "no");
+}
+
 export function setPaperSkips(paper: string, who: string[], why: string, by: string) {
   const conn = db();
   const upsert = conn.prepare(

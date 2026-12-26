@@ -5,15 +5,17 @@
 // ahí mismo: "Ya lo subí" para pegar el link, o "No hace falta". Arriba, lo que falta listo para mandar al grupo.
 import { useState } from "react";
 import { Avatar } from "@/components/Avatar";
-import { folderOf, groupPlan, has, missing, missingText, people, type Item, type Papeles } from "@/lib/papeles";
+import { folderOf, groupPlan, has, missing, missingText, people, type Item, type Papeles, type TicketOption } from "@/lib/papeles";
 import { joinEs } from "@/lib/ui";
 import { usePaperActions } from "./context";
 import { AddExtra, ExtraRows } from "./Extras";
 import { ACCESS, Btn, Dot, Ext, Files, Stats, Title, type Status } from "./parts";
+import { NoTicket } from "./PersonPapers";
+import { OtherStops } from "./Stops";
 
-type Props = { items: Item[]; papeles: Papeles; members: string[]; today: string; onPick: (m: string) => void };
+type Props = { items: Item[]; papeles: Papeles; options: TicketOption[]; members: string[]; today: string; onPick: (m: string) => void };
 
-export function GroupPapers({ items, papeles, members, today, onPick }: Props) {
+export function GroupPapers({ items, papeles, options, members, today, onPick }: Props) {
   const plan = groupPlan(items, papeles);
   const everyone = (list: string[]) => people(list, members, joinEs);
 
@@ -63,6 +65,8 @@ export function GroupPapers({ items, papeles, members, today, onPick }: Props) {
           </ul>
         </section>
       ))}
+
+      <OtherStops options={options} member={null} />
 
       {plan.extras.length > 0 && (
         <section className="mx-4 mt-6">
@@ -140,6 +144,7 @@ function GroupRow({ it, papeles, everyone }: { it: Item; papeles: Papeles; every
                   No hace falta
                 </Btn>
               )}
+              <NoTicket it={it} />
             </div>
           </>
         ) : (

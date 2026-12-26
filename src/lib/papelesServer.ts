@@ -3,9 +3,10 @@
 import { driveMap, journey } from "./data";
 import { getPaperMarks } from "./db";
 import { tripItems, withMarks } from "./papeles";
-import { tripTickets } from "./tickets";
+import { tripTicketPlan } from "./tickets";
 
 export function currentPapers() {
   const papeles = withMarks(driveMap, getPaperMarks());
-  return { papeles, items: tripItems(journey, papeles, tripTickets()) };
+  const { tickets, options } = tripTicketPlan();
+  return { papeles, items: tripItems(journey, papeles, tickets), options };
 }

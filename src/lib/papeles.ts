@@ -60,6 +60,13 @@ export type Ticket = {
   link: string | null;
 };
 
+// Una parada del itinerario definitivo que hoy no pide comprobante: se puede marcar que sí lo lleva. off: la carta
+// pedía reservar y alguien marcó que no hace falta (se puede volver a pedir).
+export type TicketOption = { card: string; place: string; title: string; icon: string; date: string; time: string; who: string[]; off: boolean };
+
+// La carta de una entrada, a partir de su clave ("ticket:<carta>" o "ticket:<carta>@<día y hora>").
+export const ticketCard = (key: string) => (key.startsWith("ticket:") ? paperOf(key).slice("ticket:".length) : null);
+
 // Si se va a lo mismo en días distintos hay una entrada por vez, y la clave dice cuál. Lo que se marca se guarda con la de
 // la carta, sin la vez: así no se pierde si cambia la hora, o si se agrega o se saca un día. Cada vez muestra lo de los que van.
 export const ticketKey = (card: string, when?: string) => `ticket:${card}${when ? `@${when}` : ""}`;
