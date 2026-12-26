@@ -7,7 +7,7 @@ import { effective } from "./results";
 import type { Agenda, Avail } from "./schedule";
 import { BLOCK_NOTE_MAX, cleanNote, type CardNotes, type PlanNote } from "./notes";
 import { MIN_TRAVEL, rawTravel, type Travel } from "./travel";
-import type { CardResult, City, CityId, Results, Weekday } from "./types";
+import type { Card, CardResult, City, CityId, Results, Weekday } from "./types";
 import { daysEs, joinEs, minutesLabel } from "./ui";
 
 export const SNAP = 15;
@@ -65,13 +65,35 @@ export type Ctx = {
 export const snap = (m: number) => Math.round(m / SNAP) * SNAP;
 export const newId = () => Math.random().toString(36).slice(2, 10).padEnd(8, "0");
 
+// En el itinerario, todo lugar que se visita por dentro se puede también ver de afuera: gratis, un rato y a cualquier hora
+// (como las opciones "verlo de afuera" que ya traen algunas cartas). No se suma a lo que ya es de afuera y gratis (un
+// parque, una calle), a las excursiones ni a lo de la noche, ni a las cartas que ya tienen una opción así.
+// Si la carta no tenía opciones, también aparece "Entrar", que es la carta tal cual.
+export const OUTSIDE = "de-afuera";
+export const INSIDE = "entrar";
+const NO_OUTSIDE = ["excursion", "noche"];
+export function withOutside(card: Card): Card {
+  const variants = card.variants ?? [];
+  const freeOutside = (o: boolean | undefined, amount: number | null) => !!o && !amount;
+  if (NO_OUTSIDE.includes(card.category) || freeOutside(card.outdoor, card.price.amount) || variants.some((v) => freeOutside(v.outdoor, v.price.amount))) return card;
+  const outside = {
+    id: OUTSIDE,
+    label: "Verlo de afuera",
+    price: { amount: 0, currency: card.price.currency, label: "Gratis" },
+    duration: { minutes: 20, class: "rapida" as const },
+    outdoor: true,
+  };
+  const inside = { id: INSIDE, label: "Entrar", price: card.price, duration: card.duration };
+  return { ...card, variants: variants.length ? [...variants, outside] : [inside, outside] };
+}
+
 export function makeCtx(city: City, members: string[], results: Results, agenda: Agenda, notes: CardNotes = {}): Ctx {
   // La agenda arranca a las 8, o antes si un traslado empieza más temprano.
   const first = Math.min(8 * 60, ...agenda.fixed.flatMap((f) => f.items.map((i) => i.start)).filter((s) => s >= 5 * 60));
   return {
     city,
     members,
-    cards: Object.fromEntries(results.cards.map((r) => [r.card.id, r])),
+    cards: Object.fromEntries(results.cards.map((r) => [r.card.id, { ...r, card: withOutside(r.card) }])),
     agenda,
     sunset: toMin(city.sunset),
     weekday: Object.fromEntries(city.days.map((d) => [d.date, d.weekday])),
