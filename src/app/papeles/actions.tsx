@@ -55,6 +55,10 @@ export function PaperActions({ me, members, items, papeles, children }: Props) {
       if (!me) return setToast(WHO_FIRST);
       send("/api/papeles/no-hace-falta", "DELETE", { paper: x.key, member }, setToast);
     },
+    need: (card, needs) => {
+      if (!me) return setToast(WHO_FIRST);
+      send("/api/papeles/comprobantes", "PUT", { card, needs }, setToast);
+    },
     add: (member) => {
       if (!me) return setToast(WHO_FIRST);
       setError(null);
