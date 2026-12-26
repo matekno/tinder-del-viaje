@@ -7,6 +7,7 @@ import { Avatar } from "@/components/Avatar";
 import { INFO_DOT, InfoButton, useCardInfo } from "@/components/CardInfo";
 import { Photo } from "@/components/Photo";
 import {
+  INSIDE,
   LUNCH,
   SNAP,
   absence,
@@ -291,7 +292,8 @@ export function Inspector({ ctx, members, blocks, block: b, viewer, readOnly, ap
           <div className="space-y-1.5">
             {r.card.variants!.map((v) => {
               const votes = r.variants.find((x) => x.id === v.id)?.names ?? [];
-              const on = variantFor(b, viewer) === v.id;
+              // Sin opción elegida, vale la carta tal cual: es "Entrar" si la carta no traía opciones propias.
+              const on = variantFor(b, viewer) === v.id || (v.id === INSIDE && !variantFor(b, viewer));
               return (
                 <button
                   key={v.id}
