@@ -15,6 +15,8 @@ export type Actions = {
   unskip: (it: Item, member: string) => void;
   // Agregar algo que el viaje no pide. member: para quién se propone (la persona que se está mirando).
   add: (member: string | null) => void;
+  // Si una parada del itinerario lleva comprobante: true sí, false no, null lo que diga la carta.
+  need: (card: string, needs: boolean | null) => void;
 };
 
 export const PaperCtx = createContext<Actions | null>(null);

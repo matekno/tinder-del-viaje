@@ -3,14 +3,15 @@
 // Los papeles de una persona: sus documentos y, en el orden del viaje, cada etapa con sus pasajes, alojamientos y entradas.
 // Cada papel lleva al archivo en Drive o, si falta, a la carpeta donde se sube y a "Ya lo subí", para pegar el link ahí
 // mismo. Lo que ya pasó queda plegado al final.
-import { filesOf, folderOf, has, personPlan, shortDate, type Item, type Papeles, type Stage } from "@/lib/papeles";
+import { filesOf, folderOf, has, personPlan, shortDate, ticketCard, type Item, type Papeles, type Stage, type TicketOption } from "@/lib/papeles";
 import { usePaperActions } from "./context";
 import { AddExtra, ExtraRows } from "./Extras";
 import { ACCESS, Btn, Dot, Due, Ext, Files, Stats, Title } from "./parts";
+import { OtherStops } from "./Stops";
 
-type Props = { items: Item[]; papeles: Papeles; members: string[]; member: string; mine: boolean; pending: string[]; today: string };
+type Props = { items: Item[]; papeles: Papeles; options: TicketOption[]; members: string[]; member: string; mine: boolean; pending: string[]; today: string };
 
-export function PersonPapers({ items, papeles, members, member, mine, pending, today }: Props) {
+export function PersonPapers({ items, papeles, options, members, member, mine, pending, today }: Props) {
   const plan = personPlan(items, papeles, member);
   const personal = papeles.folders[`00 Personal/${member}`] ?? null;
   const ahead = plan.stages.filter((s) => s.to >= today);
@@ -59,6 +60,8 @@ export function PersonPapers({ items, papeles, members, member, mine, pending, t
           ))}
         </details>
       )}
+
+      <OtherStops options={options} member={member} />
 
       {plan.others.length + plan.extras.length > 0 && (
         <section className="mx-4 mt-6">
@@ -164,10 +167,24 @@ function Row({ it, member, papeles, today }: { it: Item; member: string; papeles
                   No hace falta
                 </Btn>
               )}
+              <NoTicket it={it} />
             </div>
           </>
         )}
       </div>
     </li>
+  );
+}
+
+// Una entrada que no lleva comprobante para nadie (la carta pedía reservar pero no hace falta): sale de la lista.
+// Se vuelve a pedir desde "¿Otra parada lleva comprobante?".
+export function NoTicket({ it }: { it: Item }) {
+  const actions = usePaperActions();
+  const card = ticketCard(it.key);
+  if (!card || !actions) return null;
+  return (
+    <Btn tone="quiet" onClick={() => actions.need(card, false)}>
+      No lleva comprobante
+    </Btn>
   );
 }

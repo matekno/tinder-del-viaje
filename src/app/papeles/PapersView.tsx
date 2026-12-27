@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { PhoneHeader } from "@/components/PhoneHeader";
 import { useMember } from "@/lib/client";
-import { shortDate, type Item, type Papeles } from "@/lib/papeles";
+import { shortDate, type Item, type Papeles, type TicketOption } from "@/lib/papeles";
 import { cx } from "@/lib/ui";
 import { PaperActions } from "./actions";
 import { GroupPapers } from "./GroupPapers";
@@ -16,9 +16,9 @@ import { todayIso } from "./parts";
 
 const ALL = "todos";
 
-type Props = { members: string[]; items: Item[]; papeles: Papeles; pending: string[] };
+type Props = { members: string[]; items: Item[]; papeles: Papeles; options: TicketOption[]; pending: string[] };
 
-export function PapersView({ members, items, papeles, pending }: Props) {
+export function PapersView({ members, items, papeles, options, pending }: Props) {
   const member = useMember();
   // undefined: lo que diga el link, o si no la persona de este celu.
   const [picked, setPickedState] = useState<string | undefined>(() => {
@@ -57,9 +57,9 @@ export function PapersView({ members, items, papeles, pending }: Props) {
 
       <PaperActions me={me} members={members} items={items} papeles={papeles}>
         {who === ALL ? (
-          <GroupPapers items={items} papeles={papeles} members={members} today={today} onPick={pick} />
+          <GroupPapers items={items} papeles={papeles} options={options} members={members} today={today} onPick={pick} />
         ) : (
-          <PersonPapers items={items} papeles={papeles} members={members} member={who} mine={who === me} pending={pending} today={today} />
+          <PersonPapers items={items} papeles={papeles} options={options} members={members} member={who} mine={who === me} pending={pending} today={today} />
         )}
       </PaperActions>
 
