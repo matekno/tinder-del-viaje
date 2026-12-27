@@ -119,6 +119,12 @@ function Cities({ trip, member, agendas }: { trip: Trip; member: string; agendas
                 </div>
               </div>
             );
+          // Cartas que se sumaron después del revelado (o que quedaron sin votar): se votan igual, haya o no itinerario definitivo.
+          const votePending = !!revealed && !complete && (
+            <Link href={`/votar/${c.id}`} className="order-last col-span-3 rounded-2xl bg-white py-2.5 text-center text-sm font-bold text-black">
+              Votar {total - done === 1 ? "la carta que falta" : `las ${total - done} que faltan`}
+            </Link>
+          );
           return (
             <div key={c.id} className="overflow-hidden rounded-3xl border border-line bg-surface">
               <div className="flex items-center justify-between p-5 pb-3">
@@ -144,22 +150,21 @@ function Cities({ trip, member, agendas }: { trip: Trip; member: string; agendas
                     <Link href={`/itinerario/${c.id}`} className="col-span-3 rounded-2xl bg-accent py-3.5 text-center font-display text-lg font-extrabold">
                       ★ Ver el itinerario
                     </Link>
-                    <Link href={`/resultados/${c.id}`} className="col-span-2 rounded-2xl bg-white/10 py-2.5 text-center text-sm font-semibold">
+                    <Link href={`/resultados/${c.id}`} className={cx("rounded-2xl bg-white/10 py-2.5 text-center text-sm font-semibold", !done && "col-span-2")}>
                       Resultados
                     </Link>
+                    {votePending}
                   </>
                 ) : revealed ? (
                   <>
                     <Link href={`/resultados/${c.id}`} className="col-span-2 rounded-2xl bg-accent py-3 text-center font-bold">
                       Ver resultados
                     </Link>
-                    {!complete && progress && (
-                      // Cartas que se sumaron después del revelado (o que quedaron sin votar): se votan igual.
-                      <Link href={`/votar/${c.id}`} className="order-last col-span-3 rounded-2xl bg-white py-2.5 text-center text-sm font-bold text-black">
-                        Votar {total - done === 1 ? "la carta que falta" : `las ${total - done} que faltan`}
-                      </Link>
-                    )}
-                    <Link href={`/itinerario/${c.id}`} className="order-last col-span-3 rounded-2xl bg-white/10 py-2.5 text-center text-sm font-semibold">
+                    {votePending}
+                    <Link
+                      href={`/itinerario/${c.id}`}
+                      className={cx("order-last rounded-2xl bg-white/10 py-2.5 text-center text-sm font-semibold", done > 0 ? "col-span-2" : "col-span-3")}
+                    >
                       🗓️ Armar el itinerario
                     </Link>
                   </>
@@ -171,8 +176,11 @@ function Cities({ trip, member, agendas }: { trip: Trip; member: string; agendas
                 <Link href={`/mapa/${c.id}`} className={cx("rounded-2xl bg-white/10 text-center font-semibold", final ? "py-2.5 text-sm" : "py-3")}>
                   Mapa
                 </Link>
-                {!revealed && done > 0 && (
-                  <Link href={`/mis-votos/${c.id}`} className="rounded-2xl bg-white/5 py-2.5 text-center text-sm font-semibold">
+                {done > 0 && (
+                  <Link
+                    href={`/mis-votos/${c.id}`}
+                    className={cx("rounded-2xl py-2.5 text-center text-sm font-semibold", revealed ? "bg-white/10" : "bg-white/5", revealed && !final && "order-last")}
+                  >
                     Mis votos
                   </Link>
                 )}

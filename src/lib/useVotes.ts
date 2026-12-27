@@ -137,5 +137,8 @@ export function useVotes(member: string | null | undefined, city: CityId) {
     [votes, revealed, revealedAt],
   );
 
-  return { cards, revealed, votes, vote, remove, locked, offline, error, clearError: () => setError(null) };
+  // Si queda algún imperdible que se pueda cambiar (los de antes del revelado ya no).
+  const canSwapMust = Object.entries(votes).some(([id, v]) => v.value === "imperdible" && !locked(id));
+
+  return { cards, revealed, votes, vote, remove, locked, canSwapMust, offline, error, clearError: () => setError(null) };
 }
